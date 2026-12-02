@@ -1,5 +1,11 @@
 # Ropelength and crossing number: computer check
 
+## Latest bound (6.004 uniform / 6.1410 asymptotic, Varlamov & Klotz)
+
+See [`vk2026-6004-6141/`](vk2026-6004-6141/) for the 2026 joint preprint and standalone 50-digit exact integer interval verifier proving `Rop(K) >= 6.004 C(K)^(3/4)` uniformly for all knots and finite links (along with `6.140 C^(3/4) - 0.526 C^(1/2)` and `6.1410 C^(3/4) - 0.05564 C^(1/2) - 2.9412 C^(1/4)`).
+
+## Earlier bound (2.124, Varlamov)
+
 This program checks the rational inequalities in the paper
 "A lower bound for ropelength in terms of crossing number" by Arseniy Varlamov (`paper.pdf`).
 The paper proves L ≥ 2.124 C^(3/4) for every knot and link, where L is the ropelength (thickness measured as a radius) and C is the crossing number.

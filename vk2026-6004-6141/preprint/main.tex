@@ -1,0 +1,1096 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Rop}{\operatorname{Rop}}
+\newcommand{\Len}{\operatorname{Len}}
+\newcommand{\acn}{\operatorname{acn}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Si}{\operatorname{Si}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\erfc}{\operatorname{erfc}}
+
+\title[Uniform and asymptotic ropelength lower bounds]{Uniform and asymptotic ropelength lower bounds via an exact Fourier flat-tube identity, self-tube cancellation, and multi-scale harmonic virials}
+
+\author{Arseniy Varlamov}
+\address{Central University, Moscow, Russia}
+\email{arceniyvarlamov1@gmail.com}
+
+\author{Alexander R. Klotz}
+\address{Department of Physics and Astronomy, California State University, Long Beach, CA, USA}
+\email{Alex.Klotz@csulb.edu}
+
+\date{December 2, 2026 (working joint preprint)}
+\subjclass[2020]{57K10, 53A04, 42B10}
+\keywords{Ropelength, thickness, crossing number, average crossing number, Fourier analysis, Riesz rearrangement, virial estimate}
+
+\begin{document}
+
+\begin{abstract}
+We prove self-contained uniform and explicit asymptotic lower bounds for the ropelength $\Rop(K)$ of any nontrivial knot or finite link $K$ in terms of its minimum crossing number $C = C(K)$, under the unit tube-radius convention.
+First, uniformly for every knot and finite link, without invoking any external small-crossing ropelength bounds beyond the classical F\'ary--Milnor and Fenchel total-curvature theorems,
+\[
+  \Rop(K) \ge \frac{1501}{250}\,C(K)^{3/4} = 6.004\,C(K)^{3/4}.
+\]
+Second, for every knot and finite link,
+\[
+  \Rop(K) \ge 6.140\,C(K)^{3/4} - 0.526\,C(K)^{1/2},
+\]
+and in explicit three-power form,
+\[
+  \Rop(K) \ge 6.1410\,C(K)^{3/4} - 0.05564\,C(K)^{1/2} - 2.9412\,C(K)^{1/4}.
+\]
+The proof combines four ingredients: (i)~a self-contained short-loop removal lemma for all links via normal-tube convex-hull inclusion; (ii)~an \emph{exact three-dimensional Fourier flat-tube identity} that integrates curvature out of the embedded unit-tube indicator $\rho_U = \pi^{-1}\mathbf{1}_U$ along closed components, paired with a Sherman--Morrison zonal transfer and multi-scale $L=1$ and $L=2$ Gaussian convolution virials; (iii)~an exact distributional $\frac{1}{8}$ second-derivative transfer identity from the Abel-smoothed tube density $\rho_\Gamma$ to $\rho_U$, requiring only bounded Hessians; and (iv)~a moving-average F\'ary--Milnor/Fenchel self-tube cancellation theorem over the full shift range $0<u\le\pi$ that completely annihilates the $L^2$ curvature excess of $\rho_\Gamma$ and extracts more than one full crossing of free self-tube deficit.
+Every scalar and functional inequality is verified by a standalone standard-library Python script using outward-rounded integer interval arithmetic at scale $D=10^{50}$ (with exact closed-form Gaussian ball moments at local scale $10^{220}$) and no floating-point proof decisions.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A \emph{link} $\Gamma\subset\R^3$ is a finite disjoint union of simple closed $C^{1,1}$ curves; a \emph{knot} is a link with one component.
+Following Gonzalez and Maddocks~\cite{GM99} and Cantarella, Kusner, and Sullivan~\cite{CKS02}, the \emph{thickness} $\tau(\Gamma)$ is the supremum of radii $r>0$ for which the open normal $r$-tube around $\Gamma$ is embedded, or equivalently the minimum of the local radius of curvature $1/\|\kappa\|_\infty$ and half the shortest doubly critical self-distance.
+The \emph{ropelength} $\Rop(K)$ of a link type $K$ is the infimum of $\Len(\Gamma)/\tau(\Gamma)$ over all representatives $\Gamma$ of $K$; rescaling to $\tau(\Gamma)=1$ identifies $\Rop(K)$ with the infimum of total arclength $L=\Len(\Gamma)$ among unit-radius tubes of type $K$.
+(In the unit-diameter convention, all ropelengths and lower-bound constants below are halved.)
+The \emph{crossing number} $C(K)$ is the least number of crossings over all regular planar projections of $K$.
+
+Buck and Simon~\cite{BS99} proved that $\Rop(K)\ge (4\pi/11)^{3/4}C(K)^{3/4}\approx 1.105\,C(K)^{3/4}$ for knots, and Cantarella, Kusner, and Sullivan~\cite{CKS02} extended this $3/4$-power law to all links while showing that the exponent $3/4$ is sharp.
+For knots alone, Diao and Ernst~\cite{DE02} and Diao~\cite{Diao03} raised the constant to about $1.647$, and Diao's finite-crossing formula~\cite[Theorem~2]{Diao03} together with the quadrisecant bound $\Rop(K)\ge 31.32$ of Denne, Diao, and Sullivan~\cite{DDS06} provides sharp control at small crossing numbers.
+In the optimization constants repository initiated by Tao~\cite{Opt26} (constant $C_{22a} := \inf_{C(K)>0}\Rop(K)/C(K)^{3/4}$), tightened torus-knot upper bounds have reached $10.02$ in~\cite{Klo26}, $9.9213$ (verified via Ridgerunner), and $9.889$ ($T(31,20)$).
+In earlier working notes, combining short-loop removal for links with a two-dimensional projected-Gaussian estimate and a positive-definite curvature tube lemma reached $4.154\,C^{3/4}$ uniformly (with an asymptotic ceiling of $2^{5/4}\pi^{3/2}/3\approx 4.4146$ intrinsic to the projected-Gaussian step), and an initial version of our three-dimensional Fourier flat-tube method reached $5.580\,C^{3/4}$ uniformly for links, $5.635\,C^{3/4}$ uniformly for knots (using~\cite{DDS06,Diao03} at $C\le 10$), and $6.140\,C^{3/4}-C^{1/2}$ asymptotically.
+
+The purpose of the present paper is to unify and substantially sharpen these bounds via four synergistic mechanisms: a direct normal-tube short-loop removal proof for all links, the \emph{exact Fourier flat-tube identity} and \emph{Sherman--Morrison zonal transfer}, an \emph{exact distributional $\frac{1}{8}$ second-derivative transfer identity} removing all third- and fourth-derivative errors, and an \emph{extended moving-average F\'ary--Milnor/Fenchel self-tube cancellation theorem} on $0<u\le\pi$ that completely cancels the $L^2$ curvature excess of the Abel-smoothed tube density and extracts more than one full crossing of free self-tube deficit.
+Together, these yield the following three main theorems.
+
+\begin{theorem}[Uniform ropelength bound for all knots and finite links]\label{thm:uniform}
+For every knot or finite link type $K$ with minimum crossing number $C = C(K)$, under the unit tube-radius convention,
+\begin{equation}\label{eq:thm-uniform}
+  \Rop(K) \ge \frac{1501}{250}\,C(K)^{3/4} = 6.004\,C(K)^{3/4}.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Single-term explicit asymptotic bound for all knots and finite links]\label{thm:asymptotic}
+For every knot or finite link type $K$ with minimum crossing number $C = C(K)$, under the unit tube-radius convention,
+\begin{equation}\label{eq:thm-asymptotic}
+  \Rop(K) \ge \frac{307}{50}\,C(K)^{3/4} - \frac{263}{500}\,C(K)^{1/2}
+  = 6.140\,C(K)^{3/4} - 0.526\,C(K)^{1/2}.
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Explicit three-power bound for all knots and finite links]\label{thm:asymptotic-two}
+For every knot or finite link type $K$ with minimum crossing number $C = C(K)$, under the unit tube-radius convention,
+\begin{equation}\label{eq:thm-asymptotic-two}
+\begin{aligned}
+  \Rop(K)
+  &\ge \frac{6141}{1000}\,C(K)^{3/4} - \frac{1391}{25000}\,C(K)^{1/2} - \frac{7353}{2500}\,C(K)^{1/4} \\
+  &= 6.1410\,C(K)^{3/4} - 0.05564\,C(K)^{1/2} - 2.9412\,C(K)^{1/4}.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Scope, external inputs, and crossover]
+All three theorems rely only on classical geometric and analytic tools (F\'ary--Milnor, Fenchel, Riesz rearrangement, and ambient isotopy extension) together with the standalone exact arithmetic certificate in \S\ref{sec:cert}; they require no external small-crossing ropelength bounds (neither~\cite{DDS06} nor~\cite[Theorem~2]{Diao03}), using only the F\'ary--Milnor/Fenchel length bound $L\ge 4\pi$.
+Because Theorem~\ref{thm:uniform} reaches $6.004\,C^{3/4}$ uniformly for every knot and finite link, it supersedes earlier finite-crossing splits at small $C$ (and note that at $C=2$, $4\pi / 2^{3/4} \approx 7.472 > 6.004$).
+Theorem~\ref{thm:asymptotic} surpasses $6.004\,C^{3/4}$ once $C\ge 224$ and exceeds $6.100\,C^{3/4}$ once $C\ge 2.99\times 10^4$; Theorem~\ref{thm:asymptotic-two} cuts the asymptotic $C^{1/2}$ coefficient down to $0.05564$ (more than a $5\times$ reduction relative to the uncancelled curvature-excess coefficient $0.293$) and overtakes Theorem~\ref{thm:asymptotic} once $C\ge 1452$.
+All decimal constants in Theorems~\ref{thm:uniform}--\ref{thm:asymptotic-two} are strictly certified in exact outward-rounded integer interval arithmetic (\S\ref{sec:cert}); uncertified variational benchmarks for flat-$\R^3$ radial-kernel problems are discussed separately in \S\ref{sec:ceilings}.
+\end{remark}
+
+\begin{table}[ht]
+\caption{Selected rigorous lower bounds for $\Rop(K)$ in terms of $C=C(K)$ under the unit tube-radius convention.}
+\label{tab:history}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Bound & Scope & Method & Reference \\
+\midrule
+$1.105\,C^{3/4}$ & knots, links & local/shell Gauss bound & \cite{BS99,CKS02} \\
+$1.647\,C^{3/4}$ & knots & short-loop removal + shell bound & \cite{Diao03} \\
+$4.154\,C^{3/4}$ & knots, links & projected Gaussian + PD tube lemma & working note (2026) \\
+\midrule
+$6.004\,C^{3/4}$ & knots, links & flat-tube Fourier + $\frac18$ transfer + FM self-tube & Theorem~\ref{thm:uniform} \\
+$6.140\,C^{3/4}-0.526\,C^{1/2}$ & knots, links & same + 18-scale virials ($R\ge 9$) & Theorem~\ref{thm:asymptotic} \\
+$6.1410\,C^{3/4}-0.05564\,C^{1/2}-2.9412\,C^{1/4}$ & knots, links & same + curvature-excess cancellation & Theorem~\ref{thm:asymptotic-two} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Overview of the proof}
+Section~\ref{sec:geom} establishes the modified-crossing inequality $4\pi C(K)\le G_P$ for full links with arclength cutoff $\pi$ via a self-contained normal-tube convex-hull inclusion (Lemma~\ref{lem:link-short-loop}), records the elementary length bound $L\ge 4\pi$ for non-split links (Lemma~\ref{lem:min-rop-nonsplit}), and proves the subadditivity reduction to non-split links for both single-term and three-power bounds (Lemma~\ref{lem:subadd}).
+Section~\ref{sec:fourier} derives the distributional 3D Fourier transform of the Gauss kernel, the Householder reflection identity $|P_{\hat\xi}(T_1\times T_2)|=\tfrac12|\Phi_{\hat\xi}(T_1)-\Phi_{\hat\xi}(T_2)|$ with Legendre expansion, and the subharmonic transfer to the Abel-smoothed tube density $\rho_\Gamma=\mu_\Gamma*\sigma_{\mathrm{Abel}}$ retaining the nonnegative self-tube crossing term $-\Delta_{\mathrm{self}}(\Gamma)$.
+Section~\ref{sec:fm-selftube} proves the extended moving-average F\'ary--Milnor/Fenchel self-tube theorem: first establishing $\int_\Gamma |T(s+u)\times T(s)|\dd s \ge \mathcal{K}\sin u\ge 4\pi\sin u$ for all $u\in(0,\pi]$ via a double-integral chord estimate, then proving convexity of $g(q)=S(\sqrt{q})$ and angular/radial monotonicity of the self-tube kernel $\Psi$, and finally showing via Fubini's theorem that $\Delta_{\mathrm{self}}(\Gamma)$ completely annihilates the $L^2$ curvature excess $\frac{4M_s}{3\pi}(\int_U\rho_\Gamma^2 - L/\pi)$ on $(0,2]$ while retaining both the $(0,2]$ residual and the pure $(2,\pi)$ free deficit for a certified total $C_{\mathrm{FM}}(M_s)>1$.
+Section~\ref{sec:flat-tube} proves the exact Fourier flat-tube identity $\widehat{\rho_U}(\xi)=\int_\Gamma W(|\xi|,T_x\cdot\hat\xi)e^{-i\xi\cdot x}\dd s_x$, derives the Sherman--Morrison zonal transfer inequality combined with self-tube cancellation, and constructs the two-term flat-top plus Gaussian subtraction kernel $h=h_1+h_2$.
+Section~\ref{sec:virial} formulates the multi-scale $L=1$ and $L=2$ Gaussian convolution virials, proves the exact distributional $\frac{1}{8}$ second-derivative transfer lemma from $\rho_\Gamma$ to $\rho_U$, and establishes two-regime Riesz admissibility for Package~S$'$ ($R\ge 2.10$) and Package~L ($R\ge 9$).
+Section~\ref{sec:proofs} completes the proofs of Theorems~\ref{thm:uniform}--\ref{thm:asymptotic-two}.
+Section~\ref{sec:cert} documents the exact integer/rational verification script and discusses structural benchmarks for flat-$\R^3$ Gauss-integral methods.
+
+\section{Geometric preliminaries, short-loop removal, and subadditivity}\label{sec:geom}
+
+Let $\Gamma\subset\R^3$ be a link of thickness $\tau(\Gamma)=1$ and total arclength $L=\Len(\Gamma)$.
+Parametrize each component by arclength with unit tangent $T_x$ and curvature vector $\kappa_x=\partial_s T_x$ (defined almost everywhere for $C^{1,1}$ curves, with $|\kappa_x|\le 1$).
+All double integrals over $\Gamma^2$ use ordered pairs $(x,y)$.
+Define the nonnegative Gauss integrand
+\[
+  g(x,y) := \frac{|\det(T_x, T_y, x-y)|}{|x-y|^3}.
+\]
+Let $P\subset\Gamma^2$ denote the \emph{retained pair domain}, consisting of all intercomponent pairs $(x,y)$ together with all same-component pairs whose shorter arclength separation along that component is at least $\pi$, and set $G_P := \iint_P g(x,y)\dd s_x\dd s_y$.
+
+\begin{lemma}[Modified-crossing inequality for links]\label{lem:link-short-loop}
+Let $\Gamma\subset\R^3$ be a $C^{1,1}$ link of thickness one representing a knot or finite link type $K$. Then:
+\begin{enumerate}
+  \item Every pair $(x,y)\in P$ satisfies $|x-y|\ge 2$.
+  \item $4\pi C(K) \le G_P$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Standard periodic arclength mollification yields smooth representatives $\Gamma_\varepsilon$ of the same link type with $\Len(\Gamma_\varepsilon)\to L$, uniformly converging tangents, $\|\kappa_{\Gamma_\varepsilon}\|_\infty\le 1+o(1)$, and shortest doubly critical self-distance at least $2-o(1)$, hence $\tau(\Gamma_\varepsilon)\ge 1-o(1)$ by~\cite{GM99,CKS02}.
+Rescaling $\Gamma_\varepsilon$ to unit thickness and letting $\varepsilon\downarrow 0$ reduces both assertions to smooth links.
+
+For~(1), distinct components satisfy $|x-y|\ge 2$ by unit thickness.
+For $x,y$ on the same component, Schur's chord comparison gives $|\gamma(s)-\gamma(0)|\ge 2\sin(|s|/2)$ for $|s|\le\pi$, so the endpoints of the open arc $\{|s|<\pi\}$ lie at distance at least $2$ from $x$.
+An interior minimizer $y_*$ of $|x-y|$ on the complementary closed arc $\{|s|\ge\pi\}$ with $|x-y_*|<2$ would satisfy $(y_*-x)\cdot T_{y_*}=0$, producing a circle through $x$ tangent to $\Gamma$ at $y_*$ of radius $|x-y_*|/2<1$, contradicting $\tau(\Gamma)=1$~\cite{GM99}.
+Thus $|x-y|\ge 2$ for every $(x,y)\in P$.
+
+For~(2), if any component $\Gamma_j$ has $\Len(\Gamma_j)<4\pi$, the hemisphere/convex-hull argument of Lemma~\ref{lem:min-rop-nonsplit}(2) below shows that $\Gamma_j$ is separated from $\Gamma\setminus\Gamma_j$ by an embedded $2$-sphere (and is unknotted by F\'ary--Milnor), so deleting $\Gamma_j$ preserves $C(K)$ and only decreases $G_P$; we may therefore assume $\Len(\Gamma_j)\ge 4\pi$ for every component.
+(For knots, a cutoff of $2\pi$ is established in~\cite[Lemma~6 and Section~4]{Diao03}; here the cutoff $\pi$ admits a completely self-contained proof for all links via normal-tube convex-hull inclusion.)
+
+First, we claim that for \emph{any} closed subarc $\alpha=\gamma([0,\ell])\subset\Gamma$ of length $0<\ell<\pi$ with endpoints $Y=\gamma(0)$ and $Z=\gamma(\ell)$,
+\begin{equation}\label{eq:conv-in-tube}
+  \conv(\alpha)\setminus\{Y,Z\} \;\subset\; U(\alpha^\circ)
+  := \bigl\{\gamma(s)+v : s\in(0,\ell),\ v\perp T_{\gamma(s)},\ |v|<1\bigr\}.
+\end{equation}
+Indeed, fix $z\in\conv(\alpha)\setminus\{Y,Z\}$.
+If $\dist(z,\alpha)\ge 1$, then the radial projection $u(s):=(\gamma(s)-z)/|\gamma(s)-z|\in S^2$ satisfies $|u'(s)|\le |\gamma(s)-z|^{-1}\le 1$ on $[0,\ell]$, so $\Len(u(\alpha))\le \ell < \pi$.
+Letting $m\in S^2$ be the spherical midpoint of $u(\alpha)$, every $s\in[0,\ell]$ satisfies $d_{S^2}(u(s),m)\le \frac12\Len(u(\alpha))<\frac{\pi}{2}$, whence $(\gamma(s)-z)\cdot m > 0$ on $[0,\ell]$, contradicting $z\in\conv(\alpha)$.
+Thus $\dist(z,\alpha)<1$.
+Now let $s_*\in[0,\ell]$ minimize $s\mapsto |z-\gamma(s)|^2$ on $[0,\ell]$.
+Since $|\kappa|\le 1$, for every $s\in(0,\ell]\subset(0,\pi)$ we have $T_{\gamma(\tau)}\cdot T_{\gamma(0)}\ge\cos\tau$ on $[0,s]$, so
+\[
+  (\gamma(s)-Y)\cdot T_Y = \int_0^s T_{\gamma(\tau)}\cdot T_Y\dd\tau \ge \int_0^s\cos\tau\dd\tau = \sin s > 0.
+\]
+Writing $z=\sum_k \lambda_k\gamma(s_k)$ ($\lambda_k>0$, $\sum\lambda_k=1$) with at least one $s_k>0$ (as $z\ne Y$) gives $(z-Y)\cdot T_Y>0$, so $\left.\frac{\dd}{\dd s}\right|_{s=0^+}|z-\gamma(s)|^2 = -2(z-Y)\cdot T_Y < 0$ and hence $s_*\ne 0$.
+Reversing arclength similarly gives $(z-Z)\cdot T_Z < 0$ and $s_*\ne\ell$.
+Therefore $s_*\in(0,\ell)$ is an interior minimizer, so $z-\gamma(s_*)\perp T_{\gamma(s_*)}$ with $|z-\gamma(s_*)|<1$, proving~\eqref{eq:conv-in-tube}.
+
+Now fix a generic projection direction $e\in S^2$ so that $\pi_e(\Gamma)$ in $e^\perp$ has only finitely many transverse double points with distinct preimages.
+Call a crossing pair $\{Y,Z\}\subset\Gamma$ \emph{short} if $Y,Z$ lie on the same component $\Gamma_j$ and the unique shorter arc $\alpha(Y,Z)\subset\Gamma_j$ between them has length $<\pi$ (uniqueness holds since $\Len(\Gamma_j)\ge 4\pi>2\pi$).
+List all short crossing arcs of $\Gamma$ in decreasing order of arclength, $\Len(\alpha_1)\ge \Len(\alpha_2)\ge\dots$, and build a subcollection $\mathcal{F}$ greedily: add $\alpha_m$ to $\mathcal{F}$ if neither endpoint of $\alpha_m$ belongs to any already-selected arc $\beta\in\mathcal{F}$.
+Because every already-selected $\beta\in\mathcal{F}$ satisfies $\Len(\beta)\ge\Len(\alpha_m)$, $\alpha_m$ cannot properly contain $\beta$ either; hence the selected arcs $\mathcal{F}=\{\beta_1,\dots,\beta_r\}$ are strictly pairwise disjoint closed arcs of length $<\pi$, and every short crossing of $\Gamma$ has at least one endpoint in $\bigcup_{i=1}^r \beta_i$.
+
+For each $\beta_i=\gamma_i([0,\ell_i])\in\mathcal{F}$ with endpoints $Y_i,Z_i$, set $v_i:=T_{\gamma_i(\ell_i/2)}$.
+Since $|\kappa|\le 1$ and $\ell_i<\pi$, we have $T_{\gamma_i(s)}\cdot v_i \ge \cos(\ell_i/2)>0$ on $[0,\ell_i]$, so $t(s):=\gamma_i(s)\cdot v_i$ is a smooth strictly increasing diffeomorphism onto $[t_{a,i},t_{b,i}]$ ($t_{a,i}=Y_i\cdot v_i < t_{b,i}=Z_i\cdot v_i$).
+Writing $\gamma_i(s)=tv_i + f_i(t)$ ($f_i(t)\in v_i^\perp$) and letting $t v_i + \ell_i(t)$ parametrize the vertical chord $\overline{Y_i Z_i}$ (parallel to $e$), the straight-line homotopy
+\[
+  H_{i,\lambda}(t) := t v_i + (1-\lambda)f_i(t) + \lambda\ell_i(t) \qquad (t\in[t_{a,i},t_{b,i}],\ \lambda\in[0,1])
+\]
+fixes $Y_i$ and $Z_i$, is an embedding for each $\lambda\in[0,1]$ (injective via its $v_i$-coordinate $t$), and satisfies $H_{i,\lambda}(t)\in\conv(\beta_i)\setminus\{Y_i,Z_i\}\subset U(\beta_i^\circ)$ for all $t\in(t_{a,i},t_{b,i})$ by~\eqref{eq:conv-in-tube}.
+Because the open normal $1$-tube $U$ around $\Gamma$ is embedded and $\beta_1,\dots,\beta_r$ are pairwise disjoint closed arcs, the open tube slices $U(\beta_1^\circ),\dots,U(\beta_r^\circ)$ are pairwise disjoint and disjoint from $\Gamma\setminus\bigcup_{i=1}^r\beta_i$.
+Performing $H_{1,\lambda},\dots,H_{r,\lambda}$ simultaneously therefore gives an embedded isotopy from $\Gamma$ to $\widetilde\Gamma:=(\Gamma\setminus\bigcup_{i=1}^r\beta_i)\cup\bigcup_{i=1}^r\overline{Y_i Z_i}$.
+Since $e$ is generic, the crossing projections $p_i=\pi_e(Y_i)=\pi_e(Z_i)$ are distinct simple double points of $\pi_e(\Gamma)$, so each $\overline{Y_i Z_i}$ projects to $\{p_i\}$ away from all other strands of $\pi_e(\Gamma\setminus\bigcup\beta_j)$.
+Smoothing the corners at $Y_i,Z_i$ inside arbitrarily small vertical cylinders $\pi_e^{-1}(D_\varepsilon(p_i))$ removes each crossing $\{Y_i,Z_i\}$ without creating any new crossings, producing a smooth link of the same link type $K$ whose diagram in direction $e$ retains only crossings in $P$.
+Hence $C(K)$ is at most the number of $P$-crossings in direction $e$; averaging over $e\in S^2$ via Cauchy--Crofton yields $4\pi C(K)\le G_P$.
+\end{proof}
+
+\begin{lemma}[Minimal length of non-split links and nontrivial knots]\label{lem:min-rop-nonsplit}
+Let $\Gamma\subset\R^3$ be a smooth unit-thickness link with $m$ components representing a link type $K$ with $C(K)>0$.
+\begin{enumerate}
+  \item If $m=1$ ($K$ is a nontrivial knot), then $\int_\Gamma|\kappa_x|\dd s_x\ge 4\pi$ and $\Len(\Gamma)\ge 4\pi$.
+  \item If $m\ge 2$ and $K$ is non-split (no embedded $2$-sphere in $\R^3\setminus\Gamma$ separates $\Gamma$ into two nonempty sublinks), then every component $\Gamma_i$ satisfies $\Len(\Gamma_i)\ge 4\pi$, and consequently $\Len(\Gamma)\ge 4\pi m \ge 8\pi$ (and by Fenchel's theorem $\int_\Gamma|\kappa_x|\dd s_x\ge 2\pi m\ge 4\pi$).
+\end{enumerate}
+In particular, every smooth unit-thickness representative of a non-split link with $C(K)>0$ satisfies $\Len(\Gamma)\ge 4\pi$.
+\end{lemma}
+
+\begin{proof}
+For~(1), the F\'ary--Milnor theorem~\cite{Fary49,Milnor50} gives $\int_\Gamma |\kappa_x|\dd s_x \ge 4\pi$; since $|\kappa_x|\le 1$, $\Len(\Gamma)\ge 4\pi$.
+
+For~(2), Fenchel's theorem~\cite{Fenchel29} gives $\int_{\Gamma_i}|\kappa_x|\dd s_x\ge 2\pi$ on each component, so $\int_\Gamma|\kappa_x|\dd s_x\ge 2\pi m\ge 4\pi$.
+Moreover, suppose for contradiction that some component $\Gamma_i$ satisfies $\Len(\Gamma_i) < 4\pi$.
+Take any point $p\in \Gamma\setminus\Gamma_i$.
+By unit thickness, $|x-p|\ge 2$ for every $x\in\Gamma_i$, so the radial projection $u(s)=(\gamma_i(s)-p)/|\gamma_i(s)-p|\in S^2$ has speed $|u'(s)|\le \frac{1}{2}$, giving $\Len(u(\Gamma_i))\le\frac{1}{2}\Len(\Gamma_i) < 2\pi$.
+By Crofton's hemisphere lemma (a closed curve on $S^2$ of length strictly less than $2\pi$ misses some great circle and therefore lies inside an open hemisphere), there exists $v\in S^2$ with $(x-p)\cdot v > 0$ for all $x\in\Gamma_i$; hence $p\notin\conv(\Gamma_i)$.
+Thus $\conv(\Gamma_i)$ is disjoint from $\Gamma\setminus\Gamma_i$, so the boundary of a sufficiently small $\varepsilon$-neighborhood of $\conv(\Gamma_i)$ is an embedded $2$-sphere in $\R^3\setminus\Gamma$ separating $\Gamma_i$ from $\Gamma\setminus\Gamma_i$, contradicting non-splittability.
+Therefore $\Len(\Gamma_i)\ge 4\pi$ for every $i=1,\dots,m$, and $\Len(\Gamma)\ge 4\pi m\ge 8\pi$.
+\end{proof}
+
+\begin{lemma}[Subadditivity reduction to non-split links]\label{lem:subadd}
+Let $f:[2,\infty)\to(0,\infty)$ be a strictly increasing function that is subadditive on $[2,\infty)$ in the sense that $f(x_1+x_2)\le f(x_1)+f(x_2)$ for all $x_1,x_2\ge 2$.
+If $\Rop(K')\ge f(C(K'))$ holds for every non-split link type $K'$ with $C(K')>0$, then $\Rop(K)\ge f(C(K))$ holds for every knot and finite link type $K$ with $C(K)>0$.
+In particular, both hypotheses hold in each of the following cases:
+\begin{enumerate}
+  \item $f(x) = c_0 x^{3/4} - c_1 x^{1/2}$ with $c_0>0$ and $0\le c_1 < c_0/2$;
+  \item $f(x) = c_0 x^{3/4} - c_1 x^{1/2} - c_2 x^{1/4}$ with $c_0,c_1,c_2>0$, provided $f'(x)>0$ and $f''(x)<0$ on $[2,\infty)$ and $2f(2)>f(4)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Any link type $K$ with $C(K)>0$ splits into finitely many non-split sublinks $K_1,\dots,K_r$ with $C(K_j)\ge 2$ (and possibly split unknotted components with $C=0$); since $C(K)\le \sum_{j=1}^r C(K_j)$ and $\Rop(K)\ge \sum_{j=1}^r \Rop(K_j)$, monotonicity and subadditivity of $f$ on $[2,\infty)$ give
+\[
+  \Rop(K) \ge \sum_{j=1}^r \Rop(K_j) \ge \sum_{j=1}^r f\bigl(C(K_j)\bigr)
+  \ge f\!\left(\sum_{j=1}^r C(K_j)\right) \ge f\bigl(C(K)\bigr).
+\]
+For~(1), $f'(x)=x^{-1/2}(\frac34 c_0 x^{1/4}-\frac12 c_1)>0$ and $(f(x)/x)' = -\frac14 x^{-3/2}(c_0 x^{1/4}-2c_1) < 0$ on $[1,\infty)$, so $f(x)/x$ is strictly decreasing and hence $f(x_1+x_2)\le f(x_1)+f(x_2)$.
+For~(2), set $g(x_1,x_2):=f(x_1)+f(x_2)-f(x_1+x_2)$ on $[2,\infty)^2$.
+Because $f''<0$ on $[2,\infty)$, $f'$ is strictly decreasing on $[2,\infty)$, so $\partial_{x_1}g = f'(x_1)-f'(x_1+x_2) > 0$ and $\partial_{x_2}g = f'(x_2)-f'(x_1+x_2) > 0$.
+Hence $g(x_1,x_2)\ge g(2,2)=2f(2)-f(4)>0$ on all of $[2,\infty)^2$.
+\end{proof}
+
+\begin{remark}[Flattening $\acn\to C$]\label{rem:flattening}
+For any fixed link type $K$ with $C(K)>0$, flattening a rounded polygonal minimal diagram $(x,y,z)\mapsto(x,y,\varepsilon z)$ as $\varepsilon\downarrow 0$ and rescaling to thickness one produces representatives with $\acn\to C(K)$ by dominated convergence; this observation is not used in our proofs.
+\end{remark}
+
+\section{Three-dimensional Fourier kernel, reflection harmonics, and Abel smoothing}\label{sec:fourier}
+
+We use the Fourier transform convention $\widehat{f}(\xi)=\int_{\R^3}f(r)e^{-i\xi\cdot r}\dd r$, so Plancherel's identity reads $\int_{\R^3}f\overline{h}=(2\pi)^{-3}\int_{\R^3}\widehat{f}\overline{\widehat{h}}\dd\xi$.
+For $\xi\in\R^3\setminus\{0\}$, write $k=|\xi|$, $\hat\xi=\xi/k\in S^2$, and $P_{\hat\xi}=I_3-\hat\xi\hat\xi^\top$.
+
+\begin{lemma}[Distributional 3D Fourier transform of the Gauss kernel]\label{lem:3d-ft}
+For any $v\in\R^3$, set $f_v(r):=|v\cdot r|/|r|^3$ on $\R^3\setminus\{0\}$.
+For any $\phi,\psi\in L^\infty_c(\R^3)$,
+\begin{equation}\label{eq:3d-ft}
+  \iint_{\R^3\times\R^3} \phi(z)\overline{\psi(w)}\, f_v(z-w)\dd z\dd w
+  = \frac{1}{(2\pi)^3}\int_{\R^3} \frac{4\pi}{|\xi|}|P_{\hat\xi} v|\,
+    \widehat{\phi}(\xi)\overline{\widehat{\psi}(\xi)}\dd\xi.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $\alpha>0$, $f_{v,\alpha}(r):=e^{-\alpha|r|}f_v(r)\in L^1(\R^3)$ has spherical-coordinate Fourier transform
+\[
+  \widehat{f_{v,\alpha}}(\xi)
+  = \int_{S^2}|v\cdot\omega|\frac{\alpha}{\alpha^2+(\xi\cdot\omega)^2}\dd\omega
+  = \int_{-1}^1\frac{\alpha}{\alpha^2+k^2 u^2}
+    \left(\int_{S^1_\perp(\hat\xi)} |v\cdot(u\hat\xi+\sqrt{1-u^2}\,w)|\dd w\right)\dd u.
+\]
+The inner integral is continuous in $u$, bounded by $2\pi|v|$, and equals $4|P_{\hat\xi}v|$ at $u=0$.
+As $\alpha\downarrow 0$, the Poisson kernel concentrates at $u=0$ with mass $\pi/k$, so $\widehat{f_{v,\alpha}}(\xi)\to\frac{4\pi}{k}|P_{\hat\xi}v|$ pointwise on $\R^3\setminus\{0\}$ with uniform bound $2\pi^2|v|/k$.
+Since $k^{-1}|\widehat\phi(\xi)||\widehat\psi(\xi)|\in L^1(\R^3)$ and $|\phi(z)||\psi(w)|f_v(z-w)\in L^1(\R^3\times\R^3)$, dominated convergence in Plancherel's identity and in physical space yields~\eqref{eq:3d-ft}.
+\end{proof}
+
+Define the angular symbol $\widehat K(T_1,T_2;\hat\xi) := \frac{2}{\pi}|P_{\hat\xi}(T_1\times T_2)|$, so that the multiplier in~\eqref{eq:3d-ft} for $v=T_1\times T_2$ equals $\frac{2\pi^2}{k}\widehat K(T_1,T_2;\hat\xi)$, where $\frac{2\pi^2}{k}=\mathcal{F}[|r|^{-2}](\xi)$.
+
+\begin{lemma}[Householder reflection identity and Legendre expansion]\label{lem:reflection}
+For $\hat\xi,T\in S^2$, define $R(T):=2TT^\top-I_3$ and $\Phi_{\hat\xi}(T):=R(T)\hat\xi = 2(T\cdot\hat\xi)T-\hat\xi\in S^2$.
+Then for all $T_1,T_2,\hat\xi\in S^2$:
+\begin{enumerate}
+  \item $|P_{\hat\xi}(T_1\times T_2)| = \tfrac12|\Phi_{\hat\xi}(T_1)-\Phi_{\hat\xi}(T_2)|$, and hence $\widehat K(T_1,T_2;\hat\xi) = \pi^{-1}|\Phi_{\hat\xi}(T_1)-\Phi_{\hat\xi}(T_2)|$.
+  \item Letting $\lambda_0 := \frac{4}{3\pi}$ and $\lambda_L := \frac{4}{\pi(2L-1)(2L+3)}$ for $L\ge 1$, the kernel has the uniformly convergent Legendre expansion
+  \begin{equation}\label{eq:legendre}
+    \widehat K(T_1,T_2;\hat\xi)
+    = \lambda_0 - \sum_{L=1}^\infty \lambda_L\, P_L\bigl(\Phi_{\hat\xi}(T_1)\cdot\Phi_{\hat\xi}(T_2)\bigr).
+  \end{equation}
+  \item For every finite complex-valued measure $\nu$ on $S^2$ and every $\theta\in[0,1]$, writing the zonal Legendre moments as $a_L:=\int_{S^2} P_L(\omega\cdot\hat\xi)\dd\nu(\omega)$,
+  \begin{align}\label{eq:K-split}
+    \iint_{S^2\times S^2}\frac{1}{\pi}|\omega_1-\omega_2|\dd\nu(\omega_1)\dd\overline{\nu(\omega_2)}
+    &\le \lambda_0|a_0|^2 - \theta\bigl(\lambda_1|a_1|^2 + \lambda_2|a_2|^2\bigr) - \sum_{L=3}^\infty \lambda_L|a_L|^2 \nonumber\\
+    &\quad - (1-\theta)\,\lambda_1\left|\int_{S^2}\omega\dd\nu(\omega)\right|^2 \nonumber\\
+    &\quad - (1-\theta)\,\frac{3}{2}\lambda_2\sum_{i,j=1}^3\left|\int_{S^2}\Bigl(\omega_i\omega_j-\tfrac13\delta_{ij}\Bigr)\dd\nu(\omega)\right|^2,
+  \end{align}
+  where $\lambda_1 = \frac{4}{5\pi}$ and $\frac{3}{2}\lambda_2 = \frac{2}{7\pi}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Decomposing $T_j = u_j\hat\xi + p_j$ ($p_j\perp\hat\xi$) yields $P_{\hat\xi}(T_1\times T_2)=\hat\xi\times(u_1p_2-u_2p_1)$, whose squared norm is $u_1^2(1-u_2^2)+u_2^2(1-u_1^2)-2u_1u_2(p_1\cdot p_2)=u_1^2+u_2^2-2u_1u_2(T_1\cdot T_2)=\tfrac14|\Phi_{\hat\xi}(T_1)-\Phi_{\hat\xi}(T_2)|^2$, proving~(1).
+For~(2), $|u-v|=\sqrt{2(1-u\cdot v)}$ has Legendre coefficients $\frac{2L+1}{2}\int_{-1}^1\sqrt{2(1-x)}P_L(x)\dd x = -\frac{4}{(2L-1)(2L+3)}$ for all $L\ge 0$, yielding~\eqref{eq:legendre}.
+For~(3), by the spherical-harmonic addition theorem, $P_L(\omega_1\cdot\omega_2) = P_L(\omega_1\cdot\hat\xi)P_L(\omega_2\cdot\hat\xi) + \frac{4\pi}{2L+1}\sum_{m\ne 0}Y_{L,m}(\omega_1)\overline{Y_{L,m}(\omega_2)}$, where the non-zonal sum is positive semidefinite for every $L\ge 1$.
+Splitting the $L=1,2$ terms in~\eqref{eq:legendre} via $1=\theta+(1-\theta)$, dropping the non-zonal parts of all $L\ge 3$ modes and of the $\theta$-weighted $L=1,2$ modes, and expanding $P_1(\omega_1\cdot\omega_2)=\omega_1\cdot\omega_2$ and $P_2(\omega_1\cdot\omega_2)=\frac{3}{2}\sum_{i,j}(\omega_{1,i}\omega_{1,j}-\frac13\delta_{ij})(\omega_{2,i}\omega_{2,j}-\frac13\delta_{ij})$ gives~\eqref{eq:K-split}.
+\end{proof}
+
+Let $U=\{z\in\R^3:\dist(z,\Gamma)<1\}$ be the embedded unit normal tube around $\Gamma$ ($|U|=\pi L$), let $\mu_\Gamma$ be arclength measure on $\Gamma$, and define the \emph{Abel kernel} on $B_1$:
+\[
+  \sigma_{\mathrm{Abel}}(x) := \frac{1}{\pi^2\sqrt{1-|x|^2}}\mathbf{1}_{|x|<1},
+  \qquad
+  \alpha(k) := \widehat{\sigma_{\mathrm{Abel}}}(\xi) = \frac{2J_1(k)}{k}.
+\]
+Set $\rho_\Gamma := \mu_\Gamma * \sigma_{\mathrm{Abel}}$, $\sigma_\Gamma(z) := \int_\Gamma R(T_x)\sigma_{\mathrm{Abel}}(z-x)\dd s_x$, and $(Q_\Gamma)_{ijkl}(z) := \int_\Gamma Q_{ijkl}(T_x)\sigma_{\mathrm{Abel}}(z-x)\dd s_x$, where $Q_{ijkl}(T):=R_{ik}(T)R_{jl}(T)-\tfrac13\delta_{ij}\delta_{kl}$.
+Using the bounded approximations $\sigma_{r,\varepsilon}(x) := c_{r,\varepsilon}(r^2-(1-\varepsilon)|x|^2)^{-1/2}\mathbf{1}_{|x|<r}$ ($0<r<1$, $0<\varepsilon<1$) allows clean passage to $\sigma_{\mathrm{Abel}}$ in $L^2(U)$.
+
+\begin{lemma}[Subharmonic Abel transfer with retained self-tube crossing term]\label{lem:subharm-abel}
+Let $\Gamma$ be a smooth unit-thickness link of length $L$, and let $\theta:(0,\infty)\to[0,1]$ be any measurable function.
+Define the zonal moments $a_L(\xi):=\int_\Gamma P_L(2(T_x\cdot\hat\xi)^2-1)\,e^{-i\xi\cdot x}\dd s_x$ and the nonnegative self-tube crossing integral
+\begin{equation}\label{eq:delta-self}
+  \Delta_{\mathrm{self}}(\Gamma)
+  := \iint_{\Gamma^2\setminus P}\int_{\R^3} S(|x-y+w|)\,f_{T_x\times T_y}(w)\dd w\dd s_x\dd s_y,
+\end{equation}
+where $S(|r|):=(\sigma_{\mathrm{Abel}}*\sigma_{\mathrm{Abel}})(r)$ is supported on $\overline{B_2}$.
+Then:
+\begin{enumerate}
+  \item Writing
+  \begin{align*}
+    \Delta_1^{(\theta)}(\sigma_\Gamma)
+    &:= \frac{8\pi}{5}\frac{1}{(2\pi)^3}\int_{\R^3}\frac{1-\theta(|\xi|)}{|\xi|^3}
+        \bigl|\widehat{\operatorname{div}\sigma_\Gamma}(\xi)\bigr|^2\dd\xi,\\
+    \Delta_2^{(\theta)}(Q_\Gamma)
+    &:= \frac{4\pi}{7}\frac{1}{(2\pi)^3}\int_{\R^3}\frac{1-\theta(|\xi|)}{|\xi|^5}
+        \sum_{i,j=1}^3\bigl|\widehat{(\operatorname{div}_2 Q_\Gamma)_{ij}}(\xi)\bigr|^2\dd\xi,
+  \end{align*}
+  we have
+  \begin{align}\label{eq:subharm-zonal}
+    G_P &\le \frac{1}{(2\pi)^3}\int_{\R^3}\frac{2\pi^2}{k}\alpha(k)^2
+      \left[\lambda_0|a_0(\xi)|^2 - \theta(k)\bigl(\lambda_1|a_1(\xi)|^2 + \lambda_2|a_2(\xi)|^2\bigr)
+        - \sum_{L=3}^\infty \lambda_L|a_L(\xi)|^2\right]\dd\xi \nonumber\\
+      &\quad - \Delta_1^{(\theta)}(\sigma_\Gamma) - \Delta_2^{(\theta)}(Q_\Gamma) - \Delta_{\mathrm{self}}(\Gamma).
+  \end{align}
+  \item The radial self-convolution $S(d):=(\sigma_{\mathrm{Abel}}*\sigma_{\mathrm{Abel}})(de_3)$ is strictly decreasing on $(0,2)$, satisfies $2\int_0^2 S(d)\dd d = \pi^{-1}$ and
+  \begin{equation}\label{eq:A2-exact}
+    S(2s) = \frac{4}{\pi^3}(1-s)\left(\frac{1}{2}-\frac{1}{2}\ln s + \int_0^1 \Phi(s,t)\dd t\right)
+    \qquad (0<s\le 1),
+  \end{equation}
+  where $\Phi(s,t):=\ln\!\bigl(\tfrac12\sqrt{(1-t)(1+s+(1-s)t)}+\tfrac12\sqrt{(1+t)(1+s-(1-s)t)}\bigr)$ is concave in $t\in[0,1]$.
+  Moreover, $\rho_\Gamma\in L^2(U)$ satisfies $\int_U\rho_\Gamma = L$ and
+  \begin{equation}\label{eq:abel-l2}
+    \frac{1}{(2\pi)^3}\int_{\R^3}\alpha(|\xi|)^2|a_0(\xi)|^2\dd\xi
+    = \int_U \rho_\Gamma(z)^2\dd z
+    = \frac{L}{\pi} + 2\int_\Gamma\int_0^\pi \bigl(S(|x(s+u)-x(s)|) - S(u)\bigr)\dd u\dd s.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), because $z\mapsto |v\cdot z|/|z|^3 = \max(\pm v\cdot z/|z|^3)$ is subharmonic on $\R^3\setminus\{0\}$ and every pair $(x,y)\in P$ has $|x-y|\ge 2$ (Lemma~\ref{lem:link-short-loop}(1)), the radial spherical mean-value inequality against $S_{r,\varepsilon}:=\sigma_{r,\varepsilon}*\sigma_{r,\varepsilon}$ (supported in $B_{2r}\subset B_2$) gives
+\begin{align*}
+  G_P &\le \iint_{P}\int_{\R^3}S_{r,\varepsilon}(x-y+w)\,f_{T_x\times T_y}(w)\dd w\dd s_x\dd s_y \\
+      &= \iint_{\Gamma^2}\iint_{\R^3\times\R^3}\sigma_{r,\varepsilon}(z-x)\sigma_{r,\varepsilon}(w-y)\,
+         f_{T_x\times T_y}(z-w)\dd z\dd w\dd s_x\dd s_y \\
+      &\quad - \iint_{\Gamma^2\setminus P}\int_{\R^3} S_{r,\varepsilon}(x-y+w)\,f_{T_x\times T_y}(w)\dd w\dd s_x\dd s_y.
+\end{align*}
+Applying Lemma~\ref{lem:3d-ft}, Fubini's theorem, and~\eqref{eq:K-split} to the first double integral (using $\Phi_{\hat\xi}(T_x)\cdot\hat\xi = 2(T_x\cdot\hat\xi)^2-1$, $(\widehat{\sigma_{\Gamma,\sigma}}\hat\xi)_i=(ik)^{-1}\widehat{(\operatorname{div}\sigma_{\Gamma,\sigma})_i}$, and $\sum_{k,l}(\widehat{Q_{\Gamma,\sigma}})_{ijkl}\hat\xi_k\hat\xi_l=(ik)^{-2}\widehat{(\operatorname{div}_2 Q_{\Gamma,\sigma})_{ij}}$) gives the Fourier upper bound for $\sigma_{r,\varepsilon}$.
+Letting $\varepsilon\downarrow 0, r\uparrow 1$ via dominated convergence on the Fourier side ($|\widehat{\sigma_{r,\varepsilon}}(\xi)|\le C(1+k)^{-3/2}$) and Fatou's lemma on the nonnegative self-tube integral $\Delta_{\mathrm{self}}(\Gamma)$ proves~\eqref{eq:subharm-zonal}.
+
+For~(2), direct cylindrical integration of $\sigma_{\mathrm{Abel}}*\sigma_{\mathrm{Abel}}$ yields $S(d)=\frac{4}{\pi^3}\int_0^{1-d/2}\ln\bigl(\frac{a+b}{\sqrt{2dz}}\bigr)\dd z$ with $a=\sqrt{1-(z+d/2)^2}$ and $b=\sqrt{1-(z-d/2)^2}$, whence
+\[
+  S'(d) = -\frac{4}{\pi^3}\int_0^{1-d/2}\left[\frac{1}{2d}+\frac{d}{4ab}+\frac{dz^2}{ab(a+b)^2}\right]\dd z < 0.
+\]
+Substituting $z=(1-s)t$ ($s=d/2$) gives~\eqref{eq:A2-exact}, and concavity of $t\mapsto\Phi(s,t)$ follows from concavity of $a,b>0$ and $\ln$.
+On an infinite straight line, $\rho_{\mathrm{line}}\equiv\pi^{-1}$ on the unit cylinder gives $2\int_0^2 S(d)\dd d = \pi^{-1}$ (with $S(u)=0$ for $u\ge 2$).
+Because $|x-y|\ge 2$ on $P$ (so $S(|x-y|)=0$ on $P$), $\int_U\rho_\Gamma^2 = \iint_{\Gamma^2\setminus P}S(|x-y|)\dd s_x\dd s_y = 2\int_\Gamma\int_0^\pi S(|x(s+u)-x(s)|)\dd u\dd s$, which yields~\eqref{eq:abel-l2}.
+\end{proof}
+
+\section{F\'ary--Milnor/Fenchel moving-average self-tube cancellation}\label{sec:fm-selftube}
+
+In~\eqref{eq:subharm-zonal}, the self-tube integral $-\Delta_{\mathrm{self}}(\Gamma)$ was previously discarded, while the $L^2$ curvature excess $\int_U\rho_\Gamma^2 - L/\pi$ in~\eqref{eq:abel-l2} was bounded crudely by $(A_2^{\mathrm{circ}}-\pi^{-1})L \approx 0.10242\,L/\pi$.
+We now show that both integrals are controlled by the \emph{same} chord-bending functional $\int_\Gamma |T(s+h)\times T(s)|\dd s$, so that $-\Delta_{\mathrm{self}}(\Gamma)$ completely annihilates the $L^2$ curvature excess for every non-split link and leaves a certified positive constant $4\pi\,C_{\mathrm{FM}}(M_s)$ of free self-tube crossings.
+
+\begin{lemma}[Moving-average tangent-cross lower bound]\label{lem:moving-avg}
+Let $\Gamma\subset\R^3$ be a smooth unit-thickness link with $m$ components representing a non-split link type $K$ with $C(K)>0$.
+Set $\mathcal{K}:=4\pi$ if $m=1$ (nontrivial knot) and $\mathcal{K}:=2\pi m\ge 4\pi$ if $m\ge 2$.
+Then for every $u\in(0,\pi]$, the componentwise moving average $\gamma_u(s):=\frac{1}{u}\int_{-u/2}^{u/2}\gamma(s+t)\dd t$ is ambient isotopic to $\Gamma$, and for every $u\in(0,\pi)$,
+\begin{equation}\label{eq:moving-avg}
+  \int_\Gamma \bigl|T(s+u)\times T(s)\bigr|\dd s \ge \mathcal{K}\sin u \ge 4\pi\sin u
+\end{equation}
+(holding trivially at $u=\pi$).
+\end{lemma}
+
+\begin{proof}
+Fix $u\in(0,\pi]$ and consider the linear homotopy $H_\lambda(s):=(1-\lambda)\gamma(s)+\lambda\gamma_u(s)$ for $\lambda\in[0,1]$.
+Because $|\kappa|\le 1$, Taylor's integral formula gives $|\gamma(s+t)-\gamma(s)-tT(s)|\le \frac12 t^2$; averaging over $t\in[-u/2,u/2]$ cancels the odd linear term and gives
+\[
+  |\gamma_u(s)-\gamma(s)| \le \frac{1}{u}\int_{-u/2}^{u/2}\frac{t^2}{2}\dd t = \frac{u^2}{24}.
+\]
+We verify that $H_\lambda$ is a regular embedding for every $\lambda\in[0,1]$:
+\begin{itemize}
+  \item If $s_1,s_2$ lie on distinct components or on the same component with shorter arclength separation $h\ge\pi$, then $|\gamma(s_1)-\gamma(s_2)|\ge 2$ (Lemma~\ref{lem:link-short-loop}(1)), so $|H_\lambda(s_1)-H_\lambda(s_2)|\ge 2 - \frac{u^2}{12} \ge 2 - \frac{\pi^2}{12} > 0$.
+  \item If $s_1,s_2$ lie on the same component with shorter separation $0<h\le\pi$, let $s$ be the midpoint of that shorter arc ($s_1=s-\frac{h}{2}$, $s_2=s+\frac{h}{2}$). Since $|\kappa|\le 1$, we have $T(s+a)\cdot T(s)\ge\cos a$ whenever $|a|\le\pi$. For every $(t,v)\in[-\frac{u}{2},\frac{u}{2}]\times[-\frac{h}{2},\frac{h}{2}]$, we have $|t+v|\le\frac{u+h}{2}\le\pi$, so
+  \begin{align*}
+    \bigl[\gamma_u(s+\tfrac{h}{2})-\gamma_u(s-\tfrac{h}{2})\bigr]\cdot T(s)
+    &= \frac{1}{u}\int_{-u/2}^{u/2}\int_{-h/2}^{h/2} T(s+t+v)\cdot T(s)\dd v\dd t \\
+    &\ge \frac{1}{u}\int_{-u/2}^{u/2}\int_{-h/2}^{h/2}\cos(t+v)\dd v\dd t
+    = \frac{4}{u}\sin\bigl(\tfrac{u}{2}\bigr)\sin\bigl(\tfrac{h}{2}\bigr) > 0,
+  \end{align*}
+  while $[\gamma(s+\frac{h}{2})-\gamma(s-\frac{h}{2})]\cdot T(s)\ge 2\sin(\frac{h}{2})>0$. Taking the convex combination proves $[H_\lambda(s_2)-H_\lambda(s_1)]\cdot T(s)>0$, so $H_\lambda$ is injective.
+  \item Similarly, $\partial_s H_\lambda(s)\cdot T(s) \ge (1-\lambda) + \lambda\frac{2\sin(u/2)}{u} > 0$, so every $H_\lambda$ is regular.
+\end{itemize}
+By the isotopy extension theorem, $H_\lambda$ extends to an ambient isotopy of $\R^3$, so $\gamma_u$ represents the same link type $K$.
+By F\'ary--Milnor~\cite{Fary49,Milnor50} (when $m=1$) or Fenchel's theorem~\cite{Fenchel29} summed over the $m$ components (when $m\ge 2$), the total curvature of $\gamma_u$ satisfies $\int_\Gamma \kappa_{\gamma_u}(s)|\gamma_u'(s)|\dd s \ge \mathcal{K}$.
+
+Now take $u\in(0,\pi)$. We have $|\gamma_u'(s)|\ge \gamma_u'(s)\cdot T(s) \ge \frac{2\sin(u/2)}{u} > 0$, while $\gamma_u''(s) = \frac{1}{u}\bigl(T(s+\frac{u}{2})-T(s-\frac{u}{2})\bigr)$ has norm $\frac{2}{u}\sin(\vartheta(s)/2)$, where $\vartheta(s):=\angle(T(s+\frac{u}{2}),T(s-\frac{u}{2}))\in[0,u]\subset[0,\pi)$.
+Therefore
+\[
+  \kappa_{\gamma_u}(s)|\gamma_u'(s)|
+  = \frac{|\gamma_u'(s)\times\gamma_u''(s)|}{|\gamma_u'(s)|^2}
+  \le \frac{|\gamma_u''(s)|}{|\gamma_u'(s)|}
+  \le \frac{\sin(\vartheta(s)/2)}{\sin(u/2)}.
+\]
+Since $0\le\vartheta(s)/2\le u/2<\pi/2$, we have $\cos(\vartheta(s)/2)\ge\cos(u/2)>0$, so
+\[
+  \bigl|T(s+\tfrac{u}{2})\times T(s-\tfrac{u}{2})\bigr|
+  = 2\sin\bigl(\tfrac{\vartheta(s)}{2}\bigr)\cos\bigl(\tfrac{\vartheta(s)}{2}\bigr)
+  \ge 2\sin\bigl(\tfrac{u}{2}\bigr)\cos\bigl(\tfrac{u}{2}\bigr)\,\kappa_{\gamma_u}(s)|\gamma_u'(s)|
+  = \sin(u)\,\kappa_{\gamma_u}(s)|\gamma_u'(s)|.
+\]
+Integrating over $s\in\Gamma$ and shifting $s\mapsto s+\frac{u}{2}$ by periodicity proves~\eqref{eq:moving-avg}.
+\end{proof}
+
+\begin{lemma}[Convexity of $g(q)=S(\sqrt{q})$ and monotonicity of the self-tube kernel]\label{lem:psi-perp}
+Define $g(q):=S(\sqrt{q})$ for $q\in(0,4]$ (and $g(q):=0$ for $q\ge 4$), and for $d\ge 0$ and $\alpha\in[0,\frac{\pi}{2}]$ define the self-tube kernel
+\[
+  \Psi(d;\alpha) := \int_{\R^3} S(|d e_1 + w|)\,\frac{|w\cdot \hat v_\alpha|}{|w|^3}\dd w,
+  \qquad
+  \hat v_\alpha := (\cos\alpha,\sin\alpha,0).
+\]
+Then:
+\begin{enumerate}
+  \item $g''(q) > 0$ on $(0,4)$, with finite one-sided endpoint limits $g'(4^-)=-\frac{1}{8\pi^2} < 0 = g'(4^+)$; hence the zero extension $g$ has positive distributional second derivative $g''_{\mathrm{dist}}=\mathbf{1}_{(0,4)}g''_{\mathrm{classical}}+\frac{1}{8\pi^2}\delta_4$ and is convex on $(0,\infty)$. Consequently, the secant slope
+  \begin{equation}\label{eq:K-sec}
+    K_{\mathrm{sec}}(u) := \frac{g\bigl(4\sin^2(u/2)\bigr) - g(u^2)}{u^2 - 4\sin^2(u/2)}
+    \qquad (0 < u \le \pi)
+  \end{equation}
+  is strictly decreasing on $(0,\pi]$ and satisfies $K_{\mathrm{sec}}(u)\le -g'(4\sin^2(u/2))$ everywhere.
+  \item For every $d\ge 0$ and every $\alpha\in[0,\frac{\pi}{2}]$, $\Psi(d;\alpha) \ge \Psi_\perp(d) := \Psi(d;\frac{\pi}{2})$, where $\Psi_\perp(d)$ is strictly decreasing in $d\ge 0$ and admits the singularity-free 2D representation
+  \begin{equation}\label{eq:Psi-perp-2d}
+    \Psi_\perp(d)
+    = \int_0^{2+d}\int_{-1}^1 S\bigl(\sqrt{\rho^2+d^2-2d\rho\mu}\bigr)\cdot 4\sqrt{1-\mu^2}\dd\mu\dd\rho.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), writing $q=4s^2$ ($s\in(0,1]$) in~\eqref{eq:A2-exact} and differentiating twice in $q$ (using $g'(4s^2)=\frac{1}{8s}\frac{\dd}{\dd s}S(2s)$ and $g''(4s^2)=\frac{1}{64 s^3}(s\frac{\dd^2}{\dd s^2}-\frac{\dd}{\dd s})S(2s)$) gives the exact identity
+\[
+  16\pi^3 s^3 g''(4s^2)
+  = \frac{1}{s} + \frac{1}{2} - \frac{1}{2}\ln s
+    + \int_0^1 \bigl[\Phi(s,t) - (1+s)\Phi_s(s,t) + s(1-s)\Phi_{ss}(s,t)\bigr]\dd t.
+\]
+Write $\Phi=\ln(u/2)$ with $u=\sqrt{A}+\sqrt{B}$, $A=(1-t)(1+s+(1-s)t)\ge 1-t^2$, and $B=(1+t)(1-t+s(1+t))\ge (1+t)(1-t+s)$.
+On $s\in(0,s_0]$ with $s_0=\frac{1}{12}$, elementary bounds $u\ge 2\sqrt{1-t^2}$, $\Phi_s = u_s/u \le \frac{(1-t)^2}{2A}+\frac{(1+t)^2}{2B} \le \frac{1-t}{2(1+t)}+\frac{1}{1-t+s}$, and $-u_{ss}/u \le \frac{(1-t)^4}{4A^2}+\frac{(1+t)^4}{4B^2}\le \frac14+\frac{1}{(1-t+s)^2}$ integrate on $[0,1]$ to $\int_0^1\Phi\ge \ln 2-1$, $\int_0^1\Phi_s \le (\ln 2-\frac12)+\ln\frac{1}{s}+s$, and $-s(1-s)\int_0^1\Phi_{ss}\le 3+\frac34 s$.
+Because $s\mapsto s^{-1}-(\frac12+s_0)\ln(s^{-1})$ is strictly decreasing on $(0,s_0]$ (as $s_0^{-1}=12>\frac12+s_0$), Module~1 certifies $16\pi^3 s^3 g''(4s^2)\ge 7.3815 > 0$ on $(0,\frac{1}{12}]$, and certifies $16\pi^3 s^3 g''(4s^2)\ge 1.0503 > 0$ on $[\frac{1}{12},1)$ (with finite left limit at $s=1$) via 24-bin interval quadrature.
+Thus $g''>0$ on $(0,4)$, and since $g(4)=0$ with $g'(4^-)=-\frac{1}{8\pi^2}<0=g'(4^+)$, the zero extension has distributional second derivative $g''_{\mathrm{dist}}=\mathbf{1}_{(0,4)}g''_{\mathrm{classical}}+\frac{1}{8\pi^2}\delta_4\ge 0$ and is convex on $(0,\infty)$.
+Because $a(u)=4\sin^2(u/2)$ and $b(u)=u^2$ are both strictly increasing on $(0,\pi]$, convexity of $g$ implies that $K_{\mathrm{sec}}(u)=(g(a(u))-g(b(u)))/(b(u)-a(u))$ is strictly decreasing on $(0,\pi]$ and bounded above by $-g'(a(u))$.
+
+For~(2), writing $w=\rho\omega$ ($\rho>0$, $\omega=(\mu,\sqrt{1-\mu^2}\cos\phi,\sqrt{1-\mu^2}\sin\phi)\in S^2$) gives $\Psi(d;\alpha) = \int_0^{2+d}\int_{S^2} g(\rho^2+d^2+2d\rho\mu)|\omega\cdot\hat v_\alpha|\dd\omega\dd\rho$.
+At fixed $\rho,d>0$, set $A:=\rho^2+d^2$ and $B:=2d\rho$, and define the even part $E(t):=\frac{1}{2}[g(A+Bt)+g(A-Bt)]$ for $t\in[0,1]$.
+By convexity of $g$ on $(0,\infty)$ (part~(1)), wherever derivatives exist we have $E'(t)=\frac{B}{2}[g'(A+Bt)-g'(A-Bt)]\ge 0$, and the same inequality holds for one-sided derivatives at $q=4$; hence $E$ is nondecreasing on $[0,1]$.
+Because $|\omega\cdot\hat v_\alpha|$ is even under $\omega\mapsto-\omega$, we may replace $g(A+B\mu)$ inside the $S^2$-integral by $E(|\mu|)=E(0)+\int_{[0,1]}\mathbf{1}_{\{|\mu|\ge c\}}\dd E(c)$, expressing the inner integral as a constant (independent of $\alpha$) plus a positive Stieltjes mixture of $I_c(\alpha):=\int_{S^2, |\mu|\ge c}|\omega\cdot\hat v_\alpha|\dd\omega$ over $c\in[0,1]$.
+Integrating over $\phi\in[0,2\pi]$ yields $I_c(\alpha)=4\pi\int_c^1 J(t\cos\alpha,\sqrt{1-t^2}\sin\alpha)\dd t$, where $J(a,b)=a$ for $a\ge b$ and $J(a,b)=\frac{2}{\pi}(a\arcsin(a/b)+\sqrt{b^2-a^2})$ for $a<b$.
+For fixed $\alpha\in(0,\frac{\pi}{2})$, let $h_\alpha(t):=\partial_\alpha J(t\cos\alpha,\sqrt{1-t^2}\sin\alpha)$: explicitly, $h_\alpha(t)=-t\sin\alpha$ for $t\ge\sin\alpha$, while for $t\in(0,\sin\alpha)$,
+\[
+  h_\alpha(t) = \frac{2}{\pi}\left[-t\sin\alpha\arcsin\!\left(\frac{t\cot\alpha}{\sqrt{1-t^2}}\right) + \cot\alpha\sqrt{\sin^2\alpha-t^2}\right],
+\]
+whose derivative $h_\alpha'(t)$ is strictly negative on $(0,\sin\alpha)$ (both summands are strictly decreasing in $t$).
+Hence $h_\alpha$ is strictly decreasing on $[0,1]$.
+Since $I_0(\alpha)=\int_{S^2}|\omega\cdot\hat v_\alpha|\dd\omega = 2\pi$ is independent of $\alpha$, we have $\int_0^1 h_\alpha(t)\dd t = 0$, which forces $\int_0^c h_\alpha(t)\dd t \ge 0$ for every $c\in[0,1]$, and therefore $I_c'(\alpha) = -4\pi\int_0^c h_\alpha(t)\dd t \le 0$.
+Thus $\Psi(d;\alpha)\ge\Psi(d;\frac{\pi}{2})=\Psi_\perp(d)$.
+At $\alpha=\frac{\pi}{2}$, $\int_0^{2\pi}\sqrt{1-\mu^2}|\cos\phi|\dd\phi = 4\sqrt{1-\mu^2}$, giving~\eqref{eq:Psi-perp-2d} (after $\mu\mapsto -\mu$).
+Finally, at fixed $(w_2,w_3)\in\R^2$, the 1D convolution $d\mapsto\int_\R S(\sqrt{(d+w_1)^2+w_2^2+w_3^2})\frac{|w_2|}{(w_1^2+w_2^2+w_3^2)^{3/2}}\dd w_1$ of two positive symmetric decreasing functions of $w_1$ is strictly decreasing in $d\ge 0$ by the 1D Hardy--Littlewood/Riesz rearrangement inequality; integrating over $(w_2,w_3)$ proves that $\Psi_\perp(d)$ is strictly decreasing in $d\ge 0$.
+\end{proof}
+
+\begin{proposition}[Universal self-tube cancellation of curvature excess]\label{prop:fm-cancel}
+For every smooth unit-thickness link $\Gamma$ with $m$ components representing a non-split link type $K$ with $C(K)>0$, and for $M_s\in\{8,\frac{38}{5}\}$,
+\begin{equation}\label{eq:fm-cancel}
+  \frac{4M_s}{3\pi}\int_U \rho_\Gamma(z)^2\dd z - \Delta_{\mathrm{self}}(\Gamma)
+  \le \frac{4M_s}{3\pi^2}\,L - \mathcal{K}\,C_{\mathrm{FM}}(M_s)
+  \le \frac{4M_s}{3\pi^2}\,L - 4\pi\,C_{\mathrm{FM}}(M_s),
+\end{equation}
+where $\mathcal{K}=4\pi$ for $m=1$ and $\mathcal{K}=2\pi m$ for $m\ge 2$, and Module~1 certifies $C_{\mathrm{FM}}(8)\ge 1.024709$ and $C_{\mathrm{FM}}(\frac{38}{5})\ge 1.030525$.
+\end{proposition}
+
+\begin{proof}
+First, we upper-bound the curvature excess in~\eqref{eq:abel-l2}.
+For every $u\in(0,\pi)$, Schur's chord comparison gives $4\sin^2(u/2)\le |x(s+u)-x(s)|^2\le u^2$, so convexity of $g$ (Lemma~\ref{lem:psi-perp}(1)) yields
+\[
+  S(|x(s+u)-x(s)|) - S(u) \le K_{\mathrm{sec}}(u)\bigl(u^2 - |x(s+u)-x(s)|^2\bigr).
+\]
+Using the exact identity
+\[
+  u^2 - |x(s+u)-x(s)|^2
+  = \frac{1}{2}\int_0^u\int_0^u |T(s+\tau_1)-T(s+\tau_2)|^2\dd\tau_1\dd\tau_2,
+\]
+integrating over $s\in\Gamma$, and substituting $h=|\tau_1-\tau_2|$ by periodicity gives
+\[
+  \int_\Gamma\bigl(u^2 - |x(s+u)-x(s)|^2\bigr)\dd s
+  = \int_0^u (u-h)\left(\int_\Gamma |T(s+h)-T(s)|^2\dd s\right)\dd h.
+\]
+For $h\in(2,\pi)$, the triangle inequality $|T(s+h)-T(s)|^2\le 2|T(s+h)-T(s+\frac{h}{2})|^2+2|T(s+\frac{h}{2})-T(s)|^2$ implies $\int_\Gamma|T(s+h)-T(s)|^2\dd s \le 4\int_\Gamma|T(s+\frac{h}{2})-T(s)|^2\dd s$.
+Setting $h'=h/2\in(1,\pi/2)$ ($\dd h=2\dd h'$) reduces the $(2,\pi)$ integral back to $(1,\pi/2)$ with factor $8$.
+For every $h\in(0,2]$, $\theta(s,h):=\angle(T(s+h),T(s))\le h\le 2<\pi$ implies $|T(s+h)-T(s)|^2 = 4\sin^2(\theta/2) = 2\tan(\theta/2)\sin\theta \le 2\tan(h/2)|T(s+h)\times T(s)|$.
+Applying Fubini's theorem to~\eqref{eq:abel-l2} and multiplying by $\frac{M_s}{3\pi^2}$ (i.e.\ $\frac{4M_s}{3\pi}$ divided by $4\pi$) therefore gives
+\begin{equation}\label{eq:exc-fubini}
+  \frac{M_s}{3\pi^2}\left(\int_U\rho_\Gamma^2 - \frac{L}{\pi}\right)
+  \le \int_0^2 E_{\mathrm{exc}}(h;M_s)\left(\int_\Gamma |T(s+h)\times T(s)|\dd s\right)\dd h,
+\end{equation}
+where
+\[
+  E_{\mathrm{exc}}(h;M_s)
+  := \frac{2M_s}{3\pi^2}\cdot 2\tan\bigl(\tfrac{h}{2}\bigr)
+     \left[\int_h^\pi (u-h)K_{\mathrm{sec}}(u)\dd u
+           + 8\,\mathbf{1}_{h\in(1,\pi/2)}\int_{2h}^\pi (u-2h)K_{\mathrm{sec}}(u)\dd u\right].
+\]
+
+Second, we lower-bound $\Delta_{\mathrm{self}}(\Gamma)/(4\pi)$ over the entire short-arc range $(0,\pi)$.
+Because $\Gamma^2\setminus P$ contains all same-component pairs $(x(s),x(s\pm h))$ with $h\in(0,\pi)$ (each component of a non-split link with $C(K)>0$ has length at least $4\pi>2\pi$ by Lemma~\ref{lem:min-rop-nonsplit}), Lemma~\ref{lem:psi-perp}(2) together with $|x(s+h)-x(s)|\le h$ yields
+\begin{align}\label{eq:dself-lb}
+  \frac{\Delta_{\mathrm{self}}(\Gamma)}{4\pi}
+  &\ge \frac{2}{4\pi}\int_0^\pi\int_\Gamma |T(s+h)\times T(s)|\,\Psi_\perp\bigl(|x(s+h)-x(s)|\bigr)\dd s\dd h \nonumber\\
+  &\ge \int_0^\pi \frac{\Psi_\perp(h)}{2\pi}\left(\int_\Gamma |T(s+h)\times T(s)|\dd s\right)\dd h.
+\end{align}
+Subtracting~\eqref{eq:dself-lb} from~\eqref{eq:exc-fubini}, on $(0,2]$ Module~1 certifies on a $160$-bin partition that $\frac{\Psi_\perp(h)}{2\pi} > E_{\mathrm{exc}}(h;M_s)$ pointwise everywhere (with ratio $E_{\mathrm{exc}}/(\Psi_\perp/(2\pi))\le 0.1656$ for $M_s=8$ and $\le 0.1573$ for $M_s=\frac{38}{5}$).
+On the first bin $(0,u_0]$ ($u_0=\frac{1}{80}$), Module~1 certifies $K_{\mathrm{sec}}(u)\le \frac{3}{2\pi^3 u^2}$ and $2\tan(h/2)\le 1.01\,h$, whence $2\tan(h/2)\int_h^{u_0}(u-h)K_{\mathrm{sec}}(u)\dd u \le \frac{3}{2\pi^3}\cdot 1.01\,u_0\cdot\max_{x\in(0,1]}x(\ln(1/x)-1+x) \le \frac{3}{2\pi^3}\cdot 1.01\,u_0\cdot\frac{10}{27}$ (using $x\ln(1/x)\le e^{-1}<\frac{10}{27}$).
+On $(2,\pi)$, no curvature excess enters~\eqref{eq:exc-fubini}, so the entire nonnegative contribution $\frac{\Psi_\perp(h)}{2\pi}$ is retained as free deficit.
+Applying Lemma~\ref{lem:moving-avg} ($\int_\Gamma |T(s+h)\times T(s)|\dd s\ge \mathcal{K}\sin h$ for all $h\in(0,\pi)$) and multiplying by $4\pi$ yields~\eqref{eq:fm-cancel} with
+\[
+  C_{\mathrm{FM}}(M_s)
+  := \int_0^2 \left(\frac{\Psi_\perp(h)}{2\pi} - E_{\mathrm{exc}}(h;M_s)\right)4\pi\sin h\dd h
+     + 2\int_2^\pi \Psi_\perp(h)\sin h\dd h.
+\]
+Module~1 certifies the $(0,2]$ integral to be at least $0.964373$ ($M_s=8$) and $0.970189$ ($M_s=\frac{38}{5}$), and certifies the $(2,\pi)$ deficit $\delta_*:=2\int_2^\pi\Psi_\perp(h)\sin h\dd h \ge 0.060335$ via an $80$-bin monotone 2D Riemann sum on $[2,3.14159]\subset[2,\pi)$ (using $\mu>\sqrt{1-4/d^2}>0$ on $d>2$), giving $C_{\mathrm{FM}}(8)\ge 1.024709$ and $C_{\mathrm{FM}}(\frac{38}{5})\ge 1.030525$.
+(For non-split links with $m\ge 3$ components, $\mathcal{K}=2\pi m$ multiplies the entire free deficit by $m/2$, though our universal theorems below use the worst-case factor $\mathcal{K}\ge 4\pi$.)
+\end{proof}
+
+\section{Exact Fourier flat-tube identity and Sherman--Morrison zonal transfer}\label{sec:flat-tube}
+
+Let $\rho_U := \pi^{-1}\mathbf{1}_U$ be the flat tube indicator density, which satisfies $\int_{\R^3}\rho_U = L$ and $\|\rho_U\|_{L^2}^2 = L/\pi$.
+Our Fourier flat-tube identity expresses $\widehat{\rho_U}(\xi)$ as a pure curve integral along $\Gamma$ with \emph{no curvature dependence whatsoever}, expanding directly in the exact same zonal Legendre moments $a_L(\xi)$ appearing in~\eqref{eq:subharm-zonal}.
+
+\begin{lemma}[Exact Fourier flat-tube identity]\label{lem:flat-tube-ft}
+Let $\Gamma\subset\R^3$ be a smooth unit-thickness link with embedded unit tube $U$ and flat density $\rho_U=\pi^{-1}\mathbf{1}_U$.
+For every $\xi\in\R^3\setminus\{0\}$ ($k=|\xi|$, $\hat\xi=\xi/k$),
+\begin{equation}\label{eq:flat-tube-W}
+  \widehat{\rho_U}(\xi) = \int_\Gamma W(k, T_x\cdot\hat\xi)\,e^{-i\xi\cdot x}\dd s_x,
+\end{equation}
+where for $u\in[-1,1]$,
+\begin{equation}\label{eq:W-def}
+  W(k, u) := \frac{2J_1\bigl(k\sqrt{1-u^2}\bigr)}{k\sqrt{1-u^2}}
+             - u\int_0^u \frac{2J_2\bigl(k\sqrt{1-t^2}\bigr)}{1-t^2}\dd t.
+\end{equation}
+Moreover, $W(k,u)$ is an even entire function of $(k,u)$ with the uniformly convergent zonal Legendre expansion
+\begin{equation}\label{eq:W-legendre}
+  W(k,u) = \sum_{L=0}^\infty w_L(k)\,P_L(2u^2-1),
+  \qquad
+  \widehat{\rho_U}(\xi) = \sum_{L=0}^\infty w_L(k)\,a_L(\xi),
+\end{equation}
+where each $w_L(k) = \sum_{n=L}^\infty W_{L,n}\,(k/2)^{2n}$ has exact rational coefficients
+\begin{equation}\label{eq:W-rat}
+  W_{L,n} = \frac{(-1)^n}{n!(n+1)!}\sum_{m=L}^n c_{n,m}\,\frac{(2L+1)(m!)^2}{(m-L)!(m+L+1)!},
+\end{equation}
+with $c_{n,m}:=(-1)^m\binom{n}{m} + \mathbf{1}_{m\ge 1}\frac{2n(-1)^{m-1}}{2m-1}\binom{n-1}{m-1}$ (in particular $w_0(k)=1-\frac{3}{4}(k/2)^2+\dots$ and $w_1(k)=-\frac{1}{4}(k/2)^2+\dots$).
+For all $n\ge 1$ and $0\le L\le n$,
+\begin{equation}\label{eq:W-tail}
+  |W_{L,n}| \le \frac{4 n^2}{n!(n+1)!}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In normal-disk coordinates $z=x+v$ ($x\in\Gamma$, $v\in D_1(x)\subset T_x^\perp$, Jacobian $1-\kappa_x\cdot v$),
+\[
+  \widehat{\rho_U}(\xi)
+  = \int_\Gamma e^{-i\xi\cdot x}\left[\frac{1}{\pi}\int_{D_1(x)}(1-\kappa_x\cdot v)\,e^{-i\xi_\perp\cdot v}\dd v\right]\dd s_x,
+\]
+where $\xi_\perp := \xi - (\xi\cdot T_x)T_x$ has length $|\xi_\perp|=k\sqrt{1-u^2}$ ($u=T_x\cdot\hat\xi$).
+The constant part of the disk integral equals $\frac{2J_1(|\xi_\perp|)}{|\xi_\perp|}$.
+For the linear curvature part, since $\kappa_x\perp T_x$ and $\frac{\dd}{\dd\rho}\bigl(\frac{2J_1(\rho)}{\rho}\bigr)=-\frac{2J_2(\rho)}{\rho}$,
+\[
+  \frac{1}{\pi}\int_{D_1(x)}(-\kappa_x\cdot v)\,e^{-i\xi_\perp\cdot v}\dd v
+  = \frac{1}{i}\kappa_x\cdot\nabla_{\xi_\perp}\!\left(\frac{2J_1(|\xi_\perp|)}{|\xi_\perp|}\right)
+  = i\,\frac{2J_2(|\xi_\perp|)}{|\xi_\perp|^2}\,(\kappa_x\cdot\xi_\perp).
+\]
+Using $\kappa_x\cdot\xi_\perp = \kappa_x\cdot\xi = k\,\partial_s(T_x\cdot\hat\xi) = k\,\partial_s u$ and defining the smooth antiderivative $F_k(u):=\int_0^u \frac{2J_2(k\sqrt{1-t^2})}{1-t^2}\dd t$ (whose integrand is an entire power series in $1-t^2$), we obtain $\frac{i}{k}\partial_s[F_k(u)]$.
+Integrating by parts along each closed component $\Gamma_j$ of $\Gamma$ gives
+\[
+  \int_{\Gamma_j}\frac{i}{k}\partial_s\bigl[F_k(T_x\cdot\hat\xi)\bigr]\,e^{-i\xi\cdot x}\dd s_x
+  = -\int_{\Gamma_j}\frac{i}{k}F_k(T_x\cdot\hat\xi)\bigl(-ik(T_x\cdot\hat\xi)\bigr)e^{-i\xi\cdot x}\dd s_x
+  = -\int_{\Gamma_j} u F_k(u)\,e^{-i\xi\cdot x}\dd s_x,
+\]
+which proves~\eqref{eq:flat-tube-W}--\eqref{eq:W-def}.
+
+Expanding $2J_1(\rho)/\rho = \sum_{n=0}^\infty \frac{(-1)^n(\rho/2)^{2n}}{n!(n+1)!}$ and $2J_2(\rho)/\rho^2 = \sum_{n=1}^\infty \frac{(-1)^{n-1}(\rho/2)^{2n-2}}{2(n-1)!(n+1)!}$ gives
+\[
+  W(k,u) = \sum_{n=0}^\infty \frac{(-1)^n(k/2)^{2n}}{n!(n+1)!}\,q_n(u),
+  \qquad
+  q_n(u) := (1-u^2)^n + 2n\,u\int_0^u (1-t^2)^{n-1}\dd t.
+\]
+Expanding $(1-u^2)^n$ and $(1-t^2)^{n-1}$ by the binomial theorem gives $q_n(u)=\sum_{m=0}^n c_{n,m} u^{2m}$.
+Writing $u^2 = (1+z)/2$ ($z=2u^2-1\in[-1,1]$) and projecting $u^{2m} = ((1+z)/2)^m$ onto $P_L(z)$ via the standard Rodrigues integral $\frac{2L+1}{2}\int_{-1}^1 ((1+z)/2)^m P_L(z)\dd z = \frac{(2L+1)(m!)^2}{(m-L)!(m+L+1)!}$ yields~\eqref{eq:W-legendre}--\eqref{eq:W-rat}.
+Finally, for $n\ge 1$ and $u\in[0,1]$, differentiating $q_n$ gives $q_n'(u)=2n\int_0^u(1-t^2)^{n-1}\dd t\ge 0$, so $1=q_n(0)\le q_n(u)\le q_n(1)\le 2n$.
+By Parseval's identity for Legendre polynomials on $[-1,1]$, $\sum_{L=0}^n \frac{|W_{L,n}|^2}{2L+1} = \frac{1}{2}\int_{-1}^1 |q_n(\sqrt{(1+z)/2})/(n!(n+1)!)|^2\dd z \le \bigl(\frac{2n}{n!(n+1)!}\bigr)^2$, whence $|W_{L,n}|\le \frac{2n\sqrt{2n+1}}{n!(n+1)!}\le \frac{4n^2}{n!(n+1)!}$.
+\end{proof}
+
+We now compare the zonal Fourier quadratic form in~\eqref{eq:subharm-zonal} directly against a radial kernel $K_U(r)=r^{-2}-h(r)$ acting on $\rho_U$, and apply Proposition~\ref{prop:fm-cancel} to cancel the curvature excess in $\int_U\rho_\Gamma^2$.
+
+\begin{proposition}[Sherman--Morrison zonal transfer with self-tube cancellation]\label{prop:sm}
+Fix $M_s\in\{8,\frac{38}{5}\}$, $\alpha_{\mathrm{th}} > 0$, and an integrable radial function $h\in L^1(\R^3)$ with radial Fourier transform $\widehat{h}(k)$.
+Set $\theta(k):=\frac{\alpha_{\mathrm{th}} k^2}{1+\alpha_{\mathrm{th}} k^2}$ and define
+\begin{equation}\label{eq:S-perp}
+  S_\perp(k) := \frac{\lambda_0}{\theta(k)}\left(\frac{w_1(k)^2}{\lambda_1} + \frac{w_2(k)^2}{\lambda_2}\right)
+              + \lambda_0\sum_{L=3}^\infty \frac{w_L(k)^2}{\lambda_L}
+              \qquad (k>0).
+\end{equation}
+Let $k_0 := 2\pi^2/M_s < j_{1,1}\approx 3.8317$ (the first positive zero of $J_1$).
+Assume that:
+\begin{enumerate}
+  \item For all $k\in(0,k_0]$, $D_{\mathrm{eff}}(k) := w_0(k)^2 - \bigl(1-\frac{k M_s}{2\pi^2}\bigr)S_\perp(k) > 0$ and
+  \begin{equation}\label{eq:sm-low}
+    \bigl(2\pi^2 - k\widehat{h}(k)\bigr)D_{\mathrm{eff}}(k)
+    \ge \bigl(2\pi^2 - k M_s\bigr)\alpha(k)^2.
+  \end{equation}
+  \item For all $k\ge k_0$, $k\widehat{h}(k)\le 2\pi^2$.
+\end{enumerate}
+Then, setting $K_U(r):=r^{-2}-h(r)$, every smooth unit-thickness link $\Gamma$ of length $L$ representing a non-split link type $K$ with $C(K)>0$ satisfies
+\begin{equation}\label{eq:sm-result}
+  G_P \le \frac{4}{3\pi}\iint_{U\times U}\rho_U(z)\rho_U(w)\,K_U(|z-w|)\dd z\dd w
+        + \frac{4M_s}{3\pi^2}\,L - 4\pi\,C_{\mathrm{FM}}(M_s)
+        - \Delta_1^{(\theta)}(\sigma_\Gamma) - \Delta_2^{(\theta)}(Q_\Gamma).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+At any fixed $\xi\ne 0$ ($k=|\xi|$), set $c := \bigl(\frac{2\pi^2}{k}-\widehat{h}(k)\bigr)\lambda_0$, $q := \bigl(\frac{2\pi^2}{k}-M_s\bigr)\lambda_0\alpha(k)^2$, and $d_L := \frac{2\pi^2}{k}\alpha(k)^2\tilde\lambda_L$ for $L\ge 1$, where $\tilde\lambda_L = \theta(k)\lambda_L$ ($L=1,2$) and $\tilde\lambda_L=\lambda_L$ ($L\ge 3$).
+By Lemma~\ref{lem:flat-tube-ft}, $\widehat{\rho_U}(\xi)=w_0(k)a_0+\sum_{L\ge 1}w_L(k)a_L$, so the difference between the Fourier integrand corresponding to $\frac{4}{3\pi}\iint\rho_U\rho_U K_U + \frac{4M_s}{3\pi}\int_U\rho_\Gamma^2$ and the zonal integrand in~\eqref{eq:subharm-zonal} equals
+\[
+  \mathcal{D}(a) := c\left|w_0 a_0 + \sum_{L\ge 1} w_L a_L\right|^2
+                    - q|a_0|^2 + \sum_{L\ge 1} d_L|a_L|^2.
+\]
+For $k\ge k_0$, we have $q\le 0$, $d_L\ge 0$, and $c\ge 0$ by~(2), so $\mathcal{D}(a)\ge 0$ trivially.
+For $0<k<k_0$, we have $\alpha(k)>0$ (as $k_0<j_{1,1}$), $q>0$, $d_L>0$, and $c>0$ by~\eqref{eq:sm-low}.
+Set $y := \sum_{L\ge 1} w_L a_L$ and $\Sigma := \sum_{L\ge 1} w_L^2 / d_L = \frac{k S_\perp(k)}{2\pi^2\lambda_0\alpha(k)^2}$ (finite by~\eqref{eq:W-tail}).
+By Cauchy--Schwarz, $\sum_{L\ge 1} d_L|a_L|^2 \ge |y|^2/\Sigma$, and minimizing $c|w_0 a_0+y|^2 + |y|^2/\Sigma$ over $y\in\mathbb{C}$ gives $\frac{c w_0^2}{1+c\Sigma}|a_0|^2$.
+Hence $\mathcal{D}(a)\ge 0$ for all $a$ whenever $c(w_0^2 - q\Sigma)\ge q$.
+Since $q\Sigma = \bigl(1-\frac{k M_s}{2\pi^2}\bigr)S_\perp(k)$ (the factor $\alpha(k)^2$ cancels identically), $w_0^2-q\Sigma = D_{\mathrm{eff}}(k)>0$ and $c\,D_{\mathrm{eff}}(k)\ge q$ is equivalent to~\eqref{eq:sm-low}.
+Integrating over $(2\pi)^{-3}\dd\xi$, applying Plancherel's identity, and replacing $\frac{4M_s}{3\pi}\int_U\rho_\Gamma^2 - \Delta_{\mathrm{self}}(\Gamma)$ via Proposition~\ref{prop:fm-cancel} proves~\eqref{eq:sm-result}.
+\end{proof}
+
+\begin{remark}[Regularity of~\eqref{eq:sm-low} at $k=0$]
+Because $w_0(k)-\alpha(k)=O(k^2)$ and $w_1(k)=O(k^2)$, $w_2(k)=O(k^4)$ while $\theta(k)\sim \alpha_{\mathrm{th}} k^2$, both $(w_0^2-\alpha^2)/k$ and $S_\perp(k)/k$ vanish linearly at $k=0$.
+Dividing~\eqref{eq:sm-low} by $k>0$ therefore yields a smooth function $F(k)$ with $F(0)=M_s-\widehat{h}(0)>0$, eliminating any $1/k$ singularity in interval certification.
+\end{remark}
+
+We instantiate Proposition~\ref{prop:sm} with an explicit two-term radial subtraction kernel $h = h_1 + h_2$ combining a compactly supported flat-top cutoff and a smooth long-range Gaussian.
+
+\begin{lemma}[Two-term subtraction kernel]\label{lem:2term}
+Fix $a>0$, $s_2>0$, $c_1\in(0,1)$, and $c_2>0$, and define
+\begin{equation}\label{eq:h-2term}
+  h_1(r) := c_1\left(\frac{1}{r^2}-\frac{1}{a^2}\right)_+,
+  \qquad
+  h_2(r) := c_2\left(\frac{s_2}{\pi}\right)^{3/2} e^{-s_2 r^2},
+  \qquad
+  K_U(r) := \frac{1}{r^2} - h_1(r) - h_2(r).
+\end{equation}
+Then:
+\begin{enumerate}
+  \item Their radial Fourier transforms are $\widehat{h_2}(k)=c_2 e^{-k^2/(4s_2)}$ and
+  \begin{equation}\label{eq:h1-ft}
+    \widehat{h_1}(k)
+    = c_1\frac{4\pi}{k}\left(\Si(ak)-\frac{\sin(ak)-ak\cos(ak)}{(ak)^2}\right)
+    = 8\pi a c_1\sum_{n=0}^\infty \frac{(-1)^n (ak)^{2n}}{(2n+1)!(2n+1)(2n+3)},
+  \end{equation}
+  with $\widehat{h_1}(0)=\frac{8\pi a}{3}c_1$. Moreover, for every $x>0$,
+  \begin{equation}\label{eq:Si-tail}
+    \Si(x) - \frac{\sin x - x\cos x}{x^2} \le \frac{\pi}{2} + \frac{3}{x^2}.
+  \end{equation}
+  \item For every ball $B_R$ of radius $R\ge a/2$ with volume $\pi L = \frac{4\pi}{3}R^3$ and uniform density $\rho_{B_R}:=\pi^{-1}\mathbf{1}_{B_R}$,
+  \begin{align}
+    \iint_{B_R^2}\rho_{B_R}(z)\rho_{B_R}(w)\,h_1(|z-w|)\dd z\dd w
+    &= \frac{L}{\pi}\cdot\frac{8\pi a c_1}{3}\left(1 - \frac{9a}{32R} + \frac{a^3}{128R^3}\right),
+      \label{eq:h1-ball}\\
+    \iint_{B_R^2}\rho_{B_R}(z)\rho_{B_R}(w)\,h_2(|z-w|)\dd z\dd w
+    &= \frac{L}{\pi}\cdot c_2\,I_{\mathrm{gau}}(s_2,R),
+      \label{eq:h2-ball}
+  \end{align}
+  where, setting $X := 2\sqrt{s_2}\,R$, the strictly increasing function $I_{\mathrm{gau}}(s_2,R)$ equals
+  \begin{equation}\label{eq:Igau-exact}
+    I_{\mathrm{gau}}(s_2,R)
+    = \erf(X) - \frac{3}{\sqrt{\pi}\,X} + \frac{2}{\sqrt{\pi}\,X^3}
+      + \frac{e^{-X^2}}{\sqrt{\pi}}\left(\frac{1}{X}-\frac{2}{X^3}\right)
+    > 1 - \frac{3}{2\sqrt{\pi s_2}\,R}.
+  \end{equation}
+  \item Assume in addition that $a^2 s_2 \le 2$. For every $R_{\min}>0$, every $R\ge R_{\min}$, and every $s>0$ ($r=Rs\ne a$), we have $K_U'(Rs) \le -\frac{2}{R^3 s^3}\phi_{\min}(s)$, where, setting $r_{\mathrm{in}}:=c_2 a^4 s_2 (s_2/\pi)^{3/2}$, $r_{\mathrm{out}}:=c_2\frac{4}{e^2\pi^{3/2}}\sqrt{s_2}$, and $s_{\mathrm{pk}}:=\sqrt{2/s_2}/R_{\min} \ge a/R_{\min}$,
+  \begin{equation}\label{eq:phi-min}
+    \phi_{\min}(s) := \begin{cases}
+      \min(1-c_1-r_{\mathrm{in}},\, 1-r_{\mathrm{out}}), & 0 < s \le a/R_{\min},\\
+      1 - r_{\mathrm{out}}, & a/R_{\min} < s \le s_{\mathrm{pk}},\\
+      1 - c_2(R_{\min}s)^4 s_2(s_2/\pi)^{3/2}e^{-s_2(R_{\min}s)^2}, & s > s_{\mathrm{pk}}.
+    \end{cases}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), $\widehat{h_1}(k)=4\pi c_1\int_0^a (\frac{1}{r^2}-\frac{1}{a^2})r^2\frac{\sin(kr)}{kr}\dd r = \frac{4\pi c_1}{k}\bigl(\Si(ak)-\frac{\sin(ak)-ak\cos(ak)}{(ak)^2}\bigr)$; expanding $\Si(x)$ and $(\sin x-x\cos x)/x^2$ in Maclaurin series combines $\frac{1}{(2n+1)!(2n+1)}-\frac{2n+2}{(2n+3)!}=\frac{2}{(2n+1)!(2n+1)(2n+3)}$.
+Integrating $\int_x^\infty \frac{\sin t}{t}\dd t$ by parts twice yields $\frac{\cos x}{x}+\frac{\sin x}{x^2}-2\int_x^\infty\frac{\sin t}{t^3}\dd t$, so $\frac{\cos x}{x}$ cancels identically in
+\[
+  \Si(x)-\frac{\sin x-x\cos x}{x^2}
+  = \frac{\pi}{2} - \frac{2\sin x}{x^2} + 2\int_x^\infty\frac{\sin t}{t^3}\dd t
+  \le \frac{\pi}{2} + \frac{2}{x^2} + 2\int_x^\infty\frac{\dd t}{t^3} = \frac{\pi}{2}+\frac{3}{x^2}.
+\]
+
+For~(2), using the exact intersection volume $|B_R\cap(B_R+r)|=\pi L\bigl(1-\frac{3r}{4R}+\frac{r^3}{16R^3}\bigr)$ for $r\in[0,2R]$, direct integration on $[0,a]\subset[0,2R]$ yields~\eqref{eq:h1-ball}.
+For $h_2$, integrating $4\pi r^2(1-\frac{3r}{4R}+\frac{r^3}{16R^3})(s_2/\pi)^{3/2}e^{-s_2 r^2}$ on $[0,2R]$ via the elementary moments $\int_0^{2R}r^m e^{-s_2 r^2}\dd r$ ($m=2,3,5$) cancels the $Xe^{-X^2}$ terms identically and produces the equality in~\eqref{eq:Igau-exact}.
+Since $\erfc(X)=\frac{2}{\sqrt\pi}\int_X^\infty e^{-t^2}\dd t \le \frac{2}{\sqrt\pi}\int_X^\infty\frac{t}{X}e^{-t^2}\dd t = \frac{e^{-X^2}}{\sqrt\pi\,X}$ and $1-e^{-X^2}>0$, the inequality in~\eqref{eq:Igau-exact} holds unconditionally for all $X>0$.
+
+For~(3), $K_U'(r)=-\frac{2}{r^3}\bigl[1-c_1\mathbf{1}_{r<a}-c_2 r^4 s_2(s_2/\pi)^{3/2}e^{-s_2 r^2}\bigr]$.
+Writing $x=s_2 r^2$, the function $x^2 e^{-x}$ has global maximum $4e^{-2}$ at $x=2$ and is strictly decreasing for $x\ge 2$.
+Thus for every $R\ge R_{\min}$: if $s>s_{\mathrm{pk}}$ then $s_2(Rs)^2\ge s_2(R_{\min}s)^2>2$, so the Gaussian term attains its maximum over $R\ge R_{\min}$ at $R=R_{\min}$; if $s\le s_{\mathrm{pk}}$ it is bounded by $r_{\mathrm{out}}$; and if $s\le a/R_{\min}$ we may also have $r<a$, in which case $r^4 e^{-s_2 r^2}\le a^4$ gives $1-c_1-r_{\mathrm{in}}$.
+This proves~\eqref{eq:phi-min}.
+\end{proof}
+
+\section{Multi-scale convolution virials, exact \texorpdfstring{$\frac{1}{8}$}{1/8} transfer, and Riesz admissibility}\label{sec:virial}
+
+We now extract lower bounds from the split harmonic penalties $\Delta_1^{(\theta)}(\sigma_\Gamma)$ and $\Delta_2^{(\theta)}(Q_\Gamma)$ in~\eqref{eq:sm-result} using multi-scale sums of pure Gaussians paired with the flat tube density $\rho_U$.
+Notice that $\frac{1}{1-\theta(|\xi|)} = 1 + \alpha_{\mathrm{th}}|\xi|^2$, which adds an explicit nonnegative $O(R^{-2})$ correction to the virial denominator.
+
+\begin{lemma}[Multi-scale $L=1$ Gaussian convolution virial]\label{lem:virial-L1}
+Fix scales $0<a_{1,1}<\dots<a_{1,M_1}$ and real weights $c_{1,1},\dots,c_{1,M_1}$ such that the radial profile $\psi_1(s):=\sum_{j=1}^{M_1} c_{1,j}e^{-a_{1,j}s^2}$ satisfies $\psi_1'(s)\le 0$ for all $s\ge 0$.
+Define the radial kernel
+\begin{equation}\label{eq:h1-vir}
+  h_1^{\mathrm{vir}}(s) := \psi_1(s) + s\psi_1'(s) = \sum_{j=1}^{M_1} c_{1,j}(1-2a_{1,j}s^2)e^{-a_{1,j}s^2},
+\end{equation}
+its Hessian norm $n_2 := \sup_{w\in\R^3}\|\nabla^2 h_1^{\mathrm{vir}}(|w|)\|_\op$, and the vector field $u_{1,R}(w):=w\,\psi_1(|w|/R)$.
+Then for every smooth unit-thickness link $\Gamma$ of length $L$, every $R>0$, and $\theta(k)=\alpha_{\mathrm{th}}k^2/(1+\alpha_{\mathrm{th}}k^2)$,
+\begin{align}\label{eq:virial-L1-lin}
+  -\Delta_1^{(\theta)}(\sigma_\Gamma)
+  &\le -\frac{16\pi}{5R^2}\iint_{U^2}\rho_\Gamma(z)\rho_U(c)\,h_1^{\mathrm{vir}}\!\left(\frac{|z-c|}{R}\right)\dd z\dd c \nonumber\\
+  &\quad + \frac{8\pi}{5R^2}\iint_{U^2}\rho_U(z)\rho_U(c)\,
+    \left[G_1\!\left(\frac{|z-c|}{R}\right) + \frac{\alpha_{\mathrm{th}}}{R^2}(-\Delta G_1)\!\left(\frac{|z-c|}{R}\right)\right]\dd z\dd c,
+\end{align}
+where, with $U_1(k):=\sum_{j=1}^{M_1} c_{1,j}a_{1,j}^{-5/2}e^{-k^2/(4a_{1,j})}$ and $\gamma_{ij}:=a_{1,i}a_{1,j}/(a_{1,i}+a_{1,j})$,
+\begin{align}\label{eq:G1-multi}
+  G_1(s) &:= \frac{1}{2\pi^2}\int_0^\infty \frac{\pi^3}{4}k^7 U_1(k)^2\frac{\sin(ks)}{ks}\dd k
+          = \sum_{i,j=1}^{M_1} c_{1,i}c_{1,j}\,\frac{16\pi\gamma_{ij}^4}{(a_{1,i}a_{1,j})^{5/2}}\,f_3\bigl(\sqrt{\gamma_{ij}}\,s\bigr), \\
+  (-\Delta G_1)(s) &:= \frac{1}{2\pi^2}\int_0^\infty \frac{\pi^3}{4}k^9 U_1(k)^2\frac{\sin(ks)}{ks}\dd k
+          = \sum_{i,j=1}^{M_1} c_{1,i}c_{1,j}\,\frac{64\pi\gamma_{ij}^5}{(a_{1,i}a_{1,j})^{5/2}}\,f_4\bigl(\sqrt{\gamma_{ij}}\,s\bigr),
+\end{align}
+with $f_m(y):=\frac{1}{y}\int_0^\infty u^{2m}e^{-u^2}\sin(2yu)\dd u = \sum_{n=0}^\infty\frac{(-1)^n(m+n)!}{(2n+1)!}(4y^2)^n$.
+Furthermore, by Plancherel's identity and $\|\rho_U\|_{L^2}^2 = L/\pi = \frac{4}{3\pi}R^3$ ($R=(3L/4)^{1/3}$), the $\alpha_{\mathrm{th}}$ term in~\eqref{eq:virial-L1-lin} is bounded uniformly (independently of Riesz rearrangement) by
+\begin{equation}\label{eq:L1-planch}
+  \frac{8\pi}{5}\frac{\alpha_{\mathrm{th}}}{R^4}\iint_{U^2}\rho_U(z)\rho_U(c)\,(-\Delta G_1)\!\left(\frac{|z-c|}{R}\right)\dd z\dd c
+  \le \alpha_{\mathrm{th}} R^2\cdot\frac{32}{15}\sup_{q\ge 0}\left(\frac{\pi^3}{4}q^7 U_1(q)^2\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $\psi_1'(s)\le 0$ and $\nabla u_{1,R}(w)=\psi_1(s)I_3+s\psi_1'(s)\hat w\hat w^\top$, for every $T\in S^2$ we have $-\langle\nabla u_{1,R}(w),R(T)\rangle_F = \psi_1(s)+s\psi_1'(s)(1-2(T\cdot\hat w)^2)\ge h_1^{\mathrm{vir}}(s)$.
+Integrating by parts against $V:=\rho_U*u_{1,R}$ gives $\int(\operatorname{div}\sigma_\Gamma)\cdot V \ge \iint_{U^2}\rho_\Gamma(z)\rho_U(c)h_1^{\mathrm{vir}}(|z-c|/R)\dd z\dd c =: A_1$.
+By Cauchy--Schwarz in Fourier space with weight $(1-\theta(|\xi|))/|\xi|^3$,
+\[
+  \Delta_1^{(\theta)}(\sigma_\Gamma)
+  \ge \frac{8\pi}{5}\frac{(A_1)_+^2}{B_1},
+  \qquad
+  B_1 := \frac{1}{(2\pi)^3}\int_{\R^3}\frac{|\xi|^3}{1-\theta(|\xi|)}|\widehat{\rho_U}(\xi)|^2|\widehat{u_{1,R}}(\xi)|^2\dd\xi.
+\]
+Using the unconditional linearization $-(A_1)_+^2/B_1 \le -2R^{-2}A_1 + R^{-4}B_1$, substituting $\frac{1}{1-\theta(|\xi|)}=1+\alpha_{\mathrm{th}}|\xi|^2$ and $\widehat{u_{1,R}}(\xi)=R^4\widehat{u_{1,1}}(R\xi)$ with $\widehat{u_{1,1}}(\xi)=-i\frac{\pi^{3/2}}{2}\xi U_1(|\xi|)$, and applying Plancherel gives~\eqref{eq:virial-L1-lin}--\eqref{eq:G1-multi} (evaluating each $(i,j)$ Fourier integral via $k=2\sqrt{\gamma_{ij}}u$).
+For~\eqref{eq:L1-planch}, $\frac{8\pi}{5}\frac{\alpha_{\mathrm{th}}}{R^4}\cdot(2\pi)^{-3}\int |\widehat{\rho_U}(\xi)|^2 R^8|R\xi|^5|\widehat{u_{1,1}}(R\xi)|^2 R^{-5}\dd\xi \le \frac{8\pi}{5}\alpha_{\mathrm{th}} R^{-1}\|\rho_U\|_{L^2}^2\sup_q (q^5|\widehat{u_{1,1}}(q)|^2)$, and $\|\rho_U\|_{L^2}^2=\frac{4}{3\pi}R^3$ gives $\frac{8\pi}{5}\cdot\frac{4}{3\pi}=\frac{32}{15}$.
+\end{proof}
+
+\begin{lemma}[Multi-scale $L=2$ positive tensor convolution virial]\label{lem:virial-L2}
+Fix scales $a_{2,1},\dots,a_{2,M_2}>0$ and positive weights $c_{2,1},\dots,c_{2,M_2}>0$.
+Define the traceless symmetric $2$-tensor field $W_{R,ij}(w):=\frac12(w_iw_j-\frac13|w|^2\delta_{ij})\sum_{m=1}^{M_2}c_{2,m}e^{-a_{2,m}|w|^2/R^2}$ and the $C^{1,1}$ radial kernel $h_2^{\mathrm{vir}}(s):=\sum_{m=1}^{M_2} c_{2,m}h_{2,a_{2,m}}(s)$, where
+\begin{equation}\label{eq:h2-vir}
+  h_{2,a}(s) := \begin{cases}
+    e^{-x}\bigl(1-\tfrac83 x+\tfrac43 x^2\bigr), & 0\le x\le\tfrac12,\\
+    e^{-x}\bigl(\tfrac12-\tfrac23 x-\tfrac23 x^2\bigr), & x>\tfrac12,
+  \end{cases}
+  \qquad x := a s^2.
+\end{equation}
+Set $\mathrm{hess}_2 := \sum_{j=1}^{M_2}\frac{22}{3} c_{2,j} a_{2,j}$.
+Then $\|\nabla^2 h_2^{\mathrm{vir}}\|_{L^\infty(\R^3)} \le \mathrm{hess}_2$, and for every smooth unit-thickness link $\Gamma$ and every $R>0$,
+\begin{align}\label{eq:virial-L2-lin}
+  -\Delta_2^{(\theta)}(Q_\Gamma)
+  &\le -\frac{8\pi}{7R^2}\iint_{U^2}\rho_\Gamma(z)\rho_U(c)\,h_2^{\mathrm{vir}}\!\left(\frac{|z-c|}{R}\right)\dd z\dd c \nonumber\\
+  &\quad + \frac{4\pi}{7R^2}\iint_{U^2}\rho_U(z)\rho_U(c)\,
+    \left[G_2\!\left(\frac{|z-c|}{R}\right) + \frac{\alpha_{\mathrm{th}}}{R^2}(-\Delta G_2)\!\left(\frac{|z-c|}{R}\right)\right]\dd z\dd c,
+\end{align}
+where, with $U_2(k):=\sum_{j=1}^{M_2}c_{2,j}a_{2,j}^{-7/2}e^{-k^2/(4a_{2,j})}$ and $\gamma_{ij}:=a_{2,i}a_{2,j}/(a_{2,i}+a_{2,j})$,
+\begin{align*}
+  G_2(s) &:= \frac{1}{2\pi^2}\int_0^\infty\frac{\pi^3}{96}k^{11}U_2(k)^2\frac{\sin(ks)}{ks}\dd k
+          = \sum_{i,j=1}^{M_2}c_{2,i}c_{2,j}\,\frac{32\pi\gamma_{ij}^6}{3(a_{2,i}a_{2,j})^{7/2}}\,f_5\bigl(\sqrt{\gamma_{ij}}\,s\bigr),\\
+  (-\Delta G_2)(s) &:= \frac{1}{2\pi^2}\int_0^\infty\frac{\pi^3}{96}k^{13}U_2(k)^2\frac{\sin(ks)}{ks}\dd k
+          = \sum_{i,j=1}^{M_2}c_{2,i}c_{2,j}\,\frac{128\pi\gamma_{ij}^7}{3(a_{2,i}a_{2,j})^{7/2}}\,f_6\bigl(\sqrt{\gamma_{ij}}\,s\bigr).
+\end{align*}
+Moreover, the $\alpha_{\mathrm{th}}$ term in~\eqref{eq:virial-L2-lin} is bounded uniformly via Plancherel by $\alpha_{\mathrm{th}}R^2\cdot\frac{16}{21}\sup_{q\ge 0}\bigl(\frac{\pi^3}{96}q^{11}U_2(q)^2\bigr)$.
+\end{lemma}
+
+\begin{proof}
+For each single scale $a>0$, contracting $Q_{ijkl}(T)$ against $\partial_k\partial_l(\frac12 w_iw_j e^{-a|w|^2/R^2})$ yields $e^{-x}[(1-\frac83 x+\frac43 x^2)+(4x-8x^2)\theta+8x^2\theta^2]$ where $\theta=(T\cdot\hat w)^2\in[0,1]$, whose minimum over $\theta\in[0,1]$ is $h_{2,a}(|w|/R)$ identically.
+Because every $c_{2,j}>0$, superadditivity of the minimum gives $\sum_j c_{2,j}\min_\theta B_j \le \min_\theta \sum_j c_{2,j} B_j$.
+At $x=\frac12$, both branches of $h_{2,a}$ agree in value ($0$) and first derivative ($h_{2,a}'(x)=-\frac43 e^{-1/2}$), so $h_{2,a}\in W^{2,\infty}(\R^3)$.
+Its radial Hessian eigenvalues $2a h_{2,a}'(x)$ and $2a(h_{2,a}'(x)+2x h_{2,a}''(x))$ have global maximum magnitude $\frac{22}{3}a$ at $x=0$ (directly checked on both branches since $|h_{2,a}'(x)|\le\frac{11}{3}$ and $|h_{2,a}'(x)+2xh_{2,a}''(x)|\le\frac{11}{3}$ for all $x\ge 0$).
+Integrating $\Delta_2^{(\theta)}(Q_\Gamma)$ in~\eqref{eq:subharm-zonal} by parts twice against $\rho_U*W_R$, linearizing $-(A_2)_+^2/B_2\le -2R^{-2}A_2+R^{-4}B_2$, and using $\sum_{i,j}|\widehat{W_{1,ij}}(\xi)|^2=\frac{\pi^3}{96}|\xi|^4 U_2(|\xi|)^2$ yields~\eqref{eq:virial-L2-lin} and the Plancherel bound ($\frac{4\pi}{7}\cdot\frac{4}{3\pi}=\frac{16}{21}$).
+\end{proof}
+
+To replace $\rho_\Gamma$ by $\rho_U$ in the linear virial numerators of Lemmas~\ref{lem:virial-L1} and~\ref{lem:virial-L2}, the Fourier flat-tube identity~\eqref{eq:W-def} directly yields an \emph{exact} $\frac{1}{8}$ second-derivative transfer inequality with no higher-derivative error terms, applicable uniformly to every $W^{2,\infty}$ kernel (both $h_1^{\mathrm{vir}}$ and $h_2^{\mathrm{vir}}$).
+
+\begin{lemma}[Exact $\frac{1}{8}$ second-derivative transfer]\label{lem:transfer}
+Set $h_R(w):=h(w/R)$ for $R>0$, and let $\Gamma$ be a smooth unit-thickness link of length $L$.
+If $h\in W^{2,\infty}(\R^3)$ with $\|\nabla^2 h\|_{L^\infty}:=\operatorname{ess\,sup}_x\|\nabla^2 h(x)\|_\op<\infty$, then
+\begin{equation}\label{eq:transfer-18}
+  \left|\iint_{U^2}\bigl(\rho_\Gamma(z)-\rho_U(z)\bigr)\rho_U(c)\,h_R(z-c)\dd z\dd c\right|
+  \le \frac{L^2}{8 R^2}\|\nabla^2 h\|_{L^\infty}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $\alpha(k):=\frac{2J_1(k)}{k}$ and $\beta(q):=\frac{8J_2(q)}{q^2}$ ($\beta(0)=1$).
+Differentiating~\eqref{eq:W-def} with respect to $u$, the derivative of $\frac{2J_1(k\sqrt{1-u^2})}{k\sqrt{1-u^2}}$ equals $+\frac{2uJ_2(k\sqrt{1-u^2})}{1-u^2}$, which cancels the upper-limit derivative of the integral and leaves $W_u(k,u)=-\int_0^u \frac{2J_2(k\sqrt{1-t^2})}{1-t^2}\dd t$.
+Differentiating once more gives
+\[
+  W_{uu}(k,u) = -\frac{2J_2\bigl(k\sqrt{1-u^2}\bigr)}{1-u^2} = -\frac{k^2}{4}\,\beta\bigl(k\sqrt{1-u^2}\bigr).
+\]
+Since $W(k,0)=\alpha(k)$ and $W_u(k,0)=0$, Taylor's formula with integral remainder yields
+\begin{equation}\label{eq:W-minus-alpha}
+  W(k,u) - \alpha(k) = -\frac{k^2 u^2}{4}\int_0^1 (1-t)\,\beta\bigl(k\sqrt{1-t^2 u^2}\bigr)\dd t.
+\end{equation}
+Observe that $\beta(|\xi|)$ is the 3D Fourier transform of the radial probability density $\nu(y):=\frac{4}{\pi^2}\sqrt{1-|y|^2}\,\mathbf{1}_{|y|<1}$ on $B_1$ (since $\frac{16}{\pi k}\int_0^1 r\sqrt{1-r^2}\sin(kr)\dd r = \frac{8J_2(k)}{k^2}=\beta(k)$).
+For any unit tangent $T\in S^2$ and $t\in[0,1]$, define the linear contraction $A_{t,T}:=I_3-TT^\top+\sqrt{1-t^2}\,TT^\top$, which satisfies $|A_{t,T}\xi|^2 = |\xi|^2 - t^2(\xi\cdot T)^2 = k^2(1-t^2(T\cdot\hat\xi)^2)$.
+Consequently,
+\[
+  \widehat{\eta_T}(\xi) := 2\int_0^1 (1-t)\,\beta(|A_{t,T}\xi|)\dd t
+\]
+is the Fourier transform of a probability measure $\eta_T$ supported in $\overline{B_1}$ (the positive mixture of the pushforwards $(A_{t,T})_\#\nu$ against the density $2(1-t)\dd t$ on $[0,1]$).
+Substituting into~\eqref{eq:W-minus-alpha} gives $W(k,T\cdot\hat\xi)-\alpha(k) = -\frac{1}{8}(\xi\cdot T)^2\widehat{\eta_T}(\xi)$.
+By Lemma~\ref{lem:flat-tube-ft}, this yields the exact distributional identity
+\[
+  \rho_U - \rho_\Gamma = \frac{1}{8}\int_\Gamma (T_x\cdot\nabla)^2\eta_{T_x}(\cdot-x)\dd s_x.
+\]
+Hence, for every $F\in C^2(\R^3)$ with bounded Hessian,
+\[
+  \left|\int_{\R^3}(\rho_U-\rho_\Gamma)F\right|
+  = \frac{1}{8}\left|\int_\Gamma\int_{\overline{B_1}} T_x^\top\nabla^2 F(x+y)\,T_x\dd\eta_{T_x}(y)\dd s_x\right|
+  \le \frac{L}{8}\|\nabla^2 F\|_{L^\infty}.
+\]
+Applying this to $F(z):=\int_U \rho_U(c)\,h_R(z-c)\dd c$ (with $\|\nabla^2 F\|_{L^\infty}\le \frac{L}{R^2}\|\nabla^2 h\|_{L^\infty}$) and extending from $C^2$ to $W^{2,\infty}$ by standard mollification proves~\eqref{eq:transfer-18}.
+\end{proof}
+
+\begin{remark}[Sharpness of the $\frac{1}{8}$ constant]
+The universal constant $\frac{1}{8}$ in~\eqref{eq:transfer-18} is optimal on $W^{2,\infty}(\R^3)$: taking $a>\operatorname{diam}U$ and the radial $W^{2,\infty}$ kernel $h_a(r)$ equal to $r^2/2$ for $r\le a$, $a^2/2+a(r-a)-(r-a)^2/2$ for $a<r<2a$, and $a^2$ for $r\ge 2a$ gives $\|\nabla^2 h_a\|_{L^\infty}=1$, while $\int(\rho_U-\rho_\Gamma)=0$, $\int z(\rho_U-\rho_\Gamma)=0$, and $\int(\rho_U-\rho_\Gamma)\frac{|z|^2}{2}=\frac{L}{8}$ yield equality $|\iint(\rho_\Gamma-\rho_U)(z)\rho_U(c)h_a(|z-c|)\dd z\dd c|=\frac{L^2}{8}$.
+\end{remark}
+
+We now assemble two explicit rational parameter packages---\textbf{Package~S$'$} (valid for all $R\ge R_{\min,S}:=\frac{21}{10}=2.10$, using the in-Riesz $\alpha_{\mathrm{th}}|\xi|^2$ term) and \textbf{Package~L} (valid for all $R\ge R_{\min,L}:=9$, using 18 $L=1$ scales, 3 $L=2$ scales, and Plancherel $\alpha_{\mathrm{th}}|\xi|^2$ control)---both employing the exact $\frac{1}{8}$ transfer of Lemma~\ref{lem:transfer} and the self-tube cancellation of Proposition~\ref{prop:fm-cancel}.
+
+\begin{proposition}[Certified two-regime Riesz master inequalities]\label{prop:packages}
+Let the exact rational parameters of Package~S$'$ and Package~L be defined as in Table~\ref{tab:params}.
+\begin{enumerate}
+  \item \emph{(Package~S$'$, $R\ge 2.10$).}
+  Both the Sherman--Morrison hypotheses (Proposition~\ref{prop:sm}) and $\psi_1'(s)\le 0$ hold, and the scaled radial kernel
+  \begin{align*}
+    \mathcal{K}_{S,R}(s)
+    &:= \frac{4}{3\pi}R^2 K_{U,S}(Rs)
+      - \frac{8\pi}{5}\bigl(2h_1^{\mathrm{vir}}(s)-G_1(s)-\tfrac{\alpha_{\mathrm{th}}}{R^2}(-\Delta G_1)(s)\bigr) \\
+    &\quad - \frac{4\pi}{7}\bigl(2h_2^{\mathrm{vir}}(s)-G_2(s)-\tfrac{\alpha_{\mathrm{th}}}{R^2}(-\Delta G_2)(s)\bigr)
+  \end{align*}
+  is continuous on $(0,\infty)$, vanishes at $\infty$, and satisfies $\mathcal{K}_{S,R}'(s)<0$ for all $s\in(0,\infty)\setminus\{a/R\}$ and all $R\ge \frac{21}{10}$.
+  Consequently, for every smooth unit-thickness link $\Gamma$ of length $L=\frac{4}{3}R^3$ ($R\ge \frac{21}{10}$) representing a non-split link with $C(K)>0$,
+  \begin{equation}\label{eq:master-S}
+    G_P \le G_S(R) := m_{00,S} R^4 + B_{S}(R) L + \bigl(E_{1,S} + E_{2,S} + \alpha_{\mathrm{th},S} E_{\mathrm{ball},k^2,S}\bigr) R^2 - 4\pi\,C_{\mathrm{FM}}(8),
+  \end{equation}
+  where $m_{00,S}\le 1.653980$, $E_{\mathrm{ball},k^2,S}\le 0.037755$, $n_{2,S}\le 0.011835$, $\mathrm{hess}_{2,S}\le 0.0007528$, $C_{\mathrm{FM}}(8)\ge 1.024709$,
+  \begin{align*}
+    B_S(R) &:= \frac{4}{3\pi^2}\left[M_{s,S} - \frac{8\pi a_S c_{1,S}}{3}\left(1-\frac{9a_S}{32R}+\frac{a_S^3}{128R^3}\right) - c_{2,S}I_{\mathrm{gau}}(s_{2,S},R)\right],\\
+    E_{1,S} &:= \frac{16\pi}{5}\cdot\frac{16}{9}\cdot\frac{n_{2,S}}{8},
+    \qquad
+    E_{2,S} := \frac{8\pi}{7}\cdot\frac{16}{9}\cdot\frac{\mathrm{hess}_{2,S}}{8}.
+  \end{align*}
+  \item \emph{(Package~L, $R\ge 9$).}
+  Both Proposition~\ref{prop:sm} and $\psi_1'(s)\le 0$ hold, and the radial kernel $\mathcal{K}_{L,R}(s):=\frac{4}{3\pi}R^2 K_{U,L}(Rs)-\frac{8\pi}{5}(2h_1^{\mathrm{vir}}-G_1)-\frac{4\pi}{7}(2h_2^{\mathrm{vir}}-G_2)$ satisfies $\mathcal{K}_{L,R}'(s)<0$ on $(0,\infty)\setminus\{a/R\}$ for all $R\ge 9$.
+  Consequently, for every smooth unit-thickness link $\Gamma$ of length $L=\frac{4}{3}R^3$ ($R\ge 9$) representing a non-split link with $C(K)>0$,
+  \begin{equation}\label{eq:master-L-exact}
+    G_P \le G_L(R) := m_{00,L} R^4 + B_L(R) L + \bigl(E_{1,L} + E_{2,L} + \alpha_{\mathrm{th},L} E_{\mathrm{planch},L}\bigr) R^2 - 4\pi\,C_{\mathrm{FM}}(\tfrac{38}{5}),
+  \end{equation}
+  and in particular (using~\eqref{eq:Igau-exact} and dropping $-4\pi\,C_{\mathrm{FM}}(\frac{38}{5})<0$)
+  \begin{equation}\label{eq:master-L}
+    G_P \le m_{00,L} R^4 + B_{\infty,L} L + T_L R^2,
+  \end{equation}
+  where $m_{00,L}\le 1.639864$, $B_{\infty,L}:=\frac{4}{3\pi^2}(M_{s,L}-\frac{8\pi a_L c_{1,L}}{3}-c_{2,L})\le 0.024717$, $E_{\mathrm{planch},L}\le 0.515530$, $n_{2,L}\le 0.062271$, $\mathrm{hess}_{2,L}\le 0.002735$, $C_{\mathrm{FM}}(\frac{38}{5})\ge 1.030525$, and $T_L := D_{\mathrm{bdry},L} + E_{1,L} + E_{2,L} + \alpha_{\mathrm{th},L} E_{\mathrm{planch},L} \le 2.89881$.
+  For $R\ge 16$, folding $R^2 = \frac{3}{4}L/R \le \frac{3}{64}L$ yields $G_P \le m_{00,L} R^4 + B_{\mathrm{lin},L} L$ with $B_{\mathrm{lin},L} := B_{\infty,L} + \frac{3}{64}T_L \le 0.160598$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Combining Proposition~\ref{prop:sm}, Lemmas~\ref{lem:virial-L1}--\ref{lem:transfer}, and the relation $L^2/R^2 = \frac{16}{9}R^4$ (so $R^{-2}\cdot L^2/(8R^2) = \frac{16}{9}\cdot\frac{1}{8}R^2$) bounds $G_P$ by $R^{-2}\iint_{U^2}\rho_U(z)\rho_U(w)\mathcal{K}_{\cdot,R}(|z-w|/R)\dd z\dd w$ plus the $\frac{4M_s}{3\pi^2}L - 4\pi C_{\mathrm{FM}}(M_s)$, $\frac18$-transfer, and Plancherel (for Package~L) terms.
+Because $\mathcal{K}_{\cdot,R}$ is continuous on $(0,\infty)$, vanishes at $\infty$, and has strictly negative derivative on $(0,a/R)$ and $(a/R,\infty)$, it is strictly positive and strictly radially decreasing on all of $(0,\infty)$.
+Applying the Riesz rearrangement inequality~\cite{Burchard96} replaces $\rho_U$ by its symmetric decreasing rearrangement $\rho_U^*=\pi^{-1}\mathbf{1}_{B_R}$.
+Evaluating the subtraction kernel on $B_R$ via~\eqref{eq:h1-ball}--\eqref{eq:h2-ball} yields~\eqref{eq:master-S} and~\eqref{eq:master-L-exact} (for Package~S$'$, the upper bound on $\mathcal{K}_{S,R}'(s)$ obtained via Lemma~\ref{lem:2term}(3) is affine in $R^{-2}\in[0,R_{\min,S}^{-2}]$, so negativity at both endpoints $R=\infty$ and $R=R_{\min,S}$ certifies $\mathcal{K}_{S,R}'(s)<0$ for all $R\ge R_{\min,S}$).
+For Package~L, applying~\eqref{eq:h1-ball} and the unconditional bound~\eqref{eq:Igau-exact} gives the boundary deficit $D_{\mathrm{bdry},L}R^2$ with
+\[
+  D_{\mathrm{bdry},L} := \frac{4}{3\pi^2}\cdot\frac{4}{3}\left(\frac{8\pi a_L c_{1,L}}{3}\cdot\frac{9a_L}{32} + c_{2,L}\frac{3}{2\sqrt{\pi s_{2,L}}}\right) \le 2.499744,
+\]
+producing~\eqref{eq:master-L} and the $R\ge 16$ linear form.
+All functional inequalities are certified in Modules~1--3 of \texttt{verify\_ropelength\_6004\_6141.py} (\S\ref{sec:cert}).
+\end{proof}
+
+\begin{table}[ht]
+\caption{Exact rational parameters of Package~S$'$ ($R\ge 2.10$) and Package~L ($R\ge 9$) certified by \texttt{verify\_ropelength\_6004\_6141.py}.}
+\label{tab:params}
+\centering
+\scriptsize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Exact rational values \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Package~S$'$} (Uniform \& $R\ge 2.10$, in-Riesz $\alpha_{\mathrm{th}}k^2$, exact $\frac18$ transfer)} \\
+Subtraction & $M_s=8$,\; $a=\frac{7}{10}$,\; $s_2=\frac{1}{5}$,\; $\alpha_{\mathrm{th}}=\frac{3}{5}$,\; $c_1=\frac{939}{1000}$,\; $c_2=\frac{1895}{1000}$ \\
+$L=1$ scales $a_{1,j}$ & $\bigl(\frac{1}{12},\,\frac{1}{5},\,\frac{2}{5},\,\frac{4}{5},\,\frac{3}{2},\,3,\,6\bigr)$ \\
+$L=1$ weights $10^6 c_{1,j}$ & $(2458,\; 380,\; 9285,\; -9714,\; 3097,\; -411,\; 107)$ \\
+$L=2$ scales, weights & $a_2=\bigl(\frac{1}{20},\,\frac{1}{9}\bigr)$,\quad $10^6 c_2 = (344,\; 769)$ \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Package~L} (Medium/Asymptotic $R\ge 9$, Plancherel $\alpha_{\mathrm{th}}k^2$, exact $\frac18$ transfer)} \\
+Subtraction & $M_s=\frac{38}{5}$,\; $a=\frac{17}{20}$,\; $s_2=\frac{3}{50}$,\; $\alpha_{\mathrm{th}}=\frac{1}{2}$,\; $c_1=\frac{513}{1000}$,\; $c_2=\frac{3764}{1000}$ \\
+$L=1$ scales $a_{1,j}$ & $\bigl(\frac{1}{32},\,\frac{1}{20},\,\frac{1}{12},\,\frac{1}{7},\,\frac{1}{4},\,\frac{2}{5},\,\frac{2}{3},\,1,\,\frac{3}{2},\,\frac{5}{2},\,4,\,6,\,9,\,14,\,22,\,35,\,55,\,90\bigr)$ \\
+$L=1$ weights $10^6 c_{1,j}$ & $(1931,\,-3105,\,5149,\,-3346,\,9318,\,-17690,\,75424,\,-99820,\,30020,$ \\
+                          & $\phantom{(}35229,\,-53979,\,45046,\,-24812,\,10623,\,-4306,\,1663,\,-566,\,122)$ \\
+$L=2$ scales, weights & $a_2=\bigl(\frac{1}{30},\,\frac{1}{12},\,\frac{1}{5}\bigr)$,\quad $10^6 c_2 = (353,\; 191,\; 1726)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proofs of Theorems~\ref{thm:uniform}--\ref{thm:asymptotic-two}}\label{sec:proofs}
+
+In all three proofs, the case $C(K)=0$ is trivial, and by smoothing and rescaling (Lemma~\ref{lem:link-short-loop}), it suffices to consider a smooth unit-thickness representative $\Gamma$ of a non-split link type $K$ with $C(K)\ge 2$ and length $L=\frac{4}{3}R^3$.
+By Lemma~\ref{lem:min-rop-nonsplit}, every such representative satisfies $L\ge 4\pi$, so $R\ge (3\pi)^{1/3} > \frac{21}{10}$.
+
+To eliminate error-function evaluations in the finite-radius scalar checks, we apply the elementary Mills bound $\erf(X)\ge 1-\frac{e^{-X^2}}{\sqrt{\pi}\,X}$ ($X=2\sqrt{s_2}\,R$) directly inside~\eqref{eq:Igau-exact}, cancelling the $\frac{e^{-X^2}}{\sqrt{\pi}\,X}$ terms identically:
+\[
+  I_{\mathrm{gau}}(s_2,R)
+  \ge 1 - \frac{3}{\sqrt{\pi}\,X} + \frac{2(1-e^{-X^2})}{\sqrt{\pi}\,X^3}.
+\]
+Substituting this into~\eqref{eq:master-S} and~\eqref{eq:master-L-exact} yields for each package the smooth elementary majorant
+\begin{equation}\label{eq:g-majorant}
+  G_P \le g(R) := M R^4 + b R^3 + t R^2 - d + e\,e^{-4 s_2 R^2},
+\end{equation}
+where $H:=\frac{8\pi a c_1}{3}$, $B_\infty:=\frac{4}{3\pi^2}(M_s-H-c_2)$, $b:=\frac{4}{3}B_\infty$, $t:=E_1+E_2+\alpha_{\mathrm{th}}E_{\mathrm{spec}}+\frac{16}{9\pi^2}\bigl(\frac{9Ha}{32}+\frac{3c_2}{2\sqrt{\pi s_2}}\bigr)$, $e:=\frac{16}{9\pi^2}\frac{c_2}{4\sqrt{\pi}\,s_2^{3/2}}$, and $d:=4\pi C_{\mathrm{FM}}(M_s)+\frac{16}{9\pi^2}\frac{H a^3}{128}+e$ (with $M=m_{00}^{\mathrm{hi}}$ and $E_{\mathrm{spec}}$ equal to $E_{\mathrm{ball},k^2,S}$ for Package~S$'$ and $E_{\mathrm{planch},L}$ for Package~L).
+Setting $R_{\mathrm{cut},3}:=\frac{9}{4}=2.25$, a single coarse interval evaluation in Module~4 certifies $g_S(R)\le 34.726 < 12\pi$ on $[2.10,2.25]$, so by Lemma~\ref{lem:link-short-loop}(2) every non-split link with $C(K)\ge 3$ automatically satisfies $R > \frac{9}{4}$.
+
+For $R\ge 16$, Proposition~\ref{prop:packages}(2) gives $C(K)\le \frac{G_P}{4\pi} \le A_L L^{4/3} + B_L L$ with $A_L:=\frac{m_{00,L}}{4\pi}(\frac{3}{4})^{4/3}$ and $B_L:=\frac{B_{\mathrm{lin},L}}{4\pi}$.
+Module~4 certifies $m_{00,L}^3(6141/1000)^4 < (4\pi)^3(4/3)^4$ (giving leading constant $\frac{4}{3}(4\pi/m_{00,L})^{3/4}\ge 6.141018 > 6.1410 > 6.140$).
+Setting $X:=6.140\,C^{3/4}$ and $p:=B_L(307/50)^{4/3}$, concavity of $u\mapsto u^{3/4}$ yields $X\le L(1+pL^{-1/3})^{3/4}\le L+\frac{3}{4}pL^{2/3}$, whence (whether $L>X$ or $L\le X$)
+\begin{equation}\label{eq:Rge16-bound}
+  L \ge 6.140\,C(K)^{3/4} - \frac{3}{16\pi}B_{\mathrm{lin},L}\left(\frac{307}{50}\right)^2 C(K)^{1/2}.
+\end{equation}
+Module~4 certifies $\frac{3}{16\pi}B_{\mathrm{lin},L}(307/50)^2 \le 0.36135 < \frac{37}{100}$, so every non-split link with $R\ge 16$ satisfies $L\ge 6.140\,C(K)^{3/4} - 0.37\,C(K)^{1/2}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform}]
+By Lemma~\ref{lem:subadd}(1) with $c_0=\frac{1501}{250}=6.004$ and $c_1=0$, it suffices to treat non-split links with $C(K)\ge 2$.
+\begin{itemize}
+  \item \emph{$C(K)=2$:} Module~4 verifies $(4\pi)^4 > (1501/250)^4\cdot 2^3$, so $L\ge 4\pi > 6.004\cdot 2^{3/4}$.
+  \item \emph{$C(K)\ge 3$ (all $R\ge \frac{9}{4}$, Package~S$'$ alone):} As shown above, $C(K)\ge 3$ forces $R\ge \frac{9}{4}$. Setting $y:=1/R\in(0,\frac{4}{9}]$, the dimensionless majorant~\eqref{eq:g-majorant} for Package~S$'$ is
+  \[
+    \frac{g_S(R)}{R^4}
+    = M_S + b_S y + t_S y^2 - d_S y^4 + e_S y^4 e^{-4 s_{2,S}/y^2}.
+  \]
+  Because $\frac{\dd}{\dd y}(y^4 e^{-4s_2/y^2}) = (4y^3+8s_2 y)e^{-4s_2/y^2}>0$ for all $y>0$, the exponential term is strictly increasing on $(0,\frac{4}{9}]$ and vanishes as $y\downarrow 0$.
+  Bounding the polynomial part on each subinterval via a second-order Taylor enclosure at its midpoint plus the right-endpoint exponential value, Module~4 certifies $(1501/250)^4 (g_S(R)/R^4)^3 < (4\pi)^3(4/3)^4$ across the entire compact interval $y\in[0,\frac{4}{9}]$ in $14$ accepted intervals (maximum subdivision depth $6$).
+  Combined with $4\pi C(K)\le g_S(R)$, this yields $L=\frac{4}{3}R^3 > 6.004\,C(K)^{3/4}$ uniformly for all $R\ge\frac{9}{4}$ without invoking Package~L. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotic}]
+Since $c_1=\frac{263}{500} < \frac{307}{100} = c_0/2$, Lemma~\ref{lem:subadd}(1) reduces~\eqref{eq:thm-asymptotic} to non-split links with $C(K)\ge 2$.
+Set $R_{\mathrm{mid}}:=9.3655 \in (9,16)$ and $f_1(x):=6.140\,x^{3/4}-0.526\,x^{1/2}$ (strictly increasing on $[2,\infty)$).
+\begin{itemize}
+  \item \emph{$C(K)=2$:} Module~4 certifies $4\pi > f_1(2)$.
+  \item \emph{$C(K)\ge 3$ and $R\in[\frac{9}{4},R_{\mathrm{mid}}]$:} Centered mean-value interval enclosures in Module~4 ($81$ bins) certify $\frac{4}{3}R^3 > f_1(g_S(R)/(4\pi))$ on $[\frac{9}{4},9.3655]$. Since $C(K)\le g_S(R)/(4\pi)$ and $f_1$ is increasing on $[2,\infty)$, this gives $L > f_1(C(K))$.
+  \item \emph{$R\in[R_{\mathrm{mid}},16]$:} Since $R\ge 9.3655 > 9$, Package~L applies via~\eqref{eq:g-majorant}, and centered mean-value enclosures in Module~4 ($49$ bins) certify $\frac{4}{3}R^3 > f_1(g_L(R)/(4\pi))$.
+  \item \emph{$R\ge 16$:} Immediate from~\eqref{eq:Rge16-bound} since $0.36135 < 0.526$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:asymptotic-two}]
+Let $f_2(x):=A x^{3/4}-B x^{1/2}-C_q x^{1/4}$ with $A=\frac{6141}{1000}=6.1410$, $B=\frac{1391}{25000}=0.05564$, and $C_q=\frac{7353}{2500}=2.9412$.
+Writing $u=x^{1/4}\ge 2^{1/4}$, we have $4 x^{3/4}f_2'(x) = 3Au^2-2Bu-C_q$ and $16 x^{7/4}f_2''(x) = -3Au^2+4Bu+3C_q$.
+Module~4 certifies in exact interval arithmetic that $6A\cdot 2^{1/4}-2B>0$, $3A\sqrt{2}-2B\cdot 2^{1/4}-C_q>0$ (so $f_2'>0$ on $[2,\infty)$), $-6A\cdot 2^{1/4}+4B<0$, $-3A\sqrt{2}+4B\cdot 2^{1/4}+3C_q<0$ (so $f_2''<0$ on $[2,\infty)$), and $2f_2(2)>f_2(4)$.
+Hence Lemma~\ref{lem:subadd}(2) reduces~\eqref{eq:thm-asymptotic-two} to non-split links with $C(K)\ge 2$.
+\begin{itemize}
+  \item \emph{$C(K)=2$:} Module~4 certifies $4\pi > f_2(2)$.
+  \item \emph{$C(K)\ge 3$ and $R\in[\frac{9}{4},9]$:} Centered mean-value enclosures in Module~4 ($27$ bins) certify $\frac{4}{3}R^3 > f_2(g_S(R)/(4\pi))$ on $[\frac{9}{4},9]$ (skipping any bin with $g_S(R)/(4\pi)<3$, which is impossible for $C\ge 3$). Monotonicity of $f_2$ on $[2,\infty)$ yields $L > f_2(C(K))$.
+  \item \emph{$R\ge 9$:} Let $M:=m_{00,L}^{\mathrm{hi}}$ be the certified upper enclosure of $m_{00,L}$, and suppose for contradiction that $L < f_2(C)$.
+  In particular $L < A\,C^{3/4}$, so $R=(3L/4)^{1/3} < K\,C^{1/4}$ where $K^3:=\frac{3}{4}A$.
+  On the other hand, \eqref{eq:master-L} gives $4\pi C \le M R^4 + \frac{4}{3}B_{\infty,L}R^3 + T_L R^2$.
+  Factoring out $\frac{M}{4\pi}R^4$, raising to the $3/4$ power via $(1+u)^{3/4}\le 1+\frac{3}{4}u$ ($u\ge 0$), and multiplying by $c_M:=\frac{4}{3}(4\pi/M)^{3/4} > A$ gives
+  \[
+    A\,C^{3/4} < c_M\,C^{3/4}
+    \le L + \frac{4 B_{\infty,L}}{3M}R^2 + \frac{T_L}{M}R
+    < L + \frac{4 B_{\infty,L}K^2}{3M}C^{1/2} + \frac{T_L K}{M}C^{1/4}.
+  \]
+  Module~4 certifies the cubed positive comparisons $B^3 > \bigl(\frac{4 B_{\infty,L}}{3M}\bigr)^3 K^6$ ($\frac{4 B_{\infty,L}K^2}{3M}\le 0.055632 < B$) and $C_q^3 > \bigl(\frac{T_L}{M}\bigr)^3 K^3$ ($\frac{T_L K}{M}\le 2.94111 < C_q$) without numerical root estimates, yielding $L > f_2(C)$, a contradiction. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Exact integer/rational certificate and structural benchmarks}\label{sec:cert}
+
+\subsection{Verification architecture and reproduction}
+Every numerical inequality in this paper is certified by the standalone Python script \texttt{verify\_ropelength\_6004\_6141.py}, which imports only the Python standard library (\texttt{fractions}, \texttt{math.isqrt}, \texttt{math.factorial}, \texttt{math.comb}, \texttt{json}, \texttt{argparse}, \texttt{pathlib}, \texttt{time}):
+\begin{verbatim}
+python3 -O verify_ropelength_6004_6141.py \
+  --output ropelength_6004_6141_certificate.json
+\end{verbatim}
+All proof decisions use explicit runtime \texttt{require(...)} checks (no \texttt{assert} statements, so \texttt{python3 -O} executes every check) over outward-rounded integer intervals $[a/D,b/D]$ at scale $D=10^{50}$ (with local scale $10^{220}$ for exact oscillatory Gaussian ball moments).
+Elementary benchmark sanity checks (Machin $\pi$ digits, straight-tube Abel identity $2\int_0^2 S(d)\dd d=\pi^{-1}$, leading Legendre coefficients $W_{0,0}=1, W_{0,1}=-\frac34, W_{1,1}=-\frac14$, and baseline ball constant $\frac{16}{3\pi}$) run unconditionally on startup.
+Key algorithmic safeguards prevent interval cancellation and wrapping:
+\begin{itemize}
+  \item In Module~1 (F\'ary--Milnor/Fenchel self-tube), $g''(4s^2)>0$ is certified analytically on $(0,\frac{1}{12}]$ and via $24\times 20$ interval quadrature on $[\frac{1}{12},1)$; $\Psi_\perp(h_j)$ is lower-bounded via monotone 2D Riemann cells on $(0,2]$ ($160\times 320\times 220$) and on $[2,3.14159]\subset[2,\pi)$ ($80\times 200\times 240$ on $\mu\in[0,1]$) using a $1000$-point monotone trapezoid lower table for $S(2s)$ (valid by concavity of $t\mapsto\Phi(s,t)$) and exact $\arcsin$ weights for $\int 4\sqrt{1-\mu^2}\dd\mu$; $K_{\mathrm{sec}}(u)$ is upper-bounded on each bin $[u_a,u_b]$ at the single left endpoint $u_a$ (by monotonicity of $K_{\mathrm{sec}}$) using $\min(-g'(4\sin^2(u_a/2)), \text{secant}(u_a))$ to eliminate small-$u$ cancellation.
+  \item In Module~2 (Sherman--Morrison), $w_L(k)$ and $\alpha(k)$ are evaluated from the exact rational table~\eqref{eq:W-rat} up to $N_W=22$ with the Parseval tail~\eqref{eq:W-tail}; $\widehat{h_1}(k)$ uses forward recurrence on $[0,9/a]$ with exact midpoint Lipschitz constant $|(k\widehat{h_1})'|\le \frac{8\pi}{3}a c_1$ and the tail bound~\eqref{eq:Si-tail} for $ak\ge 8$.
+  \item In Module~3 (virials and Riesz admissibility), linear ball moments use exact closed forms via the positive-term Kummer series for $\erf$, while quadratic Fourier ball integrals $I_p(\beta)=\int_0^\infty k^p(\sin k-k\cos k)^2 e^{-\beta k^2}\dd k$ ($p\in\{1,3,5,7\}$, $\beta_{ij}=\frac{a_i+a_j}{4a_i a_j}$) are evaluated via exact complex-moment integration-by-parts recurrences from $\operatorname{Im}\int_0^\infty e^{-\beta k^2+2ik}\dd k = y e^{-y}\sum_{n\ge 0}\frac{y^n}{n!(2n+1)}$ ($y=1/\beta$) at local outward scale $10^{220}$ rounded outward to $10^{50}$.
+  This eliminates oscillatory quadrature slack completely, enclosing $m_{00,S}\in[1.653979422682,1.653979422683]$ and $m_{00,L}\in[1.639863247937,1.639863247938]$.
+  The Hessian norm $n_2=\|\nabla^2 h_1^{\mathrm{vir}}\|_{L^\infty}$ is enclosed on $[0,U_n]$ via mean-value intervals plus an explicit tail bound on $[U_n,\infty)$; $\mathrm{hess}_2=\sum_j \frac{22}{3}c_{2,j}a_{2,j}$ is exact rational.
+  For Riesz admissibility on $[s_0,S_{\mathrm{tail}}]$, the Dawson-type derivatives $f_m'(y)$ ($m\in\{3,4,5,6\}$) use forward recurrence on $y\le 6$ and a $22$-step integration-by-parts asymptotic expansion with exact rational Cauchy--Schwarz $L^1$ remainder on $y\ge 6$, evaluated at bin midpoints together with the exact closed-form combined global Lipschitz bound $\sup_{s\ge 0}|G''(s)|\le \frac{1}{6\pi^2}\int_0^\infty k^7|\widehat{u}(k)|^2\dd k$.
+  For $s\ge S_{\mathrm{tail}}$ ($S_{\mathrm{tail}}=10$ for Package~S$'$, $14$ for Package~L), four integrations by parts on $G(s)=(2\pi^2 s)^{-1}\int_0^\infty f(k)\sin(ks)\dd k$ are enclosed via batched fifth-order jets (\texttt{Jet5}), and strictly positive $h_1'(s),h_2'(s)$ tail terms are dropped cleanly.
+\end{itemize}
+Table~\ref{tab:cert} records the verified enclosures from \texttt{ropelength\_6004\_6141\_certificate.json} (runtime $\approx 163\,\mathrm{s}$ on a single laptop core).
+
+\begin{table}[ht]
+\caption{Summary of verified enclosures (scale $D=10^{50}$, \texttt{python3 -O}).}
+\label{tab:cert}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Module & Certified quantity & Certified enclosure / status \\
+\midrule
+1 (FM self-tube) & $g''(q)>0$ on $(0,4)$ & PASS (Part~A $\ge 7.3815$, Part~B $\ge 1.0503$) \\
+                 & $\delta_*$ on $(2,\pi)$, $C_{\mathrm{FM}}(8,\frac{38}{5})$ & $\delta_*\ge 0.060335$;\; $C_{\mathrm{FM}}\ge 1.024709, 1.030525$ \\
+2 (Sherman--Morrison) & Package~S$'$ on $(0,\infty)$ & PASS ($457+47$ bins; $\min D_{\mathrm{eff}}\ge 0.02866$) \\
+                      & Package~L on $(0,\infty)$ & PASS ($121+2$ bins; $\min D_{\mathrm{eff}}\ge 0.01211$) \\
+3 (Pkg.~S$'$, $R\ge 2.10$) & $m_{00,S}$, $E_{\mathrm{ball},k^2,S}$, $n_{2,S}$ & $m_{00}\le 1.653980$, $E_{\mathrm{ball},k^2}\le 0.037755$, $n_2\le 0.011835$ \\
+                      & $\psi_1'\le 0$, $\mathcal{K}_{S,R}'<0$ & PASS ($19$ mon.\ bins; $55$ Riesz bins, depth $5$, tail $s\ge 10$) \\
+3 (Pkg.~L, $R\ge 9$) & $m_{00,L}$, $n_{2,L}$, $E_{\mathrm{planch}}$ & $m_{00}\le 1.639864$, $n_2\le 0.062271$, $E_{\mathrm{planch}}\le 0.515530$ \\
+                      & $\psi_1'\le 0$, $\mathcal{K}_{L,R}'<0$ & PASS ($375$ mon.\ bins; $322$ Riesz bins, depth $9$, tail $s\ge 14$) \\
+4 (Theorems) & Thm.~\ref{thm:uniform} (all links) & $\Rop(K)\ge 6.004\,C^{3/4}$ ($1+14$ bins, Pkg.~S$'$ alone) \\
+             & Thm.~\ref{thm:asymptotic} (all links) & $\Rop(K)\ge 6.140\,C^{3/4}-0.526\,C^{1/2}$ ($81+49$ bins; $R\ge 16$: $\le 0.3614$) \\
+             & Thm.~\ref{thm:asymptotic-two} (all links) & $\Rop(K)\ge 6.1410\,C^{3/4}-0.05564\,C^{1/2}-2.9412\,C^{1/4}$ ($27$ bins) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Structural benchmarks for flat-\texorpdfstring{$\R^3$}{R3} Gauss-integral bounds}\label{sec:ceilings}
+It is instructive to compare Theorems~\ref{thm:uniform}--\ref{thm:asymptotic-two} against natural variational benchmarks for Gauss-integral methods.
+First, any argument proceeding through $4\pi C(K)\le 4\pi\,\acn(\Gamma)$ cannot surpass $\inf_\Gamma \Len(\Gamma)/\acn(\Gamma)^{3/4}$; tight torus knots already satisfy $L/\acn^{3/4} < 7.93$, placing an upper ceiling below $8$ on pure average-crossing-number inequalities.
+Second, within the \emph{flat-$\R^3$ unit-density radial-kernel relaxation} used here---where the $L=0$ radial Riesz step replaces the tube density $\rho_U\le\pi^{-1}$ by the uniform ball $\rho_{B_R}=\pi^{-1}\mathbf{1}_{B_R}$ of packing density $\delta=1$---an isotropic tangent distribution on $B_R$ has angular expectation $\mathbb{E}|(T_1\times T_2)\cdot\hat r|=\pi/8\approx 0.3927$, giving the exact flat-$\R^3$ isotropic-ball benchmark
+\[
+  C_{\mathrm{iso}} := \left(\frac{4}{3}\right)^{1/4}\pi^{3/2}\left(\frac{4/(3\pi)}{\pi/8}\right)^{3/4} \approx 6.3424.
+\]
+(When the tangent field on $B_R$ is also constrained to satisfy the $L=1$ divergence identity of a closed curve, numerical tests on $B_R$ place the constrained flat-$\R^3$ ball value slightly lower, near $6.30$.)
+We emphasize that $C_{\mathrm{iso}}\approx 6.3424$ is a benchmark specifically for the flat-$\R^3$ radial-Riesz unit-density relaxation, not an absolute barrier for all Fourier or Gauss-integral arguments: surpassing it requires moving outside the flat-$\R^3$ radial-ball relaxation, for instance via non-Euclidean conformal geometry on $S^3$, a nontrivial packing-density upper bound $\delta<1$ for curved unit tubes in $\R^3$ (which scales the asymptotic constant by $\delta^{-1/4}$), or a genuinely topological lower bound bypassing $\acn(\Gamma)$.
+Within the present flat-$\R^3$ virial framework itself, a modest further tightening above $6.1410$ is also available by minimizing the multi-scale $L=2$ angular polynomial jointly across scales: writing $x_j=a_{2,j}s^2$, $w_j=c_{2,j}e^{-x_j}$, $A(s)=\sum_j w_j(1-\frac83 x_j+\frac43 x_j^2)$, $U(s)=\sum_j w_j x_j$, and $V(s)=\sum_j w_j x_j^2$, the exact joint lower kernel is $h_{2,\mathrm{joint}}(s)=A(s)-(2V(s)-U(s))_+^2/(2V(s))$, which can be incorporated into Riesz rearrangement via its monotone radial envelope $K_{\mathrm{env}}(s)=\sup_{t\ge s}K_{\mathrm{new}}(t)$ after re-evaluating its Hessian transfer constant.
+
+\subsection*{Acknowledgments and computational transparency}
+The authors thank Terence Tao and contributors to the Optimization Constants in Mathematics project~\cite{Opt26} for maintaining the $C_{22a}$ benchmark.
+Automated mathematical exploration and computer-algebra drafting tools were used during proof discovery, review, and parameter optimization; every analytic step in Sections~\ref{sec:geom}--\ref{sec:proofs} has been checked by the authors, and every numerical inequality is certified in exact integer arithmetic by \texttt{verify\_ropelength\_6004\_6141.py}.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

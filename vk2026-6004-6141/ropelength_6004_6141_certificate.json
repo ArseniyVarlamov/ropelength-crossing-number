@@ -1,0 +1,96 @@
+{
+  "status": "PASS",
+  "scale_D": "10^50",
+  "oscillatory_moment_scale_D_MOM": "10^220",
+  "elapsed_seconds": 163.33,
+  "module1_fary_milnor_fenchel": {
+    "straight_line_check_bounds": [
+      0.3132801,
+      0.3229634
+    ],
+    "gpp_partA_lower": 7.381597744799227,
+    "gpp_partB_lower": 1.0503822167668135,
+    "fm_raw_0_to_2_lower": 1.0806949249456324,
+    "delta_ext_2_to_pi_lower": 0.06033592424394993,
+    "C_FM_Ms_8_lower": 1.0247097887377985,
+    "C_FM_Ms_7p6_lower": 1.0305258417603878,
+    "max_annihilation_frac_Ms_8_upper": 0.1655562036989248,
+    "max_annihilation_frac_Ms_7p6_upper": 0.15727839351397854
+  },
+  "module2_sherman_morrison": {
+    "package_S_prime": {
+      "bins_low_k": 457,
+      "bins_high_k": 47,
+      "min_F_lower": 0.00020130437537316844,
+      "min_Deff_lower": 0.028665138996596045,
+      "min_high_k_gap_lower": 0.006291182530648904,
+      "tail_upper": 19.08823372181847
+    },
+    "package_L": {
+      "bins_low_k": 121,
+      "bins_high_k": 2,
+      "min_F_lower": 0.000200052127297503,
+      "min_Deff_lower": 0.012115287182848048,
+      "min_high_k_gap_lower": 3.114975162428738,
+      "tail_upper": 10.42839605888485
+    }
+  },
+  "module3_packages": {
+    "package_S_prime": {
+      "m00_interval": "[1.653979422682, 1.653979422683]",
+      "m00_upper": 1.6539794226827094,
+      "Delta1_lower": 0.040912029458221894,
+      "Delta2_lower": 0.0027612741726189428,
+      "ex_ball_k2_upper": 0.037754262673038545,
+      "n2_upper": 0.011834066363487439,
+      "hess2_exact": 0.000752725925925926,
+      "bins_mon": 19,
+      "min_Pmon_lower": 5.0352272503070825e-06,
+      "bins_riesz": 55,
+      "max_depth_riesz": 5,
+      "min_riesz_inf_lower": 0.03154273311380316,
+      "min_riesz_Rmin_lower": 0.00039533252419945113
+    },
+    "package_L": {
+      "m00_interval": "[1.639863247937, 1.639863247938]",
+      "m00_upper": 1.6398632479377535,
+      "Delta1_lower": 0.05410865741845543,
+      "Delta2_lower": 0.0036808209573413334,
+      "ex_planch_upper": 0.5155294560815137,
+      "n2_upper": 0.06227054556476323,
+      "hess2_exact": 0.002734477777777778,
+      "bins_mon": 375,
+      "min_Pmon_lower": 7.799890792482872e-09,
+      "bins_riesz": 322,
+      "max_depth_riesz": 9,
+      "min_riesz_inf_lower": 0.0002682103160225778
+    }
+  },
+  "module4_theorems": {
+    "theorem_1_1_uniform_all_knots_and_links": "1501/250",
+    "theorem_1_1_min_ratio_on_S_lower": 6.004151,
+    "theorem_1_2_asymptotic_lead": "307/50",
+    "theorem_1_2_asymptotic_corr": "263/500",
+    "theorem_1_3_lead": "6141/1000",
+    "theorem_1_3_half": "1391/25000",
+    "theorem_1_3_qtr": "7353/2500",
+    "short_radius_G_S_upper": 34.72566261916994,
+    "C_asy_L_lower_bound": 6.1410185619057245,
+    "B_inf_L_upper": 0.024716433063327863,
+    "D_bdry_L_upper": 2.499743214005922,
+    "T_L_upper": 2.8988034196455814,
+    "B_lin_L_R16_upper": 0.16059784335921448,
+    "C_corr_Rge16_upper": 0.36134982653146464,
+    "three_power_c_half_upper": 0.05563103505934153,
+    "three_power_c_qtr_upper": 2.9411098965365725,
+    "three_power_min_margin_S_lower": 0.110551,
+    "bins": {
+      "thm1_1_pre_c3": 1,
+      "thm1_1_S_all_R": 14,
+      "thm1_1_max_depth": 6,
+      "thm1_2_S": 81,
+      "thm1_2_L": 49,
+      "thm1_3_S": 27
+    }
+  }
+}
