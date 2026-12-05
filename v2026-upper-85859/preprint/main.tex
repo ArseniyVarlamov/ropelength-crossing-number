@@ -1,0 +1,667 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Rop}{\operatorname{Rop}}
+\newcommand{\Len}{\operatorname{Len}}
+\newcommand{\Vol}{\operatorname{Vol}}
+\newcommand{\lk}{\operatorname{lk}}
+\newcommand{\wrz}{\operatorname{wr}}
+\newcommand{\Hel}{\mathcal{H}}
+
+\title[Ropelength Upper Bound Below $8.5859\,C^{3/4}$]{An Asymptotic Ropelength Upper Bound Below $8.5859\,C^{3/4}$ via Hexagonal Spheromak Flux-Tube Realization}
+
+\author{Arseniy Varlamov}
+\address{Central University, Moscow, Russia}
+\email{arceniyvarlamov1@gmail.com}
+
+\date{December 5, 2026 (working preprint)}
+\subjclass[2020]{57K10, 53A04, 76W05}
+\keywords{Ropelength, crossing number, helicity, spheromak, slice-Bennequin inequality, cylinder packing.}
+
+\begin{document}
+
+\begin{abstract}
+We prove that the universal ropelength--crossing number constant
+\[
+  C_{22a} := \inf_{K} \frac{\Rop(K)}{C(K)^{3/4}}
+\]
+(under the unit tube-radius convention, over all nontrivial knots $K$) satisfies
+\[
+  C_{22a} \le \frac{85859}{10000} = 8.5859,
+\]
+improving upon the best previously reported upper bounds from numerically tightened torus knots---$10.76$ ($T(25,26)$), $10.02$ ($T(24,19)$), $9.9213$ ($T(24,19)$, certified by Ridgerunner), $9.889$ ($T(31,20)$), and $9.6803$ ($T(28,55)$)---by more than $1.09$ units, and upon prior analytic constructions ($11.68$) by more than $26\%$.
+This is an asymptotic existence theorem over an explicit infinite sequence of unit-thickness single-component closed-braid knots $K_R$ ($R\to\infty$); no single finite knot with $L/C^{3/4} < 9.6803$ is extracted here.
+
+Our proof establishes a complete hexagonal flux-tube realization theorem: for any compact regular unimodal axisymmetric divergence-free vector field $B$ on $\Omega\subset\R^3$ with $|B|\equiv 1$ and strictly positive toroidal component $B_\phi > 0$, there exists an explicit sequence of unit-thickness single-component closed-braid knots $K_R$ satisfying
+\[
+  \limsup_{R\to\infty}\frac{\Rop(K_R)}{C(K_R)^{3/4}}
+  \le (2\sqrt{3})^{1/2}\,\frac{\Vol(\Omega)}{\Hel(B)^{3/4}},
+\]
+where $\Hel(B)=4\pi\iint_{\Omega_{2D}}\psi B_\phi\dd r\dd z$ is the magnetic helicity.
+Global thickness $\tau(K_R)\ge 1$ is established via global toroidal coordinates on each regular annulus, an unwrapped Fermi channel around a single smooth closed streamline with buffered radial and phase walls, local chord-distance control, a straight-chart transverse-graph lemma, and $C^2$ quintic stop-and-go routing with zero corner cutting.
+Distributed monodromy merging across distinct cells uses at most one $C^2$ band-generator transposition per selected cell, giving exact $\pm 1$ Artin writhe control and fixed-cutoff relative error $O_\varepsilon(R^{-7/25})$ ($O_\varepsilon(C^{-7/100})$), while an explicit $C^2$ quartic X-splice joins the static core to the outer shell.
+Evaluating the principle on a two-parameter rational rescaling ($\lambda=1247/1250$, $\eta=1997/2000$) of an explicit $20$-coefficient polynomial spheromak---whose global positivity, $|B_{\mathrm{pol}}|^2 < 1-10^{-4}$, strict unimodality on the reflected inner box, integral enclosures, and realization algebra are certified in exact outward-rounded integer interval arithmetic at scale $10^{30}$---yields $C_{22a}\le 8.5859$.
+Together with the unrefereed companion lower bounds $C_{22a}\ge 6.004$ uniformly for all knots and finite links (and $6.1410\,C^{3/4}-0.05564\,C^{1/2}-2.9412\,C^{1/4}$ asymptotically) in~\cite{VK26}, this narrows the candidate window for $C_{22a}$ to $[6.004,\,8.5859]$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For a $C^{1,1}$ knot (or finite link) $\Gamma\subset\R^3$, its \emph{thickness} $\tau(\Gamma)$ is the supremum of radii $r>0$ for which the open normal $r$-tube around $\Gamma$ is embedded, equivalently the minimum of the local radius of curvature $1/\|\kappa\|_\infty$ and half the shortest doubly critical self-distance~\cite{GM99,CKS02}.
+The \emph{ropelength} $\Rop(K)$ of a knot type $K$ is the infimum of $\Len(\Gamma)/\tau(\Gamma)$ over all representatives $\Gamma$ of $K$; rescaling to $\tau(\Gamma)=1$ identifies $\Rop(K)$ with the infimum of arclength $\Len(\Gamma)$ among unit-radius tubes of type $K$.
+(Under the unit-diameter convention, all ropelengths and constants below are halved.)
+Let $C(K)$ denote the minimum crossing number of $K$.
+
+Buck and Simon~\cite{BS99} and Cantarella, Kusner, and Sullivan~\cite{CKS02} established the sharp three-quarter power law $\Rop(K)\ge C_{22a}\,C(K)^{3/4}$ for all knots and links, where
+\[
+  C_{22a} := \inf_{C(K)>0}\frac{\Rop(K)}{C(K)^{3/4}}
+\]
+is tracked in the Optimization Constants in Mathematics repository initiated by Tao~\cite{Opt26}.
+On the lower-bound side, the unrefereed companion joint work~\cite{VK26} with A.~R.~Klotz establishes candidate bounds $C_{22a}\ge 6.004$ uniformly for all knots and finite links, $\Rop(K)\ge 6.140\,C(K)^{3/4}-0.526\,C(K)^{1/2}$, and $\Rop(K)\ge 6.1410\,C(K)^{3/4}-0.05564\,C(K)^{1/2}-2.9412\,C(K)^{1/4}$.
+
+On the upper-bound side, prior improvements came from numerically tightened individual torus knots---notably $12.81$ ($8_{19}$), $12.63$ ($10_{124}$), $10.76$ ($T(25,26)$~\cite{KM21}), $10.02$ ($T(24,19)$~\cite{Klo26}), $9.9213$ ($T(24,19)$~\cite{Gir26}, independently re-measured with Ridgerunner), $9.889$ ($T(31,20)$~\cite{Klo26b}), and $9.6803$ ($T(28,55)$~\cite{SCIEL26c})---while explicit analytic asymptotic constructions for $T(Q,Q)$ torus links in~\cite{Klo26} achieved $13.38$ and $11.68$.
+Finite-size torus knots incur a substantial $O(C^{-1/4})$ boundary penalty (the specific $T(Q,Q)$ finite-size lower bound in~\cite{Klo26} carries a $+7.16\,Q^{-1/2}$ term, correcting a typographical swap $7.61\to 7.16$ in the text of~\cite{Klo26}, which adds $\approx 1.60$ even at $Q=20$).
+Moreover, a rigid-cross-section torus knot does not exploit the oblate spheromak geometry that achieves high helicity per unit volume~\cite{CDGT00}.
+
+In this note we bridge the continuum helicity problem and discrete unit-thickness knot realization to prove an explicit, machine-certified asymptotic upper bound below $8.5859$ for single-component knots.
+
+\begin{theorem}[Certified asymptotic upper bound on $C_{22a}$]\label{thm:main}
+Under the unit tube-radius convention, there exists an explicit infinite sequence of unit-thickness single-component knots $K_R\subset\R^3$ ($R\to\infty$) with $C(K_R)\to\infty$ such that
+\begin{equation}\label{eq:thm-main}
+  \limsup_{R\to\infty}\frac{\Rop(K_R)}{C(K_R)^{3/4}}
+  \le \frac{85859}{10000} = 8.5859.
+\end{equation}
+Consequently, $C_{22a}\le 8.5859$ (and $C_{22a}^{\mathrm{diam}}\le 4.29295$ under the unit-diameter convention).
+\end{theorem}
+
+Theorem~\ref{thm:main} is obtained by applying the following general realization principle to a rational two-parameter rescaling of an explicit $20$-coefficient polynomial spheromak field.
+
+\begin{theorem}[Hexagonal spheromak realization principle]\label{thm:realization}
+Let $\Omega_{2D}\subset\{(r,z)\in\R^2 : r>r_0\}$ ($r_0>0$) be a bounded open domain with smooth boundary, and let
+\[
+  \Omega := \bigl\{(r\cos\phi,\,r\sin\phi,\,z)\in\R^3 : (r,z)\in\overline{\Omega_{2D}},\;\phi\in\R/2\pi\Z\bigr\}
+\]
+be the corresponding compact axisymmetric domain obtained by revolving $\overline{\Omega_{2D}}$ around the $z$-axis.
+Let $\psi\in C^\infty(\overline{\Omega_{2D}})$ satisfy:
+\begin{enumerate}
+  \item $\psi > 0$ in $\Omega_{2D}$ and $\psi = 0$ on $\partial\Omega_{2D}$;
+  \item $\psi$ is even in $z$, has a unique critical point $(r_*,0)\in\Omega_{2D}$ which is a strict nondegenerate maximum ($\nabla^2\psi(r_*,0)\prec 0$), and satisfies $(r-r_*)\partial_r\psi + z\,\partial_z\psi < 0$ on $\overline{\Omega_{2D}}\setminus\{(r_*,0)\}$;
+  \item the poloidal field $B_{\mathrm{pol}} := r^{-1}|\nabla\psi|$ satisfies $B_{\mathrm{pol}}^2 \le 1 - b_0^2$ everywhere on $\overline{\Omega_{2D}}$ for some constant $b_0>0$.
+\end{enumerate}
+Set $B_r := -r^{-1}\partial_z\psi$, $B_z := r^{-1}\partial_r\psi$, $B_\phi := \sqrt{1-B_{\mathrm{pol}}^2}\ge b_0$, and define the divergence-free unit vector field $B = B_r\hat e_r + B_\phi\hat e_\phi + B_z\hat e_z$ on $\Omega$, whose magnetic helicity is
+\begin{equation}\label{eq:helicity-def}
+  \Hel(B) := 4\pi \iint_{\Omega_{2D}} \psi(r,z)\,B_\phi(r,z)\dd r\dd z.
+\end{equation}
+Then for every fixed cutoff $\varepsilon\in(0,\psi_{\max}/4)$ (where $\psi_{\max}:=\psi(r_*,0)$) and all sufficiently large $R$, there exists an explicit unit-thickness single-component closed-braid knot $K_R\subset R\cdot\Omega_\varepsilon$ ($\Omega_\varepsilon:=\{\psi\ge\varepsilon\}$) satisfying
+\begin{equation}\label{eq:fixed-eps-ratio}
+  \frac{\Rop(K_R)}{C(K_R)^{3/4}}
+  \le (2\sqrt{3})^{1/2}\,\frac{\Vol(\Omega_\varepsilon)}{\Hel_\varepsilon^{3/4}}
+      + O_\varepsilon\!\left(C(K_R)^{-7/100}\right),
+\end{equation}
+where $\Vol(\Omega_\varepsilon)\le\Vol(\Omega)$ and $\Hel_\varepsilon\to\Hel(B)$ as $\varepsilon\downarrow 0$.
+In particular, taking a diagonal sequence $\varepsilon=\varepsilon(R)\downarrow 0$ sufficiently slowly yields a sequence of unit-thickness single-component knots $K_R$ ($R\to\infty$) with
+\begin{equation}\label{eq:realization-bound}
+  \limsup_{R\to\infty}\frac{\Rop(K_R)}{C(K_R)^{3/4}}
+  \le (2\sqrt{3})^{1/2}\,\frac{\Vol(\Omega)}{\Hel(B)^{3/4}}.
+\end{equation}
+\end{theorem}
+
+\begin{table}[ht]
+\caption{Selected upper and lower bounds on $C_{22a}$ (unit tube-radius convention; $^*$ marks unrefereed candidate bounds).}
+\label{tab:summary}
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Direction & Bound & Scope / Witness & Reference \\
+\midrule
+Lower & $1.105$ & knots, links (shell Gauss bound) & \cite{BS99,CKS02} \\
+Lower & $6.004^*$ & links, knots (uniform 3D Fourier + virials) & \cite{VK26} \\
+Lower (asymp.) & $6.1410\,C^{3/4}-\cdots^*$ & knots, links (asymptotic) & \cite{VK26} \\
+\midrule
+Upper & $12.81$ & $8_{19}$ knot & \cite{Opt26} \\
+Upper & $11.68$ & analytic $T(Q,Q)$ torus links & \cite{Klo26} \\
+Upper & $10.76$ & $T(25,26)$ knot & \cite{KM21} \\
+Upper & $9.9213$ & $T(24,19)$ knot (Ridgerunner certified) & \cite{Gir26,Opt26} \\
+Upper & $9.889^*$ & $T(31,20)$ knot & \cite{Klo26b} \\
+Upper & $9.6803^*$ & $T(28,55)$ polygon & \cite{SCIEL26c} \\
+Upper (asymp.) & $\mathbf{8.5859^*}$ & \textbf{hexagonal spheromak knots ($R\to\infty$)} & \textbf{Theorem~\ref{thm:main}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Axisymmetric helicity, braid writhe, and structural limits}\label{sec:helicity}
+
+In cylindrical coordinates $(r,\phi,z)$, any axisymmetric field $B = B_r\hat e_r + B_\phi\hat e_\phi + B_z\hat e_z$ with $B_r = -r^{-1}\partial_z\psi$ and $B_z = r^{-1}\partial_r\psi$ is identically divergence-free:
+\[
+  \operatorname{div} B = \frac{1}{r}\partial_r(r B_r) + \frac{1}{r}\partial_\phi B_\phi + \partial_z B_z
+  = -\frac{1}{r}\partial_r\partial_z\psi + 0 + \frac{1}{r}\partial_z\partial_r\psi = 0.
+\]
+Its poloidal component $B_{\mathrm{pol}} = B_r\hat e_r + B_z\hat e_z$ is tangent to the level curves $\Gamma_c := \{(r,z)\in\Omega_{2D}:\psi(r,z)=c\}$ and admits the vector potential $A_{\mathrm{tor}} = (\psi/r)\hat e_\phi$, which vanishes on $\partial\Omega$.
+Writing $B = B_{\mathrm{pol}} + B_{\mathrm{tor}}$ and $A = A_{\mathrm{pol}} + A_{\mathrm{tor}}$ with $\nabla\times A_{\mathrm{tor}} = B_{\mathrm{pol}}$ and $A_{\mathrm{pol}}$ chosen as the purely poloidal Biot--Savart vector potential of $B_{\mathrm{tor}}\mathbf{1}_\Omega$ (so $\nabla\times A_{\mathrm{pol}} = B_{\mathrm{tor}}$ on $\Omega$ and $A_{\mathrm{pol}}\cdot B_{\mathrm{tor}} = 0$), integration by parts gives
+\[
+  \Hel(B) := \int_\Omega A\cdot B\dd V
+  = 2\int_\Omega A_{\mathrm{tor}}\cdot B_{\mathrm{tor}}\dd V
+  = 2\iint_{\Omega_{2D}} \frac{\psi}{r}\,B_\phi\cdot (2\pi r\dd r\dd z)
+  = 4\pi\iint_{\Omega_{2D}} \psi\,B_\phi\dd r\dd z,
+\]
+confirming~\eqref{eq:helicity-def}.
+
+\begin{remark}[Continuum braid-writhe identity]\label{rem:writhe-id}
+Since $B_\phi > 0$, the integral curves of $B$ wind monotonically around the $z$-axis with radial velocity $\dot r := \mathrm{d}r/\mathrm{d}\phi = r B_r / B_\phi$.
+In the planar $xy$-projection of a continuum braid with meridional strand density $B_\phi(r,z)\dd r\dd z$, under the standard right-handed crossing convention the signed crossing rate per unit $\mathrm{d}\phi$ is
+\[
+  \frac{\mathrm{d}\wrz_{\hat z}}{\mathrm{d}\phi}
+  = \int dr \iint_{z_1>z_2} B_\phi(r,z_1)B_\phi(r,z_2)\bigl(\dot r(r,z_1)-\dot r(r,z_2)\bigr)\dd z_1\dd z_2.
+\]
+Substituting $B_\phi\dot r = r B_r = -\partial_z\psi$ and integrating in $z_1$ (respectively $z_2$) using $\psi|_{\partial\Omega}=0$ collapses this double integral immediately to $+2\iint_{\Omega_{2D}}\psi B_\phi\dd r\dd z$, so over $\phi\in[0,2\pi]$ we obtain the exact identity $\wrz_{\hat z}(B) = +\Hel(B)$.
+In Section~\ref{sec:proof-realization} we bypass continuum distribution theory and establish the discrete analogue $|\wrz(\beta_R)| = \frac{R^4}{12}\Hel_\varepsilon + O_\varepsilon(R^{93/25})$ purely from topological linking numbers between disjoint nested thickened tori and exact Artin band-generator bookkeeping.
+\end{remark}
+
+\begin{remark}[Relation to isoperimetric helicity bounds and cylinder packing]\label{rem:cdgt}
+Cantarella, DeTurck, Gluck, and Teytel~\cite{CDGT00} proved that for divergence-free fields tangent to $\partial\Omega$ on a domain $\Omega$ (with the appropriate modified Biot--Savart operator and vanishing cross-sectional flux conditions on non-simply-connected domains), $\Hel(B)\le k_1(\Omega)^{-1}\int_\Omega |B|^2\dd V$, where $k_1(\Omega)^{-1}$ is the largest positive eigenvalue of the Biot--Savart operator.
+On a ball $B_1$, $k_1(B_1)\approx 4.49341$ gives $\Vol(B_1)/\Hel(B)^{3/4}\ge 4.4152$ for $|B|\le 1$; combining this $L^2$ ball bound with the Bezdek--Kuperberg maximum packing density $\eta=\pi/\sqrt{12}$ of straight infinite cylinders~\cite{BK90} yields a heuristic ball benchmark of $(2\sqrt{3})^{1/2}\cdot 4.4152\approx 8.218$.
+While~\cite{CDGT00} derives variational constraints and proposes a singular apple-shaped domain as a conjectural helicity maximizer, global optimality and even existence of optimal domains remain open (see Gerner~\cite{Ger25}).
+Our certified $L^\infty$-constrained rescaled polynomial spheromak achieves $\Vol(\Omega_\eta)/\Hel(B_{\lambda,\eta})^{3/4}\approx 4.6129$ and $(2\sqrt{3})^{1/2}\Vol(\Omega_\eta)/\Hel(B_{\lambda,\eta})^{3/4} < 8.5859$, within $\approx 4.5\%$ of the $L^2$ ball benchmark.
+\end{remark}
+
+\section{Proof of the hexagonal spheromak realization principle}\label{sec:proof-realization}
+
+We establish Theorem~\ref{thm:realization} through four self-contained geometric lemmas followed by the six-step construction and global verification.
+Throughout this section we fix the cutoff $\varepsilon\in(0,\psi_{\max}/4)$ and the rational scaling exponents
+\begin{equation}\label{eq:exponents}
+  a := \frac{7}{25}, \qquad b := \frac{a}{2} = \frac{7}{50},
+\end{equation}
+which satisfy $3a < 1$, $3a+b = 49/50 < 1$, $2a = 14/25 < 1$, $2b = 7/25 < 18/25 = 1-a$, $a+b = 21/50 < 18/25 = 1-a$, and $a+b-1 = -29/50 < -7/25 = -2b$.
+(Any $0 < a < 2/7$ with $b=a/2$ works in the same scheduling model; all rational inequalities for~\eqref{eq:exponents} are verified in Module~5D of \texttt{verify\_upper\_bound\_85859.py}.)
+All implicit $O_\varepsilon(\cdot)$ constants may depend on $(\Omega,\psi,\varepsilon)$ but never on $R$.
+
+\begin{lemma}[Global toroidal coordinates and localization]\label{lem:toroidal}
+On the compact regular annulus $A_\varepsilon := \{(r,\phi,z)\in\Omega : \varepsilon\le\psi(r,z)\le\psi_{\max}-\varepsilon\}$, let $\theta\in\R/2\pi\Z$ be the clockwise polar angle around $(r_*,0)$ in the $(r,z)$-plane, so $r - r_* = \rho\cos\theta$ and $z = -\rho\sin\theta$ ($\rho>0$).
+Then every ray of constant $\theta$ meets each level curve $\Gamma_c = \{\psi=c\}$ ($c\in[\varepsilon,\psi_{\max}-\varepsilon]$) transversely in a unique point $(r(\psi,\theta),z(\psi,\theta))$, and the map
+\[\begin{aligned}
+  \Psi_{\mathrm{tor}} : [\varepsilon,\psi_{\max}-\varepsilon]\times(\R/2\pi\Z)\times(\R/2\pi\Z) &\longrightarrow A_\varepsilon, \\
+  (\psi,\theta,\phi) &\longmapsto \bigl(r(\psi,\theta)\cos\phi,\,r(\psi,\theta)\sin\phi,\,z(\psi,\theta)\bigr),
+\end{aligned}\]
+is a global $C^\infty$ diffeomorphism along which $\theta$ increases strictly monotonically along $B_{\mathrm{pol}}$.
+Consequently, there exists a constant $c_1 = c_1(\Omega,\psi,\varepsilon) > 0$ such that for every $R\ge 1$ and all $p_1 = R\Psi_{\mathrm{tor}}(\psi_1,\theta_1,\phi_1)$, $p_2 = R\Psi_{\mathrm{tor}}(\psi_2,\theta_2,\phi_2)$ in $R\cdot A_\varepsilon$,
+\begin{equation}\label{eq:global-bilip}
+  \|p_1 - p_2\|_{\R^3}
+  \ge c_1 R\bigl(|\psi_1 - \psi_2| + d_{\mathbb{T}^1}(\theta_1,\theta_2) + d_{\mathbb{T}^1}(\phi_1,\phi_2)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By hypothesis~(2) of Theorem~\ref{thm:realization}, the radial derivative $\rho\partial_\rho\psi = (r-r_*)\partial_r\psi + z\,\partial_z\psi$ is strictly negative on the compact meridional annulus $A_{\varepsilon,2D}$.
+Thus along each ray $\theta=\text{const}$, $\psi$ decreases strictly from $\psi_{\max}$ at $\rho=0$ to $0$ on $\partial\Omega_{2D}$, so $\Gamma_c$ meets the ray transversely in a unique smooth point $(r(c,\theta),z(c,\theta))$ by the implicit function theorem.
+Since $r\ge r_0>0$ on $\overline{\Omega_{2D}}$, $\Psi_{\mathrm{tor}}$ is a smooth bijection with everywhere invertible differential on a compact domain, hence a global $C^\infty$ diffeomorphism.
+Along $B_{\mathrm{pol}} = (-r^{-1}\partial_z\psi,\,r^{-1}\partial_r\psi)$, direct differentiation gives
+\[
+  \frac{\mathrm{d}\theta}{\mathrm{d}s}
+  = -\frac{(r-r_*)\partial_r\psi + z\,\partial_z\psi}{r\bigl((r-r_*)^2 + z^2\bigr)} > 0
+\]
+uniformly on $A_{\varepsilon,2D}$.
+Compactness of $A_\varepsilon$ makes $\Psi_{\mathrm{tor}}^{-1}$ globally Lipschitz, yielding~\eqref{eq:global-bilip} after scaling by $R$.
+\end{proof}
+
+\begin{lemma}[Straight-chart transverse graph separation]\label{lem:graph}
+Let $q_i(\tau) = (\tau,\,p_i(\tau))\in\R\times\R^2$ ($i=1,\dots,N$) be $C^2$ curves on an interval $I\subset\R$ satisfying $\|p_i'(\tau)\|\le v_{\mathrm{eff}} < 1$ and $\|p_i(\tau)-p_j(\tau)\|\ge d_0$ for all $\tau\in I$ and $i\neq j$.
+Then:
+\begin{enumerate}
+  \item For all $\tau_1,\tau_2\in I$ and $i\neq j$, $\|q_i(\tau_1) - q_j(\tau_2)\| \ge d_0/\sqrt{1+v_{\mathrm{eff}}^2}$.
+  \item For every $i$ and all $\tau_1<\tau_2$ in $I$, $\bigl(q_i(\tau_2)-q_i(\tau_1)\bigr)\cdot q_i'(\tau_1) \ge (1 - v_{\mathrm{eff}}^2)(\tau_2-\tau_1) > 0$, so $q_i$ has no doubly critical self-pair on $I$.
+\end{enumerate}
+Moreover, for $d_0 := 2 + 10v^2$ ($v>0$), the exact identity $d_0^2 - 4(1+v^2) = 36v^2 + 100v^4 > 0$ gives $d_0/\sqrt{1+v^2} > 2$ and $4v^2/d_0 < 2/5$.
+\end{lemma}
+
+\begin{proof}
+Set $\delta := |\tau_2-\tau_1|$.
+By the mean-value bound $\|p_j(\tau_2)-p_j(\tau_1)\|\le v_{\mathrm{eff}}\delta$, the triangle inequality gives $\|p_i(\tau_1)-p_j(\tau_2)\|\ge (d_0 - v_{\mathrm{eff}}\delta)_+$, so
+\[
+  \|q_i(\tau_1)-q_j(\tau_2)\|^2 \ge \delta^2 + (d_0 - v_{\mathrm{eff}}\delta)_+^2 \ge \frac{d_0^2}{1+v_{\mathrm{eff}}^2}
+\]
+by minimizing the quadratic in $\delta$.
+For a single curve and $\tau_2>\tau_1$, $\|p_i(\tau_2)-p_i(\tau_1)\|\le v_{\mathrm{eff}}(\tau_2-\tau_1)$ gives
+\[
+  \bigl(q_i(\tau_2)-q_i(\tau_1)\bigr)\cdot q_i'(\tau_1)
+  = (\tau_2-\tau_1) + \bigl(p_i(\tau_2)-p_i(\tau_1)\bigr)\cdot p_i'(\tau_1)
+  \ge (1-v_{\mathrm{eff}}^2)(\tau_2-\tau_1) > 0.
+\]
+The final inequalities follow algebraically from $(2+10v^2)^2 - 4(1+v^2) = 36v^2 + 100v^4 > 0$ and $4v^2/(2+10v^2) < 4/10 = 2/5$.
+\end{proof}
+
+\begin{lemma}[$C^2$ quintic planar router and band-generator transpositions]\label{lem:router}
+Consider a finite hexagonal array of disk centers of pitch $d_0>0$ inside a rectangle $[0,w]\times[0,h]$, with even rows at $x_{i,j}=(j-1)d_0$, odd rows at $x_{i,j}=(j-\frac12)d_0$, row heights $y_i = (i-1)\frac{\sqrt3}{2}d_0$, consecutive occupied columns in each occupied row (with at most one partially occupied top row), and margins $x_{\max} + 3d_0 \le w$, $y_{\max} + 6d_0 \le h$, where $x_{\max}$ and $y_{\max}$ are the maximum occupied coordinates and $c$ is the maximum row population.
+Let $v>0$ and let $q(t) := 10t^3 - 15t^4 + 6t^5$ ($t\in[0,1]$).
+Then:
+\begin{enumerate}
+  \item \emph{Stop-and-go straight motions:} Any axis-aligned translation of length $\ell>0$ parametrized as $\ell\,q(\tau/T)$ over duration $T := \frac{15}{8}\max(\ell,d_0)/v$ starts and ends with zero transverse velocity and zero transverse acceleration, has speed $\le v$, and has acceleration $< \frac{384}{225}\frac{v^2}{d_0} < 2\frac{v^2}{d_0}$.
+  \item \emph{Opening a row and adjacent half-turns:} Raising all rows strictly above a selected row $i$ rigidly by $+d_0$, then raising row $i$ and all rows above it rigidly by $+d_0$ (and reversing these two lifts in exact opposite order afterwards), keeps every occupied center at height $\le h - 4d_0$ and opens vertical clearance $(\frac{\sqrt3}{2}+1)d_0$ above and below row $i$. Any adjacent pair in row $i$ can then be exchanged by a half-rotation of radius $d_0/2$ through angle $\pm\pi q(\tau/T_{\mathrm{rot}})$ over duration $T_{\mathrm{rot}} := \frac{15\pi d_0}{16 v}$, maintaining continuous pairwise separation $\ge d_0$, speed $\le v$, and acceleration $\le (2 + \frac{768}{225\pi})\frac{v^2}{d_0} < 4\frac{v^2}{d_0}$.
+  \item \emph{Arbitrary transposition as a $C^2$ band generator:} Any two labels $A,B$ can be transposed while all other labels return to their original sites, via a $C^2$ concatenation of motions inside $[0,w]\times[0,h]$ of continuous separation $\ge d_0$, speed $\le v$, acceleration $< 4v^2/d_0$, and total duration $O((w + h + c d_0)/v)$, having the exact transport--half-twist--inverse-transport form $F^{-1}\sigma^{\pm 1} F$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $q(0)=q'(0)=q''(0)=q'(1)=q''(1)=0$, $q(1)=1$, $\max_{[0,1]} q' = q'(\frac12) = 15/8$, and $\max_{[0,1]} |q''| = 10/\sqrt{3} < 6$, statement~(1) gives speed $\le \frac{15}{8}\frac{\ell}{T} \le v$ and acceleration $< 6\ell \cdot \frac{64 v^2}{225 \max(\ell,d_0)^2} \le \frac{384}{225}\frac{v^2}{d_0} < 2\frac{v^2}{d_0}$.
+Because every phase begins and ends with zero transverse first and second derivatives, any concatenation is globally $C^2$ with zero corner cutting.
+
+For~(2), during each rigid lift, distances inside each block are invariant and the vertical gap at the moved interface increases strictly from $\frac{\sqrt3}{2}d_0$, so cross-row distance never drops below $\sqrt{(d_0/2)^2 + (\sqrt3 d_0/2)^2} = d_0$.
+In the opened row $i$, a half-turn of radius $d_0/2$ about the midpoint of two adjacent sites keeps their mutual distance equal to $d_0$, makes vertical excursion $\le d_0/2$ (leaving vertical clearance $\ge (\frac{\sqrt3}{2}+\frac12)d_0 > d_0$ to rows $i\pm 1$), and stays at horizontal distance $\ge d_0$ from all other sites in row $i$.
+Its speed is $\le \frac{d_0}{2}\cdot \frac{15\pi}{8 T_{\mathrm{rot}}} = v$, its normal acceleration is $\le v^2/(d_0/2) = 2v^2/d_0$, and its tangential acceleration is $< \frac{d_0}{2}\cdot\frac{6\pi}{T_{\mathrm{rot}}^2} = \frac{768}{225\pi}\frac{v^2}{d_0}$, so total acceleration is $< (2 + \frac{768}{675})\frac{v^2}{d_0} < 4\frac{v^2}{d_0}$ (since $\pi > 3$; checked in Module~5A).
+
+For~(3), if $A,B$ lie in the same row at columns $j<k$, open that row, perform positive adjacent half-turns at $(j,j+1),\dots,(k-1,k)$ followed by negative adjacent half-turns at $(k-2,k-1),\dots,(j,j+1)$, and close the row in exact reverse lift order.
+This has exact form $F^{-1}\sigma F$ and uses $2(k-j)-1 \le 2c-1$ rotations.
+If $A,B$ lie in distinct rows, reserve two parking sites $p_1 := (d_0, h-2d_0)$ and $p_2 := (d_0, h-d_0)$ and the vertical corridor $x_c := x_{\max}+2d_0 \le w - d_0$.
+Open $A$'s row, move $A$ to the rightmost occupied site of its row by successive positive adjacent half-turns, translate $A$ right to $x_c$, up to $y=h-2d_0$, and left to $p_1$, then close $A$'s row (omitting $A$).
+Repeat for $B$, parking $B$ at $p_2$ along $y=h-d_0$.
+The vertical corridor $x_c$ has horizontal clearance $\ge 2d_0$ from the grid and $\ge x_{\max}+d_0 \ge d_0$ from $p_1,p_2$; the top travels at $h-2d_0$ and $h-d_0$ lie at least $2d_0$ above the raised grid ($\le h-4d_0$) and are separated vertically by $d_0$.
+Next execute one half-rotation of $A$ and $B$ about $(d_0, h-\frac32 d_0)$ (staying inside $[\frac12 d_0,\frac32 d_0]\times[h-2d_0,h-d_0]$, at distance $\ge 2d_0$ above the raised grid), and finally run the exact time-reverse transport (using opposite rotation signs on all adjacent exchanges) so that $A$ enters $B$'s slot, $B$ enters $A$'s slot, and every other label returns to its original site.
+The total duration is $O(c\,T_{\mathrm{rot}} + (w+h)/v) = O((w+h+c d_0)/v)$ and the induced local braid word has exact band-generator form $F^{-1}\sigma^{\pm 1} F$.
+\end{proof}
+
+\begin{lemma}[Distributed monodromy merging and exact Artin band writhe]\label{lem:monodromy}
+\leavevmode
+\begin{enumerate}
+  \item Let $A_0,\dots,A_{K-1}\in S_N$ be arbitrary permutations with global return product $P = A_{K-1}\cdots A_0$. If $K\ge N-1$, then there exist at most $N-1$ transpositions $\tau_j\in S_N$, assigned to distinct indices $j\in\{0,\dots,K-1\}$ (with $\tau_j=\mathrm{id}$ on all other indices), such that the modified product $(\tau_{K-1}A_{K-1})\cdots\allowbreak(\tau_0 A_0)$ is a single $N$-cycle.
+  \item Suppose a geometric closed braid $\beta_R\in B_{n_R}$ around the $z$-axis contains an embedded $\phi$-fibered solid tube $T\subset\R^3\setminus\{z\text{-axis}\}$ over an angular interval $[\phi_a,\phi_b]$ that encloses $N$ parallel strands of $\beta_R$ and is disjoint from all other $n_R-N$ strands. Replacing the identity braid inside $T$ by a local band generator $F^{-1}\sigma^{\pm 1}F\in B_N$ changes the global Artin exponent sum (algebraic writhe) $\wrz(\beta_R)$ by exactly $\pm 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), process $j=K-1,K-2,\dots,0$ in descending order.
+While the current product $P$ has more than one cycle, pick a transposition $T=(u\;v)$ joining two distinct cycles of $P$, let $B := A_{K-1}\cdots A_{j+1}$ (already fixed from earlier steps), and set $\tau_j := B^{-1}TB$ (a transposition).
+Replacing $A_j$ by $\tau_j A_j$ replaces $P$ by $B\tau_j B^{-1}P = TP$, which reduces the cycle count of $P$ by exactly $1$.
+Since $P$ starts with at most $N$ cycles and $K\ge N-1$, the algorithm terminates in at most $N-1$ steps with a single $N$-cycle.
+
+For~(2), because each $\phi$-slice of $T$ is a topological $2$-disk disjoint from all $n_R-N$ external strands, radially contracting the $\phi$-slices of $T$ onto a centerline $\gamma(\phi)$ (keeping all external strands fixed and holding endpoints at $\phi_a,\phi_b$ fixed via a collar) produces an isotopy of geometric braids in $B_{n_R}$.
+Once $T$ is arbitrarily thin around $\gamma$, every crossing between an external strand and $T$ crosses all $N$ strands as a rigid cable and therefore commutes with internal braiding inside $T$ by Reidemeister~II and~III moves.
+Thus the inclusion of the tube defines a group homomorphism $B_N\to B_{n_R}$ sending each local adjacent half-twist $\sigma_i^{\pm 1}$ to a conjugate of an Artin generator in $B_{n_R}$ (of exponent sum $\pm 1$).
+Because the Artin exponent sum $e:B_{n_R}\to\Z$ is a group homomorphism, $e(F^{-1}\sigma^{\pm 1}F) = \pm 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:realization}]
+Let $\psi_{\max}:=\psi(r_*,0)>0$ and fix $\varepsilon\in(0,\psi_{\max}/4)$.
+We construct $K_R\subset R\cdot\Omega_\varepsilon$ in six explicit steps.
+
+\medskip
+\noindent\textbf{Step 1 (Regular subdomain, static core, and fixed-cutoff target).}
+Decompose $\Omega_\varepsilon = \{\psi\ge\varepsilon\}$ into the \emph{static toroidal core} $D_\varepsilon := \{\psi\ge\psi_{\max}-\varepsilon\}$ and the \emph{regular annular region} $A_\varepsilon := \{\varepsilon\le\psi\le\psi_{\max}-\varepsilon\}$.
+On $A_\varepsilon$, compactness and hypotheses~(1)--(3) give uniform constants $r\ge r_0>0$, $B_\phi\ge b_0>0$, $B_{\mathrm{pol}}\ge c_\varepsilon > 0$, $|B|\equiv 1$, and uniform $C^3$ bounds on $\psi$ and $B$.
+Define the core-flattened unit field $B_\varepsilon$ and shifted flux $\tilde\psi_\varepsilon$ on $\Omega_\varepsilon$ by $B_\varepsilon := B$, $\tilde\psi_\varepsilon := \psi - \varepsilon$ on $A_\varepsilon$, and $B_\varepsilon := \hat e_\phi$, $\tilde\psi_\varepsilon := \psi_{\max}-2\varepsilon$ on $D_\varepsilon$.
+Then $\Vol(\Omega_\varepsilon)\le\Vol(\Omega)$ and
+\[
+  \Hel_\varepsilon := 4\pi\iint_{\Omega_{\varepsilon,2D}} \tilde\psi_\varepsilon\,(B_\varepsilon)_\phi\dd r\dd z
+  \longrightarrow \Hel(B)
+  \qquad\text{as }\varepsilon\downarrow 0
+\]
+by dominated convergence.
+With $(a,b)=(7/25,7/50)$, it suffices to construct, for each fixed $\varepsilon>0$ and all sufficiently large $R$, a single-component unit-thickness closed-braid knot $K_R\subset R\cdot\Omega_\varepsilon$ satisfying
+\begin{equation}\label{eq:fixed-eps-goal}
+  \Len(K_R) = \frac{\Vol(\Omega_\varepsilon)}{2\sqrt{3}}\,R^3\bigl(1 + O_\varepsilon(R^{-7/25})\bigr),
+  \qquad
+  C(K_R) \ge \frac{\Hel_\varepsilon}{12}\,R^4 - O_\varepsilon(R^{93/25}).
+\end{equation}
+Indeed,~\eqref{eq:fixed-eps-goal} together with $\Rop(K_R)\le\Len(K_R)=O(R^3)$ and the universal bound $\Rop(K)\ge c\,C(K)^{3/4}$ implies $C(K_R)\asymp_\varepsilon R^4$, so $O_\varepsilon(R^{-7/25}) = O_\varepsilon(C(K_R)^{-7/100})$, yielding~\eqref{eq:fixed-eps-ratio}; choosing $\varepsilon=\varepsilon(R)\downarrow 0$ slowly enough then gives~\eqref{eq:realization-bound} (note that no uniform global power-law rate after letting $\varepsilon\downarrow 0$ is asserted without tracking the $\varepsilon$-dependence of the implicit constants).
+
+\medskip
+\noindent\textbf{Step 2 (Disjoint flux shells, single unwrapped Fermi channel, and phase walls).}
+Partition $[\varepsilon,\psi_{\max}-\varepsilon]$ into $M := \lfloor R^{1-a}\rfloor = \lfloor R^{18/25}\rfloor$ equal subintervals $[\psi_{k-1},\psi_k]$ of width $\Delta\psi = (\psi_{\max}-2\varepsilon)/M \asymp R^{a-1}$ with midpoints $\bar\psi_k = \frac12(\psi_{k-1}+\psi_k)$.
+Each axisymmetric shell $S_k := R\cdot\{\psi_{k-1}\le\psi\le\psi_k\}$ surrounds its mid-surface $\Sigma_k := R\cdot\{\psi=\bar\psi_k\}$ with normal half-thickness at scaled poloidal arclength $s\in[0,R\ell_k]$ along $R\cdot\Gamma_{\bar\psi_k}$ given by
+\[
+  \frac12 h_k(s) + O_\varepsilon(R^{2a-1}),
+  \qquad
+  h_k(s) := \frac{R\,\Delta\psi}{r(s)\,B_{\mathrm{pol}}(s)} \asymp R^a.
+\]
+Along $\Sigma_k$, the exact streamline advances azimuthally by $\phi_k(s) = \int_0^s \frac{B_\phi(s')}{R\,r(s')B_{\mathrm{pol}}(s')}\dd s'$ with safety factor $q_k := (2\pi)^{-1}\phi_k(R\ell_k)\asymp 1$.
+By Bertrand's postulate, choose a prime $K_k\in[\frac12 R^{1-a},\,R^{1-a}]$ and an integer $P_k\in\Z_+$ not divisible by $K_k$ with $|P_k - K_k q_k|\le 1$, so $\gcd(P_k,K_k)=1$.
+Define the adjusted azimuthal advance $\tilde\phi_k(s) := \frac{P_k}{K_k q_k}\phi_k(s)$ (equivalently $\tilde\Phi_k(\theta)$ in the polar angle $\theta$ of Lemma~\ref{lem:toroidal}, satisfying $\tilde\Phi_k(\theta+2\pi)=\tilde\Phi_k(\theta)+2\pi P_k/K_k$).
+Since $|\frac{P_k}{K_k q_k}-1| = O_\varepsilon(R^{a-1})$, the adjusted mid-shell streamline $\gamma_k(\tau)$ parametrized by unwrapped arclength $\tau\in\R/(K_k L_k\Z)$ is a \emph{single} $C^\infty$ closed curve on $\Sigma_k$ of total length $K_k L_k$, where $L_k = \int_0^{R\ell_k}\frac{\dd s}{B_{\mathrm{pol}}(s)}(1+O_\varepsilon(R^{a-1}))\asymp R$ is one poloidal turn and $\gamma_k(\tau+L_k)$ is the rotation of $\gamma_k(\tau)$ around the $z$-axis by angle $2\pi P_k/K_k$.
+Crucially, there is no transverse seam discontinuity at $\tau = m L_k$: advancing $\tau$ across $m L_k$ moves smoothly along the single closed curve $\gamma_k$.
+
+Let $\mathbf{n}_k(\tau)$ be the unit normal to $\Sigma_k$ pointing toward increasing $\psi$ and $\mathbf{b}_k(\tau) := \tilde T_k(\tau)\times\mathbf{n}_k(\tau)$ be the unit tangent to $\Sigma_k$ orthogonal to $\tilde T_k = \gamma_k'$.
+Because $\hat e_\phi = \cos\tilde\alpha_k\,\tilde T_k + \sin\tilde\alpha_k\,\mathbf{b}_k$ with $\sin\tilde\alpha_k = B_{\mathrm{pol}}(1+O_\varepsilon(R^{a-1}))$, adjacent parallel wraps of $\gamma_k$ along $\Sigma_k$ have perpendicular spacing
+\[
+  w_k(\tau) := \frac{2\pi R r(\tau)}{K_k}\sin\tilde\alpha_k(\tau)
+  = \frac{2\pi R r(\tau)B_{\mathrm{pol}}(\tau)}{K_k}\bigl(1 + O_\varepsilon(R^{a-1})\bigr) \asymp R^a,
+\]
+and the product $h_k(\tau)w_k(\tau)$ is $L_k$-periodic and asymptotically constant:
+\begin{equation}\label{eq:const-area}
+  h_k(\tau)\,w_k(\tau) = A_k\bigl(1 + O_\varepsilon(R^{a-1})\bigr),
+  \qquad
+  A_k := \frac{2\pi R^2\,\Delta\psi}{K_k} \asymp R^{2a}.
+\end{equation}
+Define the buffered unwrapped Fermi channel $\mathcal{C}_k$ around $\gamma_k$ by the map
+\[
+  \mathcal{F}_k(\tau,\xi,\eta) := \gamma_k(\tau) + \xi\,\mathbf{b}_k(\tau) + \eta\,\mathbf{n}_k(\tau),
+  \qquad
+  \tau\in\R/(K_k L_k\Z),\quad
+  |\xi|\le\tfrac12\tilde w_k(\tau),\quad
+  |\eta|\le\tfrac12\tilde h_k(\tau),
+\]
+where $\tilde w_k(\tau) := w_k(\tau) - 4$ and $\tilde h_k(\tau) := h_k(\tau) - 4$ are $C^\infty$ and $L_k$-periodic.
+In Steps~3--4 we work in the shifted box coordinates $(x,y) := (\xi+\frac12\tilde w_k(\tau),\,\eta+\frac12\tilde h_k(\tau))\in[0,\tilde w_k(\tau)]\times[0,\tilde h_k(\tau)]$, which preserves all slicewise distances and adds lateral velocity $O_\varepsilon(R^{a-1})\ll v$ and acceleration $O_\varepsilon(R^{a-2})$.
+
+To control global separation across walls, define the phase coordinate $\chi_k(\theta,\phi) := \phi - \tilde\Phi_k(\theta)$ on the angular universal cover; then $K_k\chi_k \pmod{2\pi}$ is globally well-defined on $S_k$, vanishes on $\gamma_k$, and equals $\pi\pmod{2\pi}$ on the lateral wall midway between adjacent parallel wraps of $\gamma_k$.
+At any point $p = \mathcal{F}_k(\tau,\xi,\eta)\in\mathcal{C}_k$, Taylor expansion of $\Psi_{\mathrm{tor}}^{-1}(\mathcal{F}_k/R)$ around $(\bar\psi_k,\theta(\tau),\phi(\tau))$ gives
+\[
+  \psi(p/R)-\bar\psi_k = \frac{\eta}{h_k(\tau)}\Delta\psi + O_\varepsilon(R^{2a-2}),
+  \qquad
+  \chi_k(p/R)\bmod\frac{2\pi}{K_k} = \frac{\xi}{w_k(\tau)}\frac{2\pi}{K_k} + O_\varepsilon(R^{2a-2}).
+\]
+Converting back to physical distance (multiplying by $h_k/\Delta\psi$ and $w_k/(2\pi/K_k)$, both $\asymp R$) produces discrepancy $O_\varepsilon(R^{2a-1}) = O_\varepsilon(R^{-11/25})\to 0$.
+Likewise, shifting perpendicularly by $\xi = O(R^a)$ shifts $\tau$ by $O(R^a)$, over which $w_k,h_k$ vary by $O_\varepsilon(R^{a-1}\cdot R^a)=O_\varepsilon(R^{2a-1})$.
+Hence every point of $\mathcal{C}_k$ lies at Euclidean distance at least $2 - O_\varepsilon(R^{2a-1})$ from both radial shell walls $\psi=\psi_{k-1},\psi_k$ and from the lateral phase wall $K_k\chi_k\equiv\pi\pmod{2\pi}$.
+Combined with Lemma~\ref{lem:toroidal}, there exists a fixed $L_{\mathrm{loc}} = O_\varepsilon(1)$ such that any two points $p_1=\mathcal{F}_{k_1}(\tau_1,\xi_1,\eta_1)$ and $p_2=\mathcal{F}_{k_2}(\tau_2,\xi_2,\eta_2)$ with either $k_1\neq k_2$ or $k_1=k_2$ and $d_{\R/(K_k L_k\Z)}(\tau_1,\tau_2) > L_{\mathrm{loc}}$ satisfy
+\begin{equation}\label{eq:wall-sep}
+  \|p_1 - p_2\|_{\R^3} \ge \min\bigl(3,\,4 - O_\varepsilon(R^{2a-1})\bigr) > 2.
+\end{equation}
+On the other hand, on any unwrapped interval $I = [\tau_0-L_{\mathrm{loc}},\tau_0+L_{\mathrm{loc}}]$ of length $2L_{\mathrm{loc}}=O_\varepsilon(1)$ (including intervals straddling $\tau = m L_k$), the frame $(\tilde T_k,\mathbf{b}_k,\mathbf{n}_k)$ varies by $O_\varepsilon(R^{-1})$ and $|\xi|,|\eta|=O(R^a)$, so the differential $D\mathcal{F}_k(q)$ differs from the constant orthogonal matrix $O_0 := [\tilde T_k(\tau_0),\mathbf{b}_k(\tau_0),\mathbf{n}_k(\tau_0)]$ by at most $C_\varepsilon R^{a-1}$ on the entire local chart $I\times[-\frac12\tilde w_k,\frac12\tilde w_k]\times[-\frac12\tilde h_k,\frac12\tilde h_k]$.
+Integrating $D\mathcal{F}_k$ along straight segments yields the exact local chord-distance control
+\begin{equation}\label{eq:chord-control}
+  (1 - C_\varepsilon R^{a-1})\|q_1 - q_2\|
+  \le \|\mathcal{F}_k(q_1) - \mathcal{F}_k(q_2)\|
+  \le (1 + C_\varepsilon R^{a-1})\|q_1 - q_2\|
+\end{equation}
+and, for any $C^2$ curve $q(\tau)=(\tau,\xi(\tau),\eta(\tau))$ in the local chart,
+\begin{equation}\label{eq:dot-control}
+  \bigl(\mathcal{F}_k(q(\tau_2)) - \mathcal{F}_k(q(\tau_1))\bigr)\cdot \frac{\mathrm{d}}{\mathrm{d}\tau}\mathcal{F}_k(q(\tau_1))
+  = \bigl(q(\tau_2)-q(\tau_1)\bigr)\cdot q'(\tau_1) + O_\varepsilon(R^{a-1})|\tau_2-\tau_1|\,\|q'(\tau_1)\|.
+\end{equation}
+
+\medskip
+\noindent\textbf{Step 3 (Static-epoch parity-separated hexagonal reconfiguration with $C^2$ quintic motion).}
+Set the lateral transition speed $v := R^{-b} = R^{-7/50}$ and 2D hexagonal lattice pitch $d_0 := 2 + 10v^2 = 2 + 10 R^{-7/25}$.
+Subdivide one poloidal turn $[0,L_k]$ into $T := \lfloor R^a\rfloor = \lfloor R^{7/25}\rfloor$ epochs $[\tau_m,\tau_{m+1}]$ ($m=0,\dots,T-1$, extended $L_k$-periodically across all $K_k$ turns of $\gamma_k$) of length $\Delta\tau = L_k/T \asymp R^{1-a} = R^{18/25}$.
+Because $|\tilde w_k'|,|\tilde h_k'| = O_\varepsilon(R^{a-1})$, over each epoch $[\tau_m,\tau_{m+1}]$ both $\tilde w_k$ and $\tilde h_k$ vary by at most $O_\varepsilon(1)$.
+Let $B_m := [0,w_m]\times[0,h_m]$ with $w_m := \min_{[\tau_m,\tau_{m+1}]}\tilde w_k - 1$ and $h_m := \min_{[\tau_m,\tau_{m+1}]}\tilde h_k - 1$, reserving inside $B_m$ an empty top corridor of height $6d_0$ (facing $\psi=\psi_k$) and an empty right corridor of width $3d_0$ (fractional area loss $O_\varepsilon(R^{-a})$).
+The interior hexagonal lattice inside $[0,w_m-3d_0]\times[0,h_m-6d_0]$ has $r_m := \lfloor(h_m-6d_0)/(\frac{\sqrt3}{2}d_0)\rfloor$ rows and $c_m := \lfloor(w_m-3d_0)/d_0 - \frac12\rfloor$ columns, with $r_m c_m = \frac{A_k}{2\sqrt3}(1 - O_\varepsilon(R^{-a}))$.
+Fix the uniform strand count
+\begin{equation}\label{eq:Nk-def}
+  N_k := \min_{0\le m<T}(r_m c_m) = \frac{A_k}{2\sqrt{3}}\bigl(1 - O_\varepsilon(R^{-a})\bigr) \asymp R^{2a} = R^{14/25},
+\end{equation}
+and note $N_k < K_k$ for large $R$ since $2a = 14/25 < 18/25 = 1-a$.
+On every epoch $m$ we maintain the canonical occupancy invariant: setting $\tilde r_m := \lceil N_k/c_m\rceil \le r_m$ and $q_m := N_k - (\tilde r_m-1)c_m\in\{1,\dots,c_m\}$, all $c_m$ slots of rows $1,\dots,\tilde r_m-1$ and the leftmost $q_m$ slots of row $\tilde r_m$ are occupied.
+
+At each epoch seam $\tau_{m+1}$ (including the smooth unwrapped wrap-around seams $\tau = j L_k$ where $B_{T-1}$ meets $B_0$), both $w_m,w_{m+1}\le\tilde w_k(\tau_{m+1})-1$ and $h_m,h_{m+1}\le\tilde h_k(\tau_{m+1})-1$.
+Over a transition window $[\tau_{m+1}-\delta\tau,\tau_{m+1}+\delta\tau]$ of length $2\delta\tau = O_\varepsilon(R^{2a+b}) = O_\varepsilon(R^{7/10}) \ll \Delta\tau \asymp R^{18/25}$, the dimensions $\tilde w_k,\tilde h_k$ vary by at most $O_\varepsilon(R^{a-1}\cdot R^{2a+b}) = O_\varepsilon(R^{3a+b-1}) = O_\varepsilon(R^{-1/50})\ll 1$, so the enclosing box $E_m := [0,\max(w_m,w_{m+1})]\times[0,\max(h_m,h_{m+1})]$ stays strictly inside $[0,\tilde w_k(\tau)]\times[0,\tilde h_k(\tau)]$ throughout the entire window.
+Since $|c_{m+1}-c_m|,|\tilde r_{m+1}-\tilde r_m|=O_\varepsilon(1)$, at most $O_\varepsilon(R^a)$ disks must be relocated inside $E_m$, which we execute \emph{one disk at a time} along purely axis-aligned segments using the $C^2$ quintic stop-and-go profile of Lemma~\ref{lem:router}(1) (zero corner cutting, speed $\le v$, acceleration $< 2v^2/d_0$), traveling through the empty top corridor $y_c := \max(h_m,h_{m+1})-2d_0$ ($\ge 4d_0$ above all occupied rows) and empty right corridor $x_c := \max(c_m,c_{m+1})d_0 + 2d_0$ ($\ge 2d_0$ right of all occupied columns):
+\begin{itemize}
+  \item If $c_{m+1}>c_m$ (so $\tilde r_{m+1}\le\tilde r_m$): evacuate the excess disks from rows $\tilde r_m,\dots,\tilde r_{m+1}+1$ (top row down, right to left) and, if $q_{m+1}<c_m$, columns $c_m,\dots,q_{m+1}+1$ of row $\tilde r_{m+1}$ straight up to $y_c$, horizontally right to $x_c$, and then populate each newly opened column $j\in\{c_m+1,\dots,c_{m+1}\}$ (left to right) across rows $1,\dots,\tilde r_{m+1}-1$ in \emph{two parity-separated horizontal passes}: first slide all even rows of column $j$ horizontally left from $x_c$ (nearest occupied disks are odd rows in column $j-1$ at $x=(j-\frac32)d_0$ and $|y-y_i|=\frac{\sqrt3}{2}d_0$, keeping center distance $\ge \sqrt{(\frac12 d_0)^2 + (\frac{\sqrt3}{2}d_0)^2} = d_0$ for all $x\ge(j-1)d_0$); then slide all odd rows of column $j$ horizontally left from $x_c$ (nearest occupied disks are even rows in column $j$ at $x=(j-1)d_0$ and odd rows in column $j-1$ at $x=(j-\frac32)d_0$, maintaining distance $\ge d_0$ for all $x\ge(j-\frac12)d_0$). Finally, if $q_{m+1}>c_m$, drop the remaining $q_{m+1}-c_m$ disks straight down from $y_c$ into columns $c_m+1,\dots,q_{m+1}$ of row $\tilde r_{m+1}$ (left to right).
+  \item If $c_{m+1}<c_m$ (so $\tilde r_{m+1}\ge\tilde r_m$): run the exact time-reverse sequence (evacuate excess disks in row $\tilde r_m$ straight up to $y_c$, evacuate columns $c_m,\dots,c_{m+1}+1$ right to left with odd rows horizontally right first and even rows second, and drop each disk straight down from $y_c$ into rows $\tilde r_m,\dots,\tilde r_{m+1}$ bottom to top, left to right).
+\end{itemize}
+Every segment maintains continuous 2D separation $\ge d_0$ from all $N_k-1$ stationary disks, and relocating all $O_\varepsilon(R^a)$ disks sequentially takes total longitudinal length $O_\varepsilon(R^a\cdot R^a/v) = O_\varepsilon(R^{2a+b}) = O_\varepsilon(R^{7/10})\ll\Delta\tau\asymp R^{18/25}$.
+
+\medskip
+\noindent\textbf{Step 4 (Distributed monodromy merging, static core, and explicit $C^2$ splices).}
+Follow the $K_k$ consecutive poloidal turns ($j=0,\dots,K_k-1$) along the single closed channel $\mathcal{C}_k$, and let $A_0,\dots,A_{K_k-1}\in S_{N_k}$ be the uncorrected epoch-reconfiguration permutations.
+Because $K_k\ge N_k-1$ for large $R$, Lemma~\ref{lem:monodromy}(1) selects at most $N_k-1$ distinct turns $j$ and assigns \emph{at most one} transposition $\tau_j\in S_{N_k}$ to each selected turn so that the global return permutation on $\mathcal{C}_k$ becomes a single $N_k$-cycle.
+Inside the static interior of one epoch of each selected turn (disjoint from all transition windows by at least $L_{\mathrm{loc}}$), we realize $\tau_j$ using the $C^2$ quintic band-generator router of Lemma~\ref{lem:router}(3).
+Each transposition consumes longitudinal length $O_\varepsilon(R^{a+b}) = O_\varepsilon(R^{21/50})\ll \Delta\tau\asymp R^{18/25}$, leaves the unordered canonical lattice sites and seam data unchanged, and unites all strands of shell $S_k$ into a \emph{single connected $C^2$ component} $\Gamma_k$.
+
+For the static circular core $R\cdot D_\varepsilon$, trim an outer buffer layer of fixed physical width $G_\varepsilon := 10$ around $\partial(R\cdot D_\varepsilon)$ (fractional volume loss $O_\varepsilon(R^{-1})$), and partition the remaining meridional cross-section into $O_\varepsilon(R^{2-2a}) = O_\varepsilon(R^{36/25})$ disjoint square boxes of side $R^a$ separated by $4$-unit inter-box gaps, each equipped with a static hexagonal lattice of pitch $d_0$ (containing $O(R^{2a})$ circles) and the same $6d_0$ top and $3d_0$ right empty corridors.
+Within each box, at most $O(R^{2a})$ sequential band-generator transpositions from Lemma~\ref{lem:router}(3) unite all circles of the box into one component over total toroidal length $O_\varepsilon(R^{2a}\cdot R^{a+b}) = O_\varepsilon(R^{3a+b}) = O_\varepsilon(R^{49/50}) \ll 2\pi R r_*$.
+Adjacent core boxes are then joined along a spanning tree of $O_\varepsilon(R^{2-2a})$ edges via localized $C^2$ band swaps across their $4$-unit inter-box corridors (identical to the shell--shell band swap below, each of length $O_\varepsilon(R^b)$ and exact Artin writhe $\pm 1$), uniting the entire core into a single closed-braid component $\Gamma_{\mathrm{core}}$.
+
+Finally, we merge the $M+1$ components $\Gamma_{\mathrm{core}},\Gamma_1,\dots,\Gamma_M$ into one single-component knot $K_R$ via $M$ mutually disjoint oriented $C^2$ splices, placed in static epoch interiors away from all transition windows and monodromy transpositions:
+\begin{itemize}
+  \item \emph{Shell--shell splice bands ($\psi=\psi_k$, $1\le k\le M-1$):} Between $S_k$ and $S_{k+1}$, the empty $6d_0$ top corridor of $\mathcal{C}_k$ faces row~$1$ of $\mathcal{C}_{k+1}$ across the $4$-unit radial gap. Choose one top-row strand $\gamma_1\subset\Gamma_k$ and one adjacent row-$1$ strand $\gamma_2\subset\Gamma_{k+1}$ with normal offset $\Delta\eta_0\in[4+6d_0,\,4+7d_0]$ and lateral offset $|\Delta\xi_0|\le d_0$ at a static midpoint $\tau_s$. Because $\Delta\psi\asymp R^{a-1}$, the tangents of $S_k$ and $S_{k+1}$ agree to $O_\varepsilon(R^{a-1})$. In $\mathcal{C}_k$'s Fermi coordinates over a window of length $O_\varepsilon(1/v) = O_\varepsilon(R^b)$, the relative drift between $S_k$ and $S_{k+1}$ is $O_\varepsilon(R^{a-1}\cdot R^b) = O_\varepsilon(R^{a+b-1}) = O_\varepsilon(R^{-29/50})\ll R^{-2b} = R^{-14/50}$ (Module~5D). Execute a $C^2$ three-phase band generator $F^{-1}\sigma^{\pm 1}F$ at speed $\le v$ using Lemma~\ref{lem:router}(1)--(2): (i)~lift $\gamma_1$ in $+\eta$ to $\eta_{\mathrm{mid}}-\frac12 d_0$ inside $S_k$'s empty top corridor, and lower $\gamma_2$ in $-\eta$ (plus horizontal alignment $|\Delta\xi_0|\le d_0$ inside the empty corridor) to $\eta_{\mathrm{mid}}+\frac12 d_0$, at clearance $\ge 2d_0$ from all other strands; (ii)~apply one half-rotation of radius $d_0/2$ over duration $T_{\mathrm{rot}}=\frac{15\pi d_0}{16 v}$; (iii)~return both swapped strands along the exact inverse transport into each other's vacated slots. Separation remains $\ge d_0/\sqrt{1+v^2} - O_\varepsilon(R^{a+b-1}) > 2$, curvature is $< 2/5 + O_\varepsilon(R^{-1})$, and by Lemma~\ref{lem:monodromy}(2) each splice changes $\wrz(\beta_R)$ by exactly $\pm 1$.
+  \item \emph{Explicit $C^2$ quartic core--shell X-splice ($\psi=\psi_{\max}-\varepsilon$):} Near the outer equator ($z=0$, $r = r_{\mathrm{out}} > r_*$, where $\partial_z\psi=0$ so $B_r=0$ and $B = B_\phi\hat e_\phi + B_z\hat e_z$ with slope $\beta := B_z/B_\phi \neq 0$), pick one outer boundary strand $\gamma_{\mathrm{core}}\subset\Gamma_{\mathrm{core}}$ and one adjacent inner boundary strand $\gamma_M\subset\Gamma_M$ facing across the empty radial buffer of width $G_\varepsilon = 10$. Introduce local orthonormal coordinates $(u,v,w)$ aligned with $(\hat e_\phi,\hat e_z,\hat e_r)$ so that $\gamma_{\mathrm{core}}$ follows $(v,w)=(0,0)$ and $\gamma_M$ follows $(v,w)=(\beta u,\,10)$ up to $O_\varepsilon(R^{-1})$ ambient curvature error. Fix $L_{\mathrm{lift}} := 20$, $L_s := 100\sqrt{2+\beta^2}/|\beta| + 100|\beta| + 100 = O_\varepsilon(1)$, and let $g(t) := 2t^3 - t^4$ on $[0,1]$, which satisfies $g(0)=g'(0)=g''(0)=0$, $g(1)=1$, $g'(1)=2$, $g''(1)=0$, $g'(t)=2t^2(3-2t)\in[0,2]$, $g''(t)=12t(1-t)\in[0,3]$, and the exact identity
+  \[
+    g(\tfrac12+s) + g(\tfrac12-s) = \frac{3}{8} + 3s^2 - 2s^4 \ge \frac{3}{8}
+    \qquad (|s|\le\tfrac12)
+  \]
+  (checked in exact rational arithmetic in Module~5C). Set $L_{\mathrm{tot}} := L_s + L_{\mathrm{lift}}$, and define the two $C^2$ splice arcs $(u,v_1(u),w_1(u))$ and $(u,v_2(u),w_2(u))$ on $u\in[-L_{\mathrm{tot}},\,L_{\mathrm{tot}}]$ in three $C^2$-matched phases:
+  \begin{enumerate}
+    \item[(I)] \emph{Radial entry} ($u\in[-L_s-L_{\mathrm{lift}},-L_s]$, $s_1 := (u+L_s+L_{\mathrm{lift}})/L_{\mathrm{lift}}$): $(v_1,w_1) = (0,\,3q(s_1))$ lifts $\gamma_{\mathrm{core}}$ radially into the buffer while $(v_2,w_2) = (\beta u,\,10-3q(s_1))$ drops $\gamma_M$ radially into the buffer. Distance to all other core strands ($w\le 0$) and shell strands ($w\ge 10$) increases monotonically from $\ge d_0$.
+    \item[(II)] \emph{Quartic X-crossover} ($u\in[-L_s,L_s]$, $t := (u+L_s)/(2L_s)$): set
+    \[
+      v_1(u) := \beta L_s\,g(t), \quad w_1(u) := 3 + 4q(t),
+      \qquad
+      v_2(u) := -\beta L_s\,g(1-t), \quad w_2(u) := 7 - 4q(t).
+    \]
+    Both arcs stay inside the strictly empty interior slab $w\in[3,7]$, at distance $\ge 3 - O_\varepsilon(R^{-1}) > 2$ from all other strands of $\Gamma_{\mathrm{core}}$ and $\Gamma_M$.
+    \item[(III)] \emph{Radial touch-down} ($u\in[L_s,L_s+L_{\mathrm{lift}}]$, $s_3 := (u-L_s)/L_{\mathrm{lift}}$): $(v_1,w_1) = (\beta u,\,7+3q(s_3))$ enters $\gamma_M$'s slot and $(v_2,w_2) = (0,\,3-3q(s_3))$ enters $\gamma_{\mathrm{core}}$'s slot.
+  \end{enumerate}
+  Across the entire interval $u\in[-L_s-L_{\mathrm{lift}},\,L_s+L_{\mathrm{lift}}]$, the transverse separation at equal $u$ satisfies $|v_1(u)-v_2(u)|\ge \frac38|\beta|L_s$ and the slope satisfies $\sqrt{(v_i')^2+(w_i')^2}\le \sqrt{\beta^2 + 1}$, so Lemma~\ref{lem:graph}(1) gives 3D separation between the two splice arcs at least $\frac{\frac38|\beta|L_s}{\sqrt{2+\beta^2}} - O_\varepsilon(R^{-1}) \ge 37 > 2$.
+  Furthermore, along each arc all three coordinates $(u,\,\operatorname{sgn}(\beta)v_1,\,w_1)$ (respectively $(u,\,\operatorname{sgn}(\beta)v_2,\,-w_2)$) are monotone, so for any $u_2>u_1$,
+  \[
+    \bigl(\gamma_i(u_2)-\gamma_i(u_1)\bigr)\cdot\gamma_i'(u_1)
+    \ge (u_2-u_1) + O_\varepsilon(R^{-1})(u_2-u_1) > 0,
+  \]
+  ruling out doubly critical self-pairs regardless of the size of $|\beta|$.
+  The curvature is bounded by $\max(9/200,\,3|\beta|/(4L_s) + 6/L_s^2) + O_\varepsilon(R^{-1}) < 1/2$, and the toroidal velocity satisfies
+  \[
+    r\,\frac{\mathrm{d}\phi}{\mathrm{d}s}
+    = \frac{1 + O_\varepsilon(R^{-1})}{\sqrt{1 + (v_i')^2 + (w_i')^2}}
+    \ge \frac{1 - O_\varepsilon(R^{-1})}{\sqrt{1 + \beta^2 + 9/100}}
+    = \frac{B_\phi - O_\varepsilon(R^{-1})}{\sqrt{1 + \frac{9}{100}B_\phi^2}}
+    \ge \frac{b_0}{2} > 0
+  \]
+  (so in particular $\mathrm{d}\phi/\mathrm{d}s > 0$).
+\end{itemize}
+Because $r\,\mathrm{d}\phi/\mathrm{d}s \ge b_0/2 > 0$ globally (both in the core--shell splice and everywhere else, where $B_\phi\ge b_0$ and lateral speeds are $O(R^{-b})\to 0$), we have $\mathrm{d}\phi/\mathrm{d}s > 0$ everywhere, so $K_R = \widehat{\beta}_R$ is a single-component $C^2$ closed braid around the $z$-axis on $n_R = O(R^2)$ strands.
+
+\medskip
+\noindent\textbf{Step 5 (Global thickness $\tau(K_R)\ge 1$ and ropelength upper bound).}
+We verify both conditions of~\cite{GM99,CKS02} globally on $K_R$.
+Every strand has curvature at most $4v^2/d_0 + O_\varepsilon(R^{-1}) < 2/5 + O_\varepsilon(R^{-1}) < 1/2$ inside all cells, core boxes, and shell--shell splices (by Lemma~\ref{lem:graph} and Lemma~\ref{lem:router}), and $< 1/2$ inside the core--shell splice, so $\|\kappa\|_\infty < 1$.
+For doubly critical self-distance, consider any pair of distinct points $p_1,p_2\in K_R$ with $\|p_1-p_2\|_{\R^3}\le 3$:
+\begin{enumerate}
+  \item \emph{Core vs.\ shells:} Separated by the $G_\varepsilon=10$ buffer everywhere except inside the single core--shell splice, where Step~4 already proved distance $>2$ between distinct arcs and no doubly critical self-pairs.
+  \item \emph{Different shells or different lateral wraps in $A_\varepsilon$:} Away from the $M-1$ mutually disjoint shell--shell splice bands (which satisfy clearance $>2$ by Step~4), \eqref{eq:wall-sep} gives $\|p_1-p_2\|_{\R^3} > 2$.
+  \item \emph{Same unwrapped local chart of length $2L_{\mathrm{loc}}$ in $\mathcal{C}_k$:} Writing $p_j = \mathcal{F}_k(q_j)$ with shifted lateral speed $v_{\mathrm{eff}} = v + O_\varepsilon(R^{a-1})$ and $2b < 1-a$, combining~\eqref{eq:chord-control}--\eqref{eq:dot-control} with Lemma~\ref{lem:graph} gives, for distinct strands,
+  \[
+    \|p_1-p_2\|_{\R^3}
+    \ge (1 - C_\varepsilon R^{a-1})\frac{2+10v^2}{\sqrt{1+v_{\mathrm{eff}}^2}}
+    = 2 + 9 R^{-2b} - O_\varepsilon(R^{-4b} + R^{a-1}) > 2,
+  \]
+  and for the same strand, $(\mathcal{F}_k(q(\tau_2))-\mathcal{F}_k(q(\tau_1)))\cdot\frac{\mathrm{d}}{\mathrm{d}\tau}\mathcal{F}_k(q(\tau_1)) \ge (1 - v_{\mathrm{eff}}^2 - O_\varepsilon(R^{a-1}))(\tau_2-\tau_1) > 0$, excluding doubly critical self-pairs.
+  \item \emph{Static core boxes:} Cylindrical coordinates $(r,z,\phi)$ on $R\cdot D_\varepsilon$ give the identical global localization across $4$-unit inter-box gaps and local chord-distance control on arcs of length $O_\varepsilon(1)$, yielding separation $>2$ and no doubly critical self-pairs inside every box and every spanning-tree corridor swap.
+\end{enumerate}
+Thus $\tau(K_R)\ge 1$, hence $\Rop(K_R)\le\Len(K_R)$.
+
+Every strand's arclength increases by at most $\sqrt{1+v_{\mathrm{eff}}^2} = 1 + O_\varepsilon(R^{-2b}) = 1 + O_\varepsilon(R^{-a})$ from lateral transitions, while the $M-1$ shell--shell splices add $O_\varepsilon(M R^b) = O_\varepsilon(R^{43/50})\ll R^3$, the core spanning-tree swaps add $O_\varepsilon(R^{2-2a+b}) = O_\varepsilon(R^{79/50})\ll R^3$, and the core buffer removes only $O_\varepsilon(R^{-1})$ of $\Vol(R\cdot D_\varepsilon)$.
+On shell $S_k$, using~\eqref{eq:const-area}, \eqref{eq:Nk-def}, and $L_k = \int_{\Gamma_{\bar\psi_k}}\frac{R\dd s}{B_{\mathrm{pol}}}(1+O_\varepsilon(R^{a-1}))$,
+\begin{align*}
+  \Len(\Gamma_k)
+  &= K_k N_k L_k\bigl(1 + O_\varepsilon(R^{-a})\bigr) \\
+  &= \frac{1}{2\sqrt{3}}\left(2\pi R^3\,\Delta\psi\int_{\Gamma_{\bar\psi_k}}\frac{\dd s}{B_{\mathrm{pol}}}\right)\bigl(1 + O_\varepsilon(R^{-a})\bigr)
+  = \frac{\Vol(S_k)}{2\sqrt{3}}\bigl(1 + O_\varepsilon(R^{-a})\bigr),
+\end{align*}
+since $\mathrm{d}V = 2\pi r\,\frac{\mathrm{d}\psi}{r B_{\mathrm{pol}}}\dd s = \frac{2\pi}{B_{\mathrm{pol}}}\dd\psi\dd s$.
+Summing over $k=1,\dots,M$ together with $\Len(\Gamma_{\mathrm{core}}) = \frac{\Vol(R\cdot D_\varepsilon)}{2\sqrt{3}}(1+O_\varepsilon(R^{-a}))$ yields the first identity in~\eqref{eq:fixed-eps-goal}.
+
+\medskip
+\noindent\textbf{Step 6 (Thickened-torus straightening, exact band writhe, and slice-Bennequin).}
+Consider first the pre-splice closed-braid link $L_R = \Gamma_{\mathrm{core}}\cup\Gamma_1\cup\dots\cup\Gamma_M$.
+On shell $S_k$, the single closed curve $\Gamma_k$ winds $P_{\mathrm{tot}}(k) := N_k P_k$ times longitudinally around the $z$-axis and $Q_{\mathrm{tot}}(k) := N_k K_k$ times poloidally around the core.
+Using~\eqref{eq:const-area}, \eqref{eq:Nk-def}, and $P_k = K_k q_k(1+O_\varepsilon(R^{a-1}))$,
+\[
+  Q_{\mathrm{tot}}(k) = \frac{R^2}{2\sqrt{3}}(2\pi\Delta\psi)\bigl(1+O_\varepsilon(R^{-a})\bigr),
+  \qquad
+  P_{\mathrm{tot}}(k) = \frac{R^2}{2\sqrt{3}}\left(\iint_{S_k/R} B_\phi\dd r\dd z\right)\bigl(1+O_\varepsilon(R^{-a})\bigr),
+\]
+and $\Gamma_{\mathrm{core}}$ winds $P_{\mathrm{tot}}(\mathrm{core}) = \frac{R^2}{2\sqrt{3}}\operatorname{Area}(D_{\varepsilon,2D})(1+O_\varepsilon(R^{-a}))$ times around the $z$-axis inside every shell $S_k$.
+For every ordered inner--outer pair ($\bar\psi_{\mathrm{in}} > \bar\psi_{\mathrm{out}}$, including $\Gamma_{\mathrm{core}}$ inside every $S_k$), the exact topological linking number is $\lk(\Gamma_{\mathrm{in}},\Gamma_{\mathrm{out}}) = P_{\mathrm{tot}}(\mathrm{in})Q_{\mathrm{tot}}(\mathrm{out})$ (all with the same sign), contributing $2 P_{\mathrm{tot}}(\mathrm{in})Q_{\mathrm{tot}}(\mathrm{out})$ to the algebraic braid writhe $\wrz(\beta_R^{\mathrm{link}})$.
+Summing over all ordered pairs (with Riemann-sum discretization error $O_\varepsilon(M^{-1}) = O_\varepsilon(R^{a-1})\ll R^{-a}$) gives
+\begin{align*}
+  2\sum_{\bar\psi_{\mathrm{in}}>\bar\psi_{\mathrm{out}}} P_{\mathrm{tot}}(\text{in})\,Q_{\mathrm{tot}}(\text{out})
+  &= \frac{R^4}{6}\iint_{\Omega_{\varepsilon,2D}} (B_\varepsilon)_\phi(r,z)\left(\int_0^{\tilde\psi_\varepsilon(r,z)} 2\pi\dd\psi'\right)\dd r\dd z\,\bigl(1 + O_\varepsilon(R^{-a})\bigr) \\
+  &= \frac{\Hel_\varepsilon}{12}\,R^4 + O_\varepsilon(R^{4-a}).
+\end{align*}
+
+To bound all intra-shell, core, and splice contributions to $\wrz(\beta_R)$, apply the $\phi$-preserving meridional diffeomorphism $(\psi,\theta,\phi)\mapsto(\rho(\psi),\theta,\phi)$ on $A_\varepsilon$ (from Lemma~\ref{lem:toroidal}) to straighten the nested \emph{thickened} tori $S_k$ onto concentric thickened round tori $\widetilde S_k$ while preserving $\phi$, the closed-braid structure, and $\wrz(\beta_R^{\mathrm{link}})$ identically (retaining each shell's full internal braid inside $\widetilde S_k$, rather than projecting onto a $2$-torus surface).
+Inside each thickened torus $\widetilde S_k$, undoing the $\le N_k-1$ distributed monodromy bands changes writhe by at most $N_k-1$ by Lemma~\ref{lem:monodromy}(2); undoing the $T\asymp R^a$ epoch reconfigurations in each of the $K_k$ turns (each moving $O_\varepsilon(R^a)$ disks across at most $N_k$ strands inside a $\phi$-fibered cell tube) changes writhe by at most $O_\varepsilon(K_k T R^a N_k) = O_\varepsilon(R^{1+3a})$ per shell.
+What remains in $\widetilde S_k$ is a parallel framed $N_k$-cable of the primitive $(P_k,K_k)$ torus knot $\gamma_k$, whose inter-lap writhe is $O_\varepsilon(N_k^2 P_k K_k) = O_\varepsilon(R^{2+2a})$ per shell and whose normal-frame twist across $K_k$ poloidal turns is $O_\varepsilon(K_k N_k^2) = O_\varepsilon(R^{1+3a})$ per shell.
+Summing over all $M\asymp R^{1-a}$ shells and accounting for the core and splices via Lemma~\ref{lem:monodromy}(2) yields the complete writhe error budget in Table~\ref{tab:writhe}; every error exponent is strictly below $4-a = 93/25$ (certified in Module~5D).
+
+\begin{table}[ht]
+\caption{Complete writhe and braid-index error budget at fixed cutoff $\varepsilon>0$ ($a=7/25$, leading error $R^{4-a}=R^{93/25}$).}
+\label{tab:writhe}
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Error source & General exponent & At $a=7/25$ \\
+\midrule
+Same-shell inter-lap baseline ($M\cdot N_k^2 P_k K_k$) & $3+a$ & $82/25$ \\
+Same-shell frame twist ($M\cdot K_k N_k^2$) & $2+2a$ & $64/25$ \\
+Epoch reconfigurations ($M K_k \cdot T R^a N_k$) & $2+2a$ & $64/25$ \\
+Distributed shell monodromy bands ($M\cdot N_k$, exact $\pm 1$ each) & $1+a$ & $32/25$ \\
+Core intra-box bands ($R^{2-2a}\cdot R^{2a}$, exact $\pm 1$ each) & $2$ & $50/25$ \\
+Core box spanning-tree bands ($R^{2-2a}$, exact $\pm 1$ each) & $2-2a$ & $36/25$ \\
+Inter-shell splice bands ($M-1$, exact $\pm 1$ each) & $1-a$ & $18/25$ \\
+Single core--shell X-splice (two arcs vs.\ $n_R$ strands) & $2$ & $50/25$ \\
+Braid index $n_R$ (slice-Bennequin offset) & $2$ & $50/25$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Therefore the single-component closed braid $K_R = \widehat{\beta}_R$ satisfies
+\[
+  |\wrz(\beta_R)| = \frac{\Hel_\varepsilon}{12}\,R^4 - O_\varepsilon(R^{93/25}).
+\]
+By the slice-Bennequin inequality~\cite{Rud93,KM93} (see also~\cite{Ras10} for a combinatorial proof via Khovanov homology), applied to $\beta_R$ or its mirror image, the smooth slice genus $g_4(K_R)$ and Seifert genus $g_3(K_R)$ satisfy
+\[
+  2 g_3(K_R) \ge 2 g_4(K_R) \ge |\wrz(\beta_R)| - n_R + 1.
+\]
+For any nontrivial knot $K$, Seifert's algorithm applied to a minimal diagram $D$ (which has $s(D)\ge 2$ Seifert circles) yields $2g_3(K)\le C(K)-s(D)+1 \le C(K)-1$, and hence
+\[
+  C(K_R) \ge 2g_3(K_R) + 1 \ge |\wrz(\beta_R)| - n_R + 2 = \frac{\Hel_\varepsilon}{12}\,R^4 - O_\varepsilon(R^{93/25}),
+\]
+since $n_R = O(R^2)$.
+This establishes~\eqref{eq:fixed-eps-goal} and completes the proof of Theorem~\ref{thm:realization}.
+\end{proof}
+
+\begin{remark}[Elementary link version without slice-Bennequin]\label{rem:links-elementary}
+If one restricts attention to multi-component links rather than single-component knots, Step~4's monodromy merging and splices and the slice-Bennequin inequality are not needed (though Steps~1--3 and~5's global channel, epoch-routing, and thickness proof remain required): the pre-splice link $L_R$ already satisfies the elementary bound $C(L_R)\ge 2\sum_{I<J}|\lk(\Gamma_I,\Gamma_J)| = \frac{\Hel_\varepsilon}{12}R^4 - O_\varepsilon(R^{93/25})$, yielding the exact same upper bound~\eqref{eq:realization-bound} for links using only the Gauss linking number.
+\end{remark}
+
+\section{Explicit rational polynomial spheromak and exact verification}\label{sec:cert}
+
+To prove Theorem~\ref{thm:main}, we start from an explicit smooth-oval axisymmetric polynomial domain and flux function with exact rational coefficients scaled by $10^{-4}$ and apply a two-parameter rational rescaling that inherits every global field hypothesis algebraically.
+Fix
+\[
+  r_0 := \frac{1}{100}, \qquad b_0 := \frac{1}{100},
+\]
+and define the base quartic boundary polynomial $S(r) := \sum_{m=0}^4 a_m r^m$, the profile $Z_2(r) := (r-r_0)(1-r)S(r)$, the base meridional domain
+\[
+  \Omega_{2D} := \bigl\{(r,z)\in\R^2 : r_0 < r < 1,\; z^2 < Z_2(r)\bigr\},
+\]
+and the base flux polynomial $\psi(r,z)$ with degree-$4$ factor $Q(r,z^2)$ in $(r,z^2)$,
+\[
+  \psi(r,z) := \bigl(Z_2(r)-z^2\bigr)\,Q(r,z^2),
+  \qquad
+  Q(r,z^2) := \sum_{i+j\le 4} c_{ij}\,r^i (z^2)^j,
+\]
+with the $20$ exact rational coefficients listed in Table~\ref{tab:coeffs}.
+
+\begin{table}[ht]
+\caption{Exact rational coefficients ($10^4 a_m$ and $10^4 c_{ij}$) of the base polynomial spheromak ($r_0 = b_0 = 1/100$), rescaled by $(\lambda,\eta)=(1247/1250,\,1997/2000)$.}
+\label{tab:coeffs}
+\centering
+\scriptsize
+\begin{tabular}{@{}cccccccccccc@{}}
+\toprule
+$m$ & $0$ & $1$ & $2$ & $3$ & $4$ & & & & & & \\
+$10^4 a_m$ & $16548$ & $-13664$ & $-7690$ & $42297$ & $-27539$ & & & & & & \\
+\midrule
+$(i,j)$ & $(0,0)$ & $(0,1)$ & $(0,2)$ & $(0,3)$ & $(0,4)$ & $(1,0)$ & $(1,1)$ & $(1,2)$ & $(1,3)$ & & \\
+$10^4 c_{ij}$ & $27$ & $1727$ & $2413$ & $-24986$ & $181670$ & $3116$ & $5544$ & $36079$ & $-336786$ & & \\
+\midrule
+$(i,j)$ & $(2,0)$ & $(2,1)$ & $(2,2)$ & $(3,0)$ & $(3,1)$ & $(4,0)$ & & & & & \\
+$10^4 c_{ij}$ & $4821$ & $47608$ & $28044$ & $13098$ & $-76878$ & $-11068$ & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Now fix the two rational rescaling parameters
+\[
+  \lambda := \frac{1247}{1250} = 0.9976,
+  \qquad
+  \eta := \frac{1997}{2000} = 0.9985,
+\]
+and define the rescaled meridional domain and flux function
+\[
+  \Omega_{\eta,2D} := \bigl\{(r,\eta z) : (r,z)\in\Omega_{2D}\bigr\},
+  \qquad
+  \psi_{\lambda,\eta}(r,z) := \lambda\,\psi(r,\,z/\eta),
+\]
+with corresponding axisymmetric domain $\Omega_\eta$ and unit field $B_{\lambda,\eta}$.
+Because $0 < \lambda \le \eta \le 1$, the invertible vertical scaling $(r,z)\mapsto(r,\eta z)$ preserves boundary positivity ($S_\eta(r) = \eta^2 S(r) > 0$), interior positivity ($\psi_{\lambda,\eta} > 0$), evenness in $z$, the unique nondegenerate maximum $(r_*,0)$ (its Hessian changes by a positive scalar and a congruence), and strict star-shapedness around $(r_*,0)$.
+Moreover, at corresponding points $(r,\eta z)\in\overline{\Omega_{\eta,2D}}$ and $(r,z)\in\overline{\Omega_{2D}}$,
+\[
+  B_{\mathrm{pol},\lambda,\eta}^2(r,\eta z)
+  = \frac{\lambda^2(\partial_r\psi)^2 + (\lambda/\eta)^2(\partial_z\psi)^2}{r^2}
+  \le \left(\frac{\lambda}{\eta}\right)^2 B_{\mathrm{pol}}^2(r,z).
+\]
+Hence $B_{\mathrm{pol}}^2 < 1 - b_0^2$ on $\overline{\Omega_{2D}}$ automatically implies the strictly stronger toroidal floor
+\[
+  B_{\phi,\lambda,\eta}^2
+  = 1 - B_{\mathrm{pol},\lambda,\eta}^2
+  > 1 - \left(\frac{\lambda}{\eta}\right)^2(1 - b_0^2)
+  = \frac{118500661}{62312640625} > 0.0019017
+\]
+(i.e.\ $B_{\phi,\lambda,\eta} > 0.043608 > b_0$) everywhere on $\overline{\Omega_{\eta,2D}}$.
+
+Observe that substituting $r = r_0 + (1-r_0)u$ and $z^2 = Z_2(r)w$ maps $\overline{\Omega_{2D}}$ onto $[0,1]^2$, on which $Q$, $r^2(1-b_0^2) - ((\partial_r\psi)^2 + (\partial_z\psi)^2)$, and the radial derivative $(r-r_*)\partial_r\psi + z\,\partial_z\psi$ are pure polynomials in $(u,w)$ with zero square roots.
+For integration, the trigonometric parameterization $r(t) = \frac{1+r_0}{2} - \frac{1-r_0}{2}\cos t$ ($t=\pi s$, $s\in[0,1]$) and $z = Z_{\mathrm{top}}(t)v$ ($v\in[0,1]$, $Z_{\mathrm{top}}(t) = \frac{1-r_0}{2}\sin t\sqrt{S(r(t))}$) removes all endpoint square-root singularities, giving smooth integrals on $[0,1]$ and $[0,1]^2$:
+\begin{align*}
+  \Vol(\Omega_\eta) &= \eta\,\pi^2(1-r_0)^2\int_0^1 r(\pi s)\sin^2(\pi s)\sqrt{S(r(\pi s))}\dd s, \\
+  \Hel(B_{\lambda,\eta}) &= 2\pi^2\lambda\eta(1-r_0)^2\int_0^1\!\!\int_0^1 \psi\,\sqrt{1-B_{\mathrm{pol},\lambda,\eta}^2}\,\sin^2(\pi s)\sqrt{S(r(\pi s))}\dd v\dd s.
+\end{align*}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+All hypotheses of Theorem~\ref{thm:realization} for $(\Omega_\eta,\psi_{\lambda,\eta})$, the integral enclosures, the final rational inequality~\eqref{eq:thm-main}, and the realization algebra of Section~\ref{sec:proof-realization} are certified by the standalone Python~3 standard-library script \texttt{verify\_upper\_bound\_85859.py}:
+\begin{verbatim}
+python3 -O verify_upper_bound_85859.py \
+  --output upper_bound_85859_certificate.json
+\end{verbatim}
+Every check uses outward-rounded integer intervals $[a/D,b/D]$ at scale $D=10^{30}$, exact \texttt{Fraction} arithmetic, 2nd-order 2D automatic differentiation jets (\texttt{Jet2}), 4th-order 1D Taylor arithmetic (\texttt{Taylor4}), and explicit runtime checks (\texttt{require}, immune to \texttt{-O}), with zero floating-point proof decisions ($\approx 167\,\mathrm{s}$ total on one core):
+\begin{enumerate}
+  \item \emph{Module 1 (Smooth boundary positivity):} Centered 2nd-order interval enclosures on $200$ subintervals of $[r_0,1]$ certify $S(r)\ge 0.995199 > 0$ and hence $S_\eta(r) = \eta^2 S(r) \ge 0.992216 > 0$, ensuring $\Omega_{\eta,2D}$ is a smooth bounded domain separated from $r=0$.
+  \item \emph{Module 2 (Global positivity, $B_{\mathrm{pol}}^2 < 1-b_0^2$, and rescaling inheritance):} Adaptive 2D quadtree subdivision on $(u,w)\in[0,1]^2$ with centered 2nd-order enclosures certifies $Q \ge 0.005829 > 0$ (hence $\psi_{\lambda,\eta}>0$ on $\Omega_{\eta,2D}$) and $r^2(1-b_0^2) - ((\partial_r\psi)^2 + (\partial_z\psi)^2) > 0$ everywhere on $[0,1]^2$ ($2350$ boxes, max depth~$7$). Exact rational checks confirm $0 < \lambda \le \eta \le 1$ and the inherited toroidal lower bound $B_{\phi,\lambda,\eta}^2 > 118500661/62312640625$ ($B_{\phi,\lambda,\eta} > 0.043608$).
+  \item \emph{Module 3 (Global unimodality and star-shapedness):} Interval bisection encloses the unique root $r_*$ of $\partial_r\psi(r,0)=0$ to width $<10^{-28}$ ($r_*\approx 0.71543539$). Consider the reflected symmetric convex box $B_{\mathrm{in}} := [0.6654,0.7654]\times[-0.05,0.05]\subset\Omega_{2D}$, which contains $(r_*,0)$ strictly in its interior. By $z\mapsto -z$ symmetry of $\psi$, the derivatives $\partial_{rr}\psi$, $\partial_{zz}\psi$, and $\det\nabla^2\psi$ are even in $z$; $16\times 16$ interval Hessian checks on $[0.6654,0.7654]\times[0,0.05]$ certify $\partial_{rr}\psi \le -2.0238 < 0$, $\partial_{zz}\psi \le -0.9328 < 0$, and $\det\nabla^2\psi \ge 1.82397 > 0$, proving strict concavity on the full reflected box $B_{\mathrm{in}}$ and hence uniqueness of $(r_*,0)$ and $(r-r_*)\partial_r\psi + z\partial_z\psi < 0$ on $B_{\mathrm{in}}\setminus\{(r_*,0)\}$. Outside $B_{\mathrm{in}}$, adaptive quadtree subdivision ($285$ boxes, max depth~$7$) certifies $(r-r_*)\partial_r\psi + z\partial_z\psi \le -4.475\times 10^{-5} < 0$.
+  \item \emph{Module 4 (Integral enclosures and safe rounded final inequality):} A 1D 2-point Gauss--Legendre rule on $128$ bins with exact 4th-order \texttt{Taylor4} Hermite-interpolation remainder ($\frac{h^4}{270}g^{(4)}(\xi) = \frac{4}{45}h^4 c_4(\xi)$) certifies
+  \[
+    \Vol(\Omega_\eta) \in [2.6040803657,\,2.6040803691] \;\subset\; \Bigl(0,\,\frac{6510201}{2500000}\Bigr] = (0,\,2.6040804].
+  \]
+  On $[0,1]^2$, an adaptive hybrid Fubini quadrature intersecting direct 0th-order, 2nd-order midpoint (\texttt{Jet2}), and (on interior boxes with $1-B_{\mathrm{pol},\lambda,\eta}^2 \ge 0.05$) 4th-order 2-point Gauss--Legendre (\texttt{Taylor4}) enclosures over $27{,}126$ boxes (max depth~$5$; $5{,}794$ tightened at 4th order) certifies
+  \[
+    \Hel(B_{\lambda,\eta}) \in [0.4665370108,\,0.4665385908] \;\subset\; \Bigl[\frac{466537}{1000000},\,\infty\Bigr) = [0.4665370,\,\infty).
+  \]
+  Exact integer/rational checks confirm both the full-precision inequality (raw enclosure $\le 8.58588601$) and that the displayed outward-rounded $7$-decimal endpoints $\Vol_{\mathrm{disp}} = 2.6040804$ and $\Hel_{\mathrm{disp}} = 0.4665370$ alone satisfy
+  \[
+    12\,\Vol_{\mathrm{disp}}^4 \;<\; \left(\frac{8585887}{1000000}\right)^4 \Hel_{\mathrm{disp}}^3 \;<\; \left(\frac{85859}{10000}\right)^4 \Hel_{\mathrm{disp}}^3,
+  \]
+  giving $(2\sqrt{3})^{1/2}\Vol(\Omega_\eta)/\Hel(B_{\lambda,\eta})^{3/4} \le 8.585887 < 8.5859$.
+  \item \emph{Module 5 (Realization algebra, splice quartic, exponent budget, and monodromy):} Exact rational checks confirm the quintic router speed and acceleration bounds ($15/8$, $384/225 < 2$, $2+768/675 < 4$), the graph-separation polynomial ($36v^2+100v^4>0$) and curvature bound $2/5$, all endpoint derivatives and the exact identity $g(\frac12+s)+g(\frac12-s) = \frac38 + 3s^2 - 2s^4 \ge \frac38$ for the core--shell splice quartic $g(t)=2t^3-t^4$, all scheduling and writhe-exponent inequalities at $(a,b)=(7/25,7/50)$ in Table~\ref{tab:writhe}, and exhaustive verification of Lemma~\ref{lem:monodromy}(1) on all $872$ permutations of $S_N$ ($2\le N\le 6$).
+\end{enumerate}
+Applying Theorem~\ref{thm:realization} to $(\Omega_\eta,\psi_{\lambda,\eta})$ completes the proof of Theorem~\ref{thm:main}.
+\end{proof}
+
+\subsection*{Acknowledgments}
+The author thanks Alexander R.~Klotz for stimulating correspondence on ropelength bounds, $T(Q,Q)$ torus links, and constructive review feedback on an earlier November 29, 2026 draft (including the $7.61\to 7.16$ correction in~\cite{Klo26}, the $C^2$ quintic routing and distributed-monodromy streamlining, and the two-parameter rational rescaling), and Terence Tao and contributors to the Optimization Constants in Mathematics repository~\cite{Opt26} for maintaining the $C_{22a}$ benchmark.
+Automated mathematical exploration, review, and verification tools were used during discovery, revision, and certification; all analytic arguments in Sections~\ref{sec:helicity}--\ref{sec:proof-realization} are self-contained, and every numerical inequality in Section~\ref{sec:cert} is independently verified in exact integer arithmetic by \texttt{verify\_upper\_bound\_85859.py}.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}
