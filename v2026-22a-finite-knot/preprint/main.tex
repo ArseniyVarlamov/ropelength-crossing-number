@@ -1,0 +1,226 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Rop}{\operatorname{Rop}}
+\newcommand{\Len}{\operatorname{Len}}
+\newcommand{\wrth}{\operatorname{wr}}
+\newcommand{\dcsd}{\operatorname{dcsd}}
+
+\title[A Certified Smooth $C^{1,1}$ Finite-Knot Upper Bound for $C_{22a}$]{A Certified Smooth \texorpdfstring{$C^{1,1}$}{C1,1} Finite-Knot Upper Bound for the Ropelength-Crossing Constant via Exact Integer Slice-Bennequin Verification}
+
+\author{Arseniy Varlamov}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $C_{22a} = \inf_K \Rop(K)/C(K)^{3/4}$ denote the universal ropelength-crossing constant in the unit tube-radius convention. Prior concrete finite-knot upper bounds in the literature (including $9.9213$ for $T(24,19)$, $9.889^*$ for $T(31,20)$, and $9.6803^*$ for $T(28,55)$) rely on polygonal approximations and on matching the Alexander polynomial modulo a prime, which does not uniquely certify the crossing number $C(K)$. We construct an explicit hexagonal-crystal closed-braid embedding of $T(169,337)$ with $89{,}908$ exact rational vertices on $10^{-9}\mathbb{Z}^3$ and certify its inscribed-circular-arc smooth $C^{1,1}$ realization $\gamma$ in exact arbitrary-precision integer arithmetic using only the Python standard library (zero floating-point proof decisions, runtime under $10$ seconds). From the 3D coordinates alone, the verifier certifies strict braid monotonicity, exact signed crossing writhe $\wrth(\beta) = -56{,}617$ with braid index $n = 170$ (implying $C(\gamma) \ge 56{,}449$ unconditionally by the slice-Bennequin inequality and Seifert's algorithm), smooth curvature radius $R_{\min} > 1$, over $1.3 \times 10^6$ exact integer separating-plane distance certificates yielding $\tau(\gamma) \ge 1.000002$, and ambient isotopy between $\gamma$ and the underlying polygon. This proves the unconditional finite-knot upper bound
+\[
+  C_{22a} \le 9.3405
+\]
+(Rawdon polygonal ratio $9.3197$ relative to $|\wrth(\beta)|^{3/4}$), improving the previous finite-knot record $9.6803^*$ by more than $0.339$ while closing both the topological identification gap and the polygonal-to-smooth gap.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+In the unit tube-radius convention of Cantarella, Kusner, and Sullivan~\cite{CantarellaKusnerSullivan2002}, the ropelength $\Rop(K)$ of a nontrivial knot $K \subset \mathbb{R}^3$ is the infimum of $\Len(\gamma)/\tau(\gamma)$ over all $C^{1,1}$ embeddings $\gamma$ of $K$, where $\tau(\gamma)$ is the global radius of curvature (thickness) of $\gamma$. Buck and Simon~\cite{BuckSimon1999} proved that $\Rop(K) \ge c\,C(K)^{3/4}$ for a universal constant $c > 0$, where $C(K)$ is the minimal crossing number of $K$. The tight knot constant is
+\[
+  C_{22a} := \inf_{K \text{ nontrivial}} \frac{\Rop(K)}{C(K)^{3/4}}.
+\]
+
+Upper bounds on $C_{22a}$ come in two forms. Asymptotic families bound the limit superior of $\Rop(K_m)/C(K_m)^{3/4}$ along an infinite sequence of knots, as in the certified hexagonal spheromak bound $C_{22a} \le 8.5859$ of~\cite{Varlamov2026b}. Concrete finite 3D knot witnesses instead supply explicit coordinates for a single knot. Concrete finite-knot bounds have progressed through $12.63$ ($10_{124}$~\cite{AshtonCantarellaPiatekRawdon2011}), $10.76$ ($T(25,26)$~\cite{KlotzMaldonado2021}), $10.02^*$ ($T(24,19)$~\cite{Klotz2026}), $9.9213$ ($T(24,19)$~\cite{Giroudin2026}), $9.889^*$ ($T(31,20)$~\cite{Klotz2026B}), and $9.6803^*$ ($T(28,55)$~\cite{SCiEL2026c}).
+
+Existing finite-knot witnesses leave two logical gaps between the coordinate file and an unconditional theorem $C_{22a} \le B$:
+\begin{enumerate}
+  \item \emph{Topological gap:} Computing the Alexander polynomial (often modulo a prime at a few evaluation points) does not by itself uniquely identify $K$ or provide a rigorous lower bound on $C(K)$.
+  \item \emph{Polygonal-to-smooth gap:} Rawdon polygonal thickness and floating-point spline refinements do not by themselves certify the existence of a smooth $C^{1,1}$ curve $\gamma$ in the same isotopy class with certified $\tau(\gamma) \ge r_0$ and $\Len(\gamma) \le L_{\mathrm{up}}$.
+\end{enumerate}
+
+The purpose of this note is to close both gaps completely while substantially lowering the finite-knot bound.
+
+\begin{theorem}\label{thm:main}
+Let $P = (v_0, \dots, v_{N-1}) \subset (10^{-9}\mathbb{Z})^3$ be the explicit $N = 89{,}908$-vertex closed polygon in \texttt{hex169\_oblate.xyz}, and let $\gamma \subset \mathbb{R}^3$ be its inscribed-circular-arc smooth $C^{1,1}$ realization defined in Section~\ref{sec:smooth}. Then:
+\begin{enumerate}
+  \item $P$ is a strict closed $170$-braid around the $z$-axis whose $xy$-projection is a regular diagram with exact signed writhe $\wrth(\beta) = -56{,}617$, whence $C(P) \ge 56{,}449$.
+  \item $\gamma$ is ambient isotopic to $P$ in $\mathbb{R}^3$, so $C(\gamma) = C(P) \ge 56{,}449$.
+  \item $\Len(\gamma) \le \Len(P) \le 34{,}206.541447$ and $\tau(\gamma) \ge 1.000002$.
+  \item Consequently,
+  \[
+    C_{22a} \;\le\; \frac{\Rop(\gamma)}{C(\gamma)^{3/4}} \;\le\; \frac{18{,}681}{2{,}000} \;=\; 9.3405.
+  \]
+\end{enumerate}
+All arithmetic assertions in (1) to (4) are checked in exact arbitrary-precision integer arithmetic by \path{verify_finite_knot_22a.py} using only the Python~3 standard library and zero floating-point proof decisions.
+\end{theorem}
+
+\section{Exact Integer Closed-Braid and Slice-Bennequin Certification}\label{sec:topology}
+
+Let $S = 10^9$ and represent each vertex $v_i \in (S^{-1}\mathbb{Z})^3$ by the exact integer triple $V_i = (X_i, Y_i, Z_i) = S v_i \in \mathbb{Z}^3$, with indices modulo $N$.
+
+\begin{lemma}[Exact integer braid monotonicity and index]\label{lem:braid}
+Suppose that for every $i \in \{0, \dots, N-1\}$ we have $X_i^2 + Y_i^2 > 0$ and
+\begin{equation}\label{eq:cxy}
+  X_i Y_{i+1} - Y_i X_{i+1} > 0.
+\end{equation}
+Then $P$ is disjoint from the $z$-axis, the polar angle $\phi$ increases strictly along every edge with advance $\Delta\phi_i \in (0, \pi)$, and the braid index (winding number around the $z$-axis) equals the exact integer
+\[
+  n \;=\; \#\bigl\{i \in \{0, \dots, N-1\} : Y_i \le 0 \text{ and } Y_{i+1} > 0\bigr\}.
+\]
+\end{lemma}
+
+\begin{proof}
+Along the segment $p_i(t) = (1-t)v_i + t v_{i+1}$ ($t \in [0, 1]$), the 2D cross product satisfies $x_i(t) y_i'(t) - y_i(t) x_i'(t) = S^{-2}(X_i Y_{i+1} - Y_i X_{i+1}) > 0$. In particular $(x_i(t), y_i(t)) \ne (0, 0)$ for all $t \in [0, 1]$ and $\frac{d\phi}{dt} = (x_i y_i' - y_i x_i')/(x_i^2 + y_i^2) > 0$, with total angular advance strictly less than $\pi$ because $p_i([0, 1])$ is a straight segment avoiding the origin. Whenever $Y_i \le 0 < Y_{i+1}$, the unique root $t_* = -Y_i / (Y_{i+1} - Y_i) \in [0, 1)$ satisfies $S x_i(t_*) = (X_i Y_{i+1} - Y_i X_{i+1}) / (Y_{i+1} - Y_i) > 0$, so the edge crosses the positive $x$-ray $\{y = 0,\, x > 0\}$ transversely upward. Conversely, whenever $Y_i > 0 \ge Y_{i+1}$, the crossing occurs at $x < 0$. Hence the net winding number equals the count of edges with $Y_i \le 0 < Y_{i+1}$.
+\end{proof}
+
+\begin{lemma}[Exact integer crossing sign and general position]\label{lem:crossings}
+For two non-adjacent edges $e_i = [v_i, v_{i+1}]$ and $e_j = [v_j, v_{j+1}]$ ($i < j$), set $\Delta X_1 = X_{i+1}-X_i$, $\Delta Y_1 = Y_{i+1}-Y_i$, $\Delta Z_1 = Z_{i+1}-Z_i$, $\Delta X_2 = X_{j+1}-X_j$, $\Delta Y_2 = Y_{j+1}-Y_j$, $\Delta Z_2 = Z_{j+1}-Z_j$, $r_x = X_j - X_i$, $r_y = Y_j - Y_i$, and define the exact integers
+\[
+  \Delta = \Delta X_1 \Delta Y_2 - \Delta Y_1 \Delta X_2, \qquad
+  N_s = r_x \Delta Y_2 - r_y \Delta X_2, \qquad
+  N_t = r_x \Delta Y_1 - r_y \Delta X_1.
+\]
+When $\Delta \ne 0$, the lines containing the $xy$-projections meet at $s = N_s/\Delta$ and $t = N_t/\Delta$. If $s, t \in (0, 1)$, then the exact integer
+\[
+  Z_{\mathrm{diff}} := \Delta(Z_i - Z_j) + N_s \Delta Z_1 - N_t \Delta Z_2 \;=\; S \Delta \bigl(z_i(s) - z_j(t)\bigr)
+\]
+is nonzero if and only if $e_i$ and $e_j$ are disjoint in $\mathbb{R}^3$, and the signed crossing writhe equals $+1$ if $Z_{\mathrm{diff}} > 0$ and $-1$ if $Z_{\mathrm{diff}} < 0$.
+\end{lemma}
+
+\begin{proof}
+Direct substitution gives $z_i(s) - z_j(t) = S^{-1}(Z_i - Z_j + (N_s/\Delta)\Delta Z_1 - (N_t/\Delta)\Delta Z_2) = (S\Delta)^{-1} Z_{\mathrm{diff}}$. In the right-handed $xy$-projection viewed from $+z$, if $e_i$ passes over $e_j$ ($z_i(s) > z_j(t)$), the crossing sign is $\operatorname{sgn}(\det(\Delta_1, \Delta_2)) = \operatorname{sgn}(\Delta)$. If $e_j$ passes over $e_i$ ($z_j(t) > z_i(s)$), the crossing sign is $\operatorname{sgn}(\det(\Delta_2, \Delta_1)) = -\operatorname{sgn}(\Delta)$. In both cases the sign equals $\operatorname{sgn}\bigl((z_i(s) - z_j(t))\Delta\bigr) = \operatorname{sgn}(Z_{\mathrm{diff}})$.
+\end{proof}
+
+To guarantee no crossing is missed, each edge is inserted into every cell of a 2D integer grid overlapping its exact integer bounding box
+\[
+  [\min(X_i, X_{i+1}), \max(X_i, X_{i+1})] \times [\min(Y_i, Y_{i+1}), \max(Y_i, Y_{i+1})].
+\]
+The verifier explicitly rejects any collinear overlap ($\Delta = 0$), any endpoint-on-edge contact ($s \in \{0, 1\}$ or $t \in \{0, 1\}$), any self-intersection ($Z_{\mathrm{diff}} = 0$), and any triple point (checked by storing exact rational intersection coordinates $(x_c, y_c) \in \mathbb{Q}^2$ in a hash set).
+
+\begin{theorem}[Slice-Bennequin crossing lower bound]\label{thm:sb}
+Let $P$ be a closed $n$-braid representing a single knot $K$ with regular $xy$-projection writhe $\wrth(\beta)$. If $|\wrth(\beta)| - n \ge 1$, then $K$ is nontrivial and
+\[
+  C(K) \;\ge\; |\wrth(\beta)| - n + 2.
+\]
+\end{theorem}
+
+\begin{proof}
+Replacing $K$ by its mirror image if needed, assume $\wrth(\beta) - n \ge 1$. By Rudolph's slice-Bennequin inequality~\cite{Rudolph1993}, the smooth $4$-ball genus $g_4(K)$ and $3$-dimensional Seifert genus $g(K)$ satisfy
+\[
+  2g(K) - 1 \;\ge\; 2g_4(K) - 1 \;\ge\; \wrth(\beta) - n \;\ge\; 1,
+\]
+so $g(K) \ge 1$ and $K$ is nontrivial, hence $C(K) \ge 1$. Let $D$ be a minimal crossing diagram of $K$ with $c = C(K) \ge 1$ crossings, and apply Seifert's algorithm to obtain $s$ disjoint oriented simple closed Seifert circles and an orientable spanning surface $F$ with $\chi(F) = s - c = 1 - 2g(F)$. At any crossing of $D$, the two oriented smoothed arcs run parallel in the same direction along the crossing strip, so the strip lies immediately to the right of one arc and immediately to the left of the other. By the Jordan Curve Theorem, a single oriented simple closed curve in $S^2$ separates $S^2$ into disjoint left and right regions, so the two arcs at a crossing cannot belong to the same Seifert circle. Since $c \ge 1$, there are at least $s \ge 2$ Seifert circles. Therefore
+\[
+  2g(K) \;\le\; 2g(F) \;=\; c - s + 1 \;\le\; C(K) - 1,
+\]
+and combining the two inequalities yields $C(K) \ge 2g(K) + 1 \ge \wrth(\beta) - n + 2$.
+\end{proof}
+
+\section{Certified Inscribed-Arc \texorpdfstring{$C^{1,1}$}{C1,1} Thickness and Isotopy}\label{sec:smooth}
+
+Let $\ell_i = |v_{i+1} - v_i| > 0$ be the edge lengths of $P$, $u_i = v_{i+1} - v_i$, and suppose $u_{i-1} \cdot u_i > 0$ at every vertex $v_i$ so the exterior turning angle satisfies $\theta_i \in [0, \pi/2)$. Set $t_i = \frac{1}{2}\min(\ell_{i-1}, \ell_i)$. At each vertex $v_i$ with $\theta_i > 0$, replace the corner segments $[v_i - t_i \hat u_{i-1}, v_i]$ and $[v_i, v_i + t_i \hat u_i]$ by the unique tangent circular arc inscribed inside the corner, of radius
+\[
+  R_i \;=\; \frac{t_i}{\tan(\theta_i / 2)}, \qquad
+  \tan\frac{\theta_i}{2} \;=\; \frac{|u_{i-1} \times u_i|}{\ell_{i-1}\ell_i + u_{i-1}\cdot u_i}.
+\]
+Because $t_i \le \frac{1}{2}\ell_{i-1}$ and $t_i \le \frac{1}{2}\ell_i$, adjacent corner arcs do not overlap, and the resulting closed curve $\gamma$ is $C^{1,1}$ with piecewise-constant curvature bounded by $\kappa \le 1/\min_i R_i$. Partition $\gamma$ into $N$ pieces $\gamma_0, \dots, \gamma_{N-1}$, where $\gamma_i$ consists of the straight middle portion of $e_i$ together with the half-arcs at $v_i$ and $v_{i+1}$ adjacent to $e_i$.
+
+\begin{lemma}[Elementary exact corner bounds]\label{lem:corner}
+At every vertex $v_i$ with $x_i := \tan(\theta_i/2) \in [0, 1)$:
+\begin{enumerate}
+  \item $\Len(\gamma) \le \Len(P) = \sum_{i=0}^{N-1} \ell_i$, and replacing corner $v_i$ shortens arc length by $\Delta L_i = 2t_i - R_i\theta_i \le \frac{2}{3} t_i x_i^2$.
+  \item $\theta_i = 2\arctan(x_i) \le 2 x_i$.
+  \item Every point of the corner arc at $v_i$ lies within distance $\delta_i := R_i(\sec(\theta_i/2) - 1) < \frac{1}{2} t_i x_i$ of the straight corner. Consequently every point $q \in \gamma_i$ satisfies $\operatorname{dist}(q, e_i) \le \delta_{\mathrm{edge}}(i) := \max(\delta_i, \delta_{i+1})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), $\arctan(x) \ge x - x^3/3$ for all $x \ge 0$, so $R_i \theta_i = 2 R_i \arctan(x_i) \ge 2 R_i(x_i - x_i^3/3) = 2t_i(1 - x_i^2/3)$, giving $\Delta L_i \le \frac{2}{3} t_i x_i^2$ and $\Len(\gamma) \le \Len(P)$. Part (2) follows from $\arctan(x) \le x$. For (3), the maximum distance from the circular arc to the straight legs is achieved at the arc apex and equals $R_i(\sec(\theta_i/2) - 1) = R_i(\sqrt{1 + x_i^2} - 1) = \frac{R_i x_i^2}{\sqrt{1+x_i^2} + 1} < \frac{1}{2} R_i x_i^2 = \frac{1}{2} t_i x_i$, while the orthogonal distance from the half-arc to the adjacent edge is at most $R_i(1 - \cos(\theta_i/2)) = \cos(\theta_i/2)\delta_i \le \delta_i$.
+\end{proof}
+
+By Litherland, Simon, Durumeric, and Rawdon~\cite{LitherlandSimonDurumericRawdon1999} and Cantarella, Kusner, and Sullivan~\cite{CantarellaKusnerSullivan2002}, the thickness of a closed $C^{1,1}$ curve $\gamma$ equals $\tau(\gamma) = \min\bigl((\|\kappa\|_\infty)^{-1},\, \frac{1}{2}\dcsd(\gamma)\bigr)$, where $\dcsd(\gamma)$ is the minimum distance between pairs of distinct points $\gamma(s_1), \gamma(s_2)$ satisfying $(\gamma(s_2) - \gamma(s_1)) \perp T(s_1)$ and $(\gamma(s_2) - \gamma(s_1)) \perp T(s_2)$.
+
+\begin{lemma}[Local non-criticality and exact separating-plane certification]\label{lem:thick}
+Let $r_0 > 0$ satisfy $\min_i R_i \ge r_0$. Suppose that for every unordered pair of pieces $(\gamma_i, \gamma_j)$ ($i \ne j$), at least one of the following holds along the shorter cyclic arc from $i$ to $j$:
+\begin{enumerate}
+  \item[(a)] $\Theta_{i \to j} := \sum_{k=i}^{j+1} \theta_k^{\mathrm{hi}} < \pi/2$, or $\Theta_{i \to j} < \pi$ and the lower bound on the tangent-projection integral
+  \[
+    \sum_{k=i+1}^{j-1} \bigl(\ell_{k,\mathrm{sm}}^{\mathrm{lo}} c_k^+ + \ell_k^{\mathrm{hi}} c_k^-\bigr) + \ell_j^{\mathrm{hi}} c_{\mathrm{end}}^- > 0,
+  \]
+  where $c_k = \cos_{\mathrm{lo}}(\Theta_{i \to k+1})$ is computed via the global alternating lower bound $\cos x \ge 1 - x^2/2 + x^4/24 - x^6/720$, $c_k^+ = \max(0, c_k)$, $c_k^- = \min(0, c_k)$, and $\ell_{k,\mathrm{sm}}^{\mathrm{lo}} = \ell_k^{\mathrm{lo}} - \frac{1}{2}(\Delta L_k^{\mathrm{hi}} + \Delta L_{k+1}^{\mathrm{hi}})$.
+  \item[(b)] There exists a nonzero integer vector $N_{\mathrm{vec}} \in \mathbb{Z}^3$ such that
+  \[
+    g := \min(N_{\mathrm{vec}} \cdot V_i,\, N_{\mathrm{vec}} \cdot V_{i+1}) - \max(N_{\mathrm{vec}} \cdot V_j,\, N_{\mathrm{vec}} \cdot V_{j+1}) > 0
+  \]
+  and $\frac{g}{S |N_{\mathrm{vec}}|} - \delta_{\mathrm{edge}}(i) - \delta_{\mathrm{edge}}(j) \ge 2 r_0$.
+\end{enumerate}
+Then $\tau(\gamma) \ge r_0$. If moreover $\max_i \delta_i < r_0 / 4$, then $\gamma$ is ambient isotopic to $P$ in $\mathbb{R}^3$.
+\end{lemma}
+
+\begin{proof}
+Along any single piece $\gamma_i$, the total turning angle of the unit tangent $T(s)$ is $\frac{1}{2}(\theta_i + \theta_{i+1}) < \pi/2$, so $\langle T(s), \hat u_i \rangle > \cos(\pi/4) > 0$ and each $\gamma_i$ is strictly monotone along $\hat u_i$ (hence simple). Along any corner arc at $v_k$, $T(s)$ traces a geodesic arc on $S^2$ of length $\theta_k$, so for any $s_1 \in \gamma_i$ and $s \in \gamma_k$ ($i \le k \le j$), the geodesic angle $\angle(T(s), T(s_1))$ is at most $\Theta_{i \to k+1}$. Under~(a), $\langle \gamma(s_2) - \gamma(s_1), T(s_1) \rangle = \int_{s_1}^{s_2} \langle T(s), T(s_1) \rangle\,ds > 0$ for all $s_1 \in \gamma_i$ and $s_2 \in \gamma_j$, so $\gamma_i$ and $\gamma_j$ are disjoint and admit no doubly critical pair. Under~(b), the Cauchy-Schwarz inequality gives $d(e_i, e_j) \ge g / (S |N_{\mathrm{vec}}|)$, and Lemma~\ref{lem:corner}(3) plus the triangle inequality gives $|x - y| \ge 2 r_0$ for all $x \in \gamma_i$, $y \in \gamma_j$. Hence $\gamma$ is embedded, $\dcsd(\gamma) \ge 2 r_0$, and since $\|\kappa\|_\infty \le 1/r_0$, we obtain $\tau(\gamma) \ge r_0$.
+
+Finally, assume $\max_i \delta_i < r_0/4 < r_0$. Because $\tau(\gamma) \ge r_0$, the open normal tube $U_{r_0}(\gamma)$ of radius $r_0$ around $\gamma$ is embedded and admits a unique nearest-point projection $\pi_\gamma : U_{r_0}(\gamma) \to \gamma$. Outside the corner neighborhoods $P$ coincides with $\gamma$. At each corner $v_i$, every point $x$ on the two corner legs $[v_i - t_i \hat u_{i-1}, v_i] \cup [v_i, v_i + t_i \hat u_i]$ lies on the outward normal ray from the center of the inscribed circular arc through a unique arc point $q(x)$ at distance $\le \delta_i < r_0$. Uniqueness of nearest points inside $U_{r_0}(\gamma)$ forces $\pi_\gamma(x) = q(x)$, which is strictly monotone along each corner and therefore a homeomorphism $\pi_\gamma|_P : P \to \gamma$. Linear radial contraction $(1-t)x + t\pi_\gamma(x)$ moves each point along its own normal fiber inside $U_{r_0}(\gamma)$ and extends to an ambient isotopy of $\mathbb{R}^3$ taking $P$ to $\gamma$.
+\end{proof}
+
+In \texttt{verify\_finite\_knot\_22a.py}, all lengths, radii, turning angles, and shifts are computed in outward-rounded arbitrary-precision integer arithmetic at scale $D = 10^{18}$ using exact integer square roots (\texttt{math.isqrt}). Edge pairs within search distance are enumerated exhaustively via a sound 3D integer spatial grid of cell size $C_{\mathrm{grid}} = \lceil (2r_0 + 2\delta_{\max} + \ell_{\max}) S \rceil + 2$ (guaranteeing that any pair within $2r_0 + 2\delta_{\max}$ lies in adjacent $3 \times 3 \times 3$ cells), and the final bound $L_{\mathrm{up}} / (\tau_{\mathrm{lo}} C_{\mathrm{SB}}^{3/4}) < B$ is checked as the exact integer inequality $L_{\mathrm{up}}^4 < B^4 \tau_{\mathrm{lo}}^4 C_{\mathrm{SB}}^3$.
+
+\section{Hexagonal-Crystal Construction and Certified Results}\label{sec:results}
+
+For each centered hexagonal number $p = 1 + 3K(K+1)$, we construct an explicit unit-step Hamiltonian cycle $\Gamma_{\mathrm{hex}}$ visiting all $p$ lattice sites of the $K$-ring triangular disk, smooth it by tensioned Catmull-Rom interpolation, and embed $T(p, 2p \pm 1)$ as the strict closed $p$-braid
+\[
+  (\rho_x(t), \rho_y(t)) = R_{2pt + \phi_0}\bigl(\Gamma_{\mathrm{hex}}(t)\bigr), \qquad
+  \phi(t) = pt, \qquad t \in [0, 2\pi),
+\]
+mapped into an oblate D-shaped meridian cross-section matching the aspect ratio of the spheromak maximizer~\cite{Varlamov2026b}. Starting from exact 6-fold hexagonal crystal coordination avoids spiral-jamming defects and reduces initial length by nearly $40\%$ relative to double-spiral initializations.
+
+Each initial knot is tightened in multi-threaded C++ (\texttt{tighten\_22a\_v2.cpp}) via accelerated projected length descent with parallel Jacobi-SOR XPBD contact and curvature projections, an anti-tunneling minimum-separation throttle, an oblate aspect-ratio compression step ($z \mapsto 0.91 z$, $(x,y) \mapsto 1.045(x,y)$), $2\times$ interpolating subdivision, and corner-shift-compensated polishing ($d_{0,ij} = 2.0001 + \delta_{\mathrm{edge}}(i) + \delta_{\mathrm{edge}}(j)$) so that smooth $C^{1,1}$ thickness matches polygonal thickness to within $0.06\%$.
+
+Table~\ref{tab:scaling} summarizes the resulting family of certified finite-knot smooth $C^{1,1}$ upper bounds produced by \texttt{verify\_finite\_knot\_22a.py} (run with \texttt{python3 -O}).
+
+\begin{table}[ht]
+\centering
+\caption{Certified finite-knot smooth $C^{1,1}$ upper bounds for $C_{22a}$ (unit tube-radius convention). Every row is verified in exact integer arithmetic with zero floating-point proof decisions.}
+\label{tab:scaling}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Knot & $N$ & $n$ & $|\wrth(\beta)|$ & $C_{\mathrm{SB}}$ & Rawdon/$|\wrth|^{3/4}$ & Certified $C^{1,1}$ & Verify (s) \\
+\midrule
+$T(28,55)$~\cite{SCiEL2026c} & $13{,}700$ & n/a & $1{,}485^*$ & n/a & $9.6803^*$ & uncertified & n/a \\
+$T(28,55)$ (ours) & $12{,}320$ & $28$ & $1{,}485$ & $1{,}459$ & $9.6747$ & $9.8188$ & $1.77$ \\
+$T(50,101)$ & $20{,}000$ & $50$ & $4{,}949$ & $4{,}901$ & $9.5200$ & $9.5938$ & $2.56$ \\
+$T(91,181)$ (oblate) & $35{,}308$ & $91$ & $16{,}290$ & $16{,}201$ & $9.3416$ & $9.3837$ & $3.88$ \\
+$T(127,255)$ & $58{,}420$ & $128$ & $32{,}131$ & $32{,}005$ & $9.3677$ & $9.4037$ & $5.65$ \\
+$T(169,337)$ (oblate) & $89{,}908$ & $170$ & $56{,}617$ & $56{,}449$ & $9.3197$ & $\mathbf{9.3405}$ & $8.66$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Multi-shell differential-twist comparison]
+We also tested $2$- and $3$-shell spliced closed-braid knots at $n = 91$ realizing piecewise-constant rotational transforms matching the continuous spheromak~\cite{Varlamov2026b}. At finite $n = 91$, discrete shear jumps across concentric shell interfaces prevent hexagonal groove nesting between shells, yielding certified bounds $9.7852$ ($2$-shell) and $9.6449$ ($3$-shell), whereas uniform-twist hexagonal-crystal $T(91,181)$ achieves $9.3837$. Differential shear only dominates once shell thickness is large enough for the inter-tube shear angle $O(1/R)$ to vanish asymptotically.
+\end{remark}
+
+\section{Verification and Reproducibility}
+
+The coordinate file \path{hex169_oblate.xyz}, the Python~3 standard-library verifier \path{verify_finite_knot_22a.py}, the C++ optimizer \path{tighten_22a_v2.cpp}, and the JSON certificate \path{hex169_oblate_cert.json} are archived with SHA-256 checksums. Independent verification requires only Python~3:
+\begin{verbatim}
+python3 -O verify_finite_knot_22a.py hex169_oblate.xyz \
+    --target 9.3405 --output hex169_oblate_cert.json
+\end{verbatim}
+The script exits with status $0$ only if all exact integer checks in Modules~1 to~4 pass.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

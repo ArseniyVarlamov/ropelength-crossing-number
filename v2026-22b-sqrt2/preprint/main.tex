@@ -1,0 +1,811 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.markings}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Rop}{R}
+\newcommand{\Len}{\operatorname{Len}}
+\newcommand{\Thi}{\operatorname{Thi}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\spr}{\operatorname{spr}}
+\newcommand{\Crit}{\operatorname{Crit}}
+\newcommand{\lcub}{\ell_{\mathrm{cub}}}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\title[A $\sqrt{2}$ Linear Ropelength Lower Bound for Alternating Knots]{A $\sqrt{2}$ Linear Ropelength Lower Bound for Alternating Knots via Square-Grid Open-Book Collapse}
+
+\author{Arseniy Varlamov}
+\address{Central University, Moscow, Russia}
+\email{arceniyvarlamov1@gmail.com}
+
+\date{December 6, 2026}
+\subjclass[2020]{57K10, 53A04}
+\keywords{Ropelength, alternating knots, arc index, open-book decomposition, Kauffman polynomial, Crofton formula.}
+
+\begin{document}
+
+\begin{abstract}
+Let $R(K)$ denote the ropelength of a knot $K$ in the unit tube-radius convention, $\alpha(K)$ its arc index, and $c(K)$ its minimal crossing number. We prove that every nontrivial knot $K$ satisfies
+\[
+  R(K) \ge \sqrt{2}\,\alpha(K).
+\]
+Combined with the Morton-Beltrami inequality and the Cromwell-Thistlethwaite determination of the Kauffman polynomial $a$-spread of reduced alternating diagrams, every nontrivial alternating knot $K$ (prime or composite) satisfies
+\[
+  R(K) \ge \sqrt{2}\,(c(K) + 2) > 1.41421\,c(K) + 2.82842.
+\]
+In particular, the linear alternating-knot ropelength constant satisfies $C_{22b} \ge \sqrt{2}$, improving the published lower bound $1/12$ of Diao and Ernst by a factor of $12\sqrt{2} \approx 16.97$ and the unrefereed $1/6$ bound of Klotz by a factor of $6\sqrt{2} \approx 8.49$. The proof bypasses cubic-lattice discretization altogether. Instead, we average the crossing count of a real-analytic thick knot against a planar square grid of side $a < \sqrt{2}$, resolve vertical pass overlaps and non-monotonicity by disjoint short horizontal chords inside the unit normal tube, and contract two interlocking diagonal checkerboard combs to produce an explicit $h$-page open-book arc presentation. The same method gives $R(L) \ge \alpha(L)$ for all links $L$ and $R(L) \ge c(L) + 2$ for all alternating links $L$, with $R(L) \ge \sqrt{2}\,(c(L) + 2)$ when every component is knotted, as well as the cubic-lattice bound $\alpha(K) \le \frac{2}{3}\,\lcub(K)$. An appendix gives an independent proof of $R(K) \ge \sqrt{2}\,(c(K)+2)$ via reverse parallels, collar-strip hairpin peeling, and polar special-cord routing.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For an embedded rectifiable link $L \subset \R^3$, its thickness $\Thi(L)$ is the infimum of circumradii of triples of distinct points on $L$, as formulated in \cite{GonzalezMaddocks1999,CKS2002}. Equivalently, for a $C^{1,1}$ curve $\gamma$ with $\Thi(\gamma) = 1$, the curvature satisfies $\kappa \le 1$ almost everywhere and the open unit-radius normal tube $T_1(\gamma)$ is embedded. The ropelength of a link type $L$ in the unit tube-radius convention is
+\[
+  R(L) := \inf_{\gamma \in L} \frac{\Len(\gamma)}{\Thi(\gamma)}.
+\]
+Let $c(L)$ denote the minimal crossing number of $L$, and let $\alpha(L)$ denote its arc index, defined as the minimum number of half-plane pages in an open-book arc presentation of $L$ \cite{Cromwell1995,Cromwell1998}.
+
+The tight alternating knot constant (entry 22b of \cite{TaoOptProblems}) is
+\[
+  C_{22b} := \inf_{K \text{ nontrivial alternating}} \frac{R(K)}{c(K)}.
+\]
+After Diao established positivity of $C_{22b}$ via cubic-lattice approximations and the reverse-parallel braid index theorem \cite{Diao2022,Diao2024,DiaoMorton2024}, successive refinements improved the lower bound from $1/59.5$ to $1/56$ (and $1/48$ in a remark of \cite{Diao2024}), to $1/12$ via the cubic-lattice bound $\lcub(K) \le 3R(K)$ of Diao and Ernst \cite{DiaoErnst2025}, and to $1/6$ in an unrefereed close-parallel note \cite{Klotz2026}. Our main result raises the lower bound directly to $\sqrt{2}$.
+
+\begin{theorem}\label{thm:main}
+For every nontrivial knot $K$,
+\begin{equation}\label{eq:arc-bound}
+  R(K) \ge \sqrt{2}\,\alpha(K).
+\end{equation}
+Consequently, for every nontrivial alternating knot $K$ (prime or composite),
+\begin{equation}\label{eq:alt-bound}
+  R(K) \ge \sqrt{2}\,\bigl(c(K) + 2\bigr).
+\end{equation}
+In particular, $C_{22b} \ge \sqrt{2} > 1.41421356$.
+\end{theorem}
+
+Table~\ref{tab:comparison} places Theorem~\ref{thm:main} alongside previous lower bounds on $C_{22b}$.
+
+\begin{table}[ht]
+\centering
+\caption{Lower bounds on the tight alternating knot constant $C_{22b}$ (unit tube-radius convention).}
+\label{tab:comparison}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Reference & Lower bound & Decimal & Method \\
+\midrule
+Diao \cite{Diao2022} & $1/59.5$ & $0.016807$ & Cubic lattice $\lcub \le 14R$, doubled lattice \\
+Diao \cite{Diao2024} & $1/56$ ($1/48$) & $0.017857$ & Diao-Morton removes twist overhead \\
+Diao-Ernst \cite{DiaoErnst2025} & $1/12$ & $0.083333$ & Improved cubic lattice $\lcub \le 3R$ \\
+Klotz \cite{Klotz2026} (unref.) & $1/6$ & $0.166667$ & Close reverse parallel on $\Z^3$, $b(K_f) < 2\lcub$ \\
+Theorem~\ref{thm:main} & $\sqrt{2}$ & $1.414214$ & Continuous 2D square grid, 2-comb open book \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All earlier arguments passed through a 3D cubic-lattice embedding of step length $\lcub(K) \le A\,R(K)$ and then bounded the braid index of a reverse parallel link $K_f$ in terms of $\lcub(K)$. That route incurs two multiplicative losses: projecting onto a 3D lattice costs a factor of $A = 3$, and the special-cord estimate on $K_f$ introduces another factor of $2$ (or $4$). We remove both bottlenecks at once.
+
+First, we keep the vertical coordinate $z \in \R$ continuous and project only onto a planar square grid of side $a \in (0, \sqrt{2})$, whose squares have diameter $\sqrt{2}\,a < 2$. Averaging over $SO(3) \times [0, a)^2$ via Crofton's formula yields a generic projection with $h_0 \le \lfloor L/a \rfloor$ crossings of the grid skeleton.
+
+Second, we prove a three-line spherical-projection Chord-in-Tube Lemma (Lemma~\ref{lem:chord-tube}): every straight chord spanning a subarc of length less than $\pi$ lies monotonically inside its own open unit normal tube slab, so replacing any finite family of pairwise interior-disjoint short arcs by straight chords yields an ambient-isotopic embedded curve. Together with a six-line Column Non-Return Lemma (Lemma~\ref{lem:non-return}), this allows us to replace short arcs by horizontal chords inside grid squares to eliminate all cross-pass vertical overlaps (strictly decreasing the crossing count $h \le h_0$) and to monotonize every remaining pass via its lower monotone envelope.
+
+Third, once each pass is straightened and flattened to a distinct constant height inside its shrunk grid square, we connect all Black squares by a diagonal comb tree $T_A$ and all White squares by a disjoint interlocking diagonal comb tree $T_B$ avoiding all $h$ grid crossings. Contracting $T_A$ and $T_B$ to two binding poles produces an explicit $h$-page open-book arc presentation of $K$, showing $\alpha(K) \le h \le L/a$. Letting $a \to \sqrt{2}^-$ proves \eqref{eq:arc-bound}.
+
+The same construction applies directly to links and to cubic-lattice embeddings.
+
+\begin{corollary}\label{cor:links}
+Every link $L$ satisfies $R(L) \ge \alpha(L)$, and every alternating link $L$ (split or non-split) satisfies
+\[
+  R(L) \ge c(L) + 2.
+\]
+If every component of $L$ is a nontrivial knot, then $R(L) \ge \sqrt{2}\,\alpha(L)$, and if in addition $L$ is alternating, then $R(L) \ge \sqrt{2}\,(c(L) + 2)$.
+\end{corollary}
+
+\begin{corollary}\label{cor:cubic}
+Every nontrivial knot $K$ with minimal cubic-lattice step number $\lcub(K)$ satisfies
+\[
+  \alpha(K) \le \frac{2}{3}\,\lcub(K)
+  \qquad\text{and}\qquad
+  \min_{f \in \Z} b(K_f) \le \frac{2}{3}\,\lcub(K),
+\]
+where $b(K_f)$ is the braid index of the reverse parallel of $K$ with framing $f$.
+\end{corollary}
+
+The paper is organized as follows. Section~\ref{sec:tube} establishes the separation bound, real-analytic approximation, and Chord-in-Tube Lemma. Section~\ref{sec:crofton} proves Crofton averaging and explicit genericity on the square grid. Section~\ref{sec:monotone} proves the Column Non-Return Lemma and constructs the monotone chord-replaced curve. Section~\ref{sec:openbook} carries out the interlocking 2-comb open-book collapse and completes the proof of Theorem~\ref{thm:main}. Section~\ref{sec:extensions} proves Corollaries~\ref{cor:links} and \ref{cor:cubic} and discusses sharpness of the square-grid paradigm among planar tilings. Section~\ref{sec:computation} summarizes end-to-end 3D computational sanity checks. Appendix~\ref{app:proof2} gives an independent proof of \eqref{eq:alt-bound} via reverse parallels, zero-circle collar strips, and counterclockwise polar routing.
+
+\section{Separation, real-analytic approximation, and chords in tubes}\label{sec:tube}
+
+For a closed unit-speed curve $\gamma : S^1_L \to \R^3$, where $S^1_L := \R / L\Z$, write $T(s) = \gamma'(s)$ and let $d_{S^1_L}(s_1, s_2) \in [0, L/2]$ denote the shorter arc length between $s_1$ and $s_2$ along $S^1_L$.
+
+\begin{lemma}[Schur-thickness separation]\label{lem:sep}
+Let $\gamma : S^1_L \to \R^3$ be a $C^{1,1}$ unit-speed embedding with $\Thi(\gamma) = 1$.
+\begin{enumerate}
+  \item For all $s_1, s_2 \in S^1_L$ with $\Delta := d_{S^1_L}(s_1, s_2) \le \pi$,
+  \[
+    |\gamma(s_2) - \gamma(s_1)| \ge 2\sin(\Delta/2).
+  \]
+  \item If $d_{S^1_L}(s_1, s_2) \ge \pi$, then $|\gamma(s_2) - \gamma(s_1)| \ge 2$.
+  \item Consequently, for any $r \in (0, 1)$,
+  \[
+    |\gamma(s_2) - \gamma(s_1)| \le 2r
+    \implies
+    d_{S^1_L}(s_1, s_2) \le \delta(r) := 2\arcsin(r) < \pi.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Parametrize the shorter arc from $s_1$ to $s_2$ as $\gamma : [0, \Delta] \to \R^3$. Because $\Thi(\gamma) = 1$, $T$ is $1$-Lipschitz ($|T'(u)| = \kappa(u) \le 1$ a.e.), so the angle between $T(u)$ and $T(\Delta/2)$ is at most $|u - \Delta/2| \le \pi/2$ \cite{Schur1921}. Hence $T(u) \cdot T(\Delta/2) \ge \cos(|u - \Delta/2|)$, and
+\[
+  |\gamma(\Delta) - \gamma(0)|
+  \ge \bigl(\gamma(\Delta) - \gamma(0)\bigr) \cdot T(\Delta/2)
+  = \int_0^\Delta T(u) \cdot T(\Delta/2) \dd u
+  \ge \int_0^\Delta \cos(|u - \Delta/2|) \dd u
+  = 2\sin(\Delta/2).
+\]
+(2) Let $(s^*, t^*)$ minimize $|\gamma(s) - \gamma(t)|$ over the compact set $\{(s, t) \in S^1_L \times S^1_L : d_{S^1_L}(s, t) \ge \pi\}$. If $d_{S^1_L}(s^*, t^*) = \pi$, part (1) gives $|\gamma(s^*) - \gamma(t^*)| \ge 2\sin(\pi/2) = 2$. If $d_{S^1_L}(s^*, t^*) > \pi$, first-order optimality yields $(\gamma(s^*) - \gamma(t^*)) \perp T(s^*)$ and $(\gamma(s^*) - \gamma(t^*)) \perp T(t^*)$. The limiting circle through $\gamma(s^*)$ and $\gamma(t^*)$ tangent to $\gamma$ at $s^*$ has radius $\frac{1}{2}|\gamma(s^*) - \gamma(t^*)| \ge \Thi(\gamma) = 1$, so $|\gamma(s^*) - \gamma(t^*)| \ge 2$.
+(3) Immediate from (1) and (2).
+\end{proof}
+
+\begin{lemma}[Real-analytic approximation]\label{lem:analytic}
+Let $K$ be a nontrivial knot. For every $\eta > 0$, there exists a real-analytic, unit-speed, non-planar embedding $\gamma : S^1_L \to \R^3$ in the knot type $K$ with $\Thi(\gamma) = 1$, $L \le (1 + \eta)R(K)$, and $L > 4\pi$.
+\end{lemma}
+
+\begin{proof}
+By \cite{CKS2002}, $K$ admits a $C^{1,1}$ unit-speed embedding $\gamma_0 : S^1_{L_0} \to \R^3$ with $\Thi(\gamma_0) = 1$ and $L_0 \le (1 + \eta/2)R(K)$. Convolve $\gamma_0$ with the periodic heat kernel
+\[
+  G_t(u) := \sum_{k \in \Z} \frac{1}{\sqrt{4\pi t}}\,\exp\!\left(-\frac{(u + kL_0)^2}{4t}\right)
+\]
+on $S^1_{L_0}$ to obtain real-analytic closed curves $\gamma_t = \gamma_0 * G_t$ for $t > 0$. Because $|\gamma_0'| \equiv 1$ and $|\gamma_0''| \le 1$ a.e., we have $\|\gamma_t - \gamma_0\|_\infty = O(\sqrt{t})$, $\|\gamma_t' - \gamma_0'\|_\infty = O(\sqrt{t})$, $|\gamma_t'| \le 1$ everywhere (hence $\Len(\gamma_t) \le L_0$), and $|\gamma_t''| \le 1$ everywhere. Thus the curvature of $\gamma_t$ satisfies
+\[
+  \kappa(\gamma_t) \le \frac{|\gamma_t''|}{|\gamma_t'|^2} \le K_t := \bigl(1 - O(\sqrt{t})\bigr)^{-2} \to 1 \qquad (t \to 0^+).
+\]
+For sufficiently small $t > 0$, $\gamma_t$ lies strictly inside $T_1(\gamma_0)$ with tangent close to $\gamma_0'$ and is therefore embedded and ambient isotopic to $\gamma_0$.
+
+To bound $\Thi(\gamma_t)$ from below, recall \cite{CKS2002} that $\Thi(\gamma_t) = \min\bigl(\inf \kappa(\gamma_t)^{-1},\, \frac{1}{2} d_{\mathrm{dc}}(\gamma_t)\bigr)$, where $d_{\mathrm{dc}}(\gamma_t)$ is the minimum distance $|\gamma_t(s_2) - \gamma_t(s_1)|$ over doubly-critical pairs $(s_1, s_2)$ satisfying $(\gamma_t(s_2) - \gamma_t(s_1)) \perp \gamma_t'(s_1)$ and $\perp \gamma_t'(s_2)$. Let $(s_1, s_2)$ be any doubly-critical pair of $\gamma_t$, and let $\Delta_t$ be the shorter arc length between $\gamma_t(s_1)$ and $\gamma_t(s_2)$ along $\gamma_t$. Writing $T_t = \gamma_t'/|\gamma_t'|$ and parametrizing that shorter arc by its arc length $u \in [0, \Delta_t]$, the curvature bound $\kappa(\gamma_t) \le K_t$ gives $T_t(0) \cdot T_t(u) \ge \cos(K_t u)$ whenever $\Delta_t < \pi/K_t$, whence
+\[
+  \bigl(\gamma_t(s_2) - \gamma_t(s_1)\bigr) \cdot T_t(0)
+  = \int_0^{\Delta_t} T_t(0) \cdot T_t(u) \dd u
+  \ge \frac{\sin(K_t \Delta_t)}{K_t} > 0,
+\]
+contradicting orthogonality. Therefore $\Delta_t \ge \pi/K_t$. Since $|\gamma_t'| \le 1$, the parameter separation along $\gamma_0$ satisfies $d_{S^1_{L_0}}(s_1, s_2) \ge \Delta_t \ge \pi/K_t = \pi - O(\sqrt{t})$. Applying Lemma~\ref{lem:sep} to $\gamma_0$ gives $|\gamma_0(s_2) - \gamma_0(s_1)| \ge 2\sin\bigl(\frac{1}{2}\min(\pi, d_{S^1_{L_0}}(s_1, s_2))\bigr) \ge 2 - O(t)$, and hence $|\gamma_t(s_2) - \gamma_t(s_1)| \ge 2 - O(\sqrt{t})$. Thus $\liminf_{t \to 0^+} \Thi(\gamma_t) \ge 1$.
+
+Choosing $t > 0$ small enough, rescaling $\gamma_t$ by $\Thi(\gamma_t)^{-1}$, and reparametrizing by arc length produces a real-analytic unit-speed curve $\gamma \in K$ with $\Thi(\gamma) = 1$ and $L \le (1 + \eta)R(K)$. Because $K$ is nontrivial, $\gamma$ cannot lie in any affine plane, and the F\'{a}ry-Milnor theorem \cite{Fary1949,Milnor1950} gives $L = \int_0^L 1 \dd s \ge \int_0^L \kappa(s) \dd s > 4\pi$.
+\end{proof}
+
+\begin{lemma}[Chord-in-Tube and disjoint chord replacement]\label{lem:chord-tube}
+Let $\gamma : S^1_L \to \R^3$ be a smooth unit-speed embedding with $\Thi(\gamma) = 1$, and let $\Pi : T_1(\gamma) \to S^1_L$ denote the smooth nearest-point projection on the embedded open unit normal tube $T_1(\gamma)$. Let $\mathcal{I} = \{I_1, \dots, I_m\}$ be a finite collection of closed subarcs $I_k = [a_k, b_k] \subset S^1_L$ with pairwise disjoint open interiors, each of length $\Delta_k := b_k - a_k \in (0, \pi)$. Let $\gamma_{\mathcal{I}}$ be obtained from $\gamma$ by replacing each $\gamma|_{I_k}$ with the straight chord $C_k = \overline{\gamma(a_k)\gamma(b_k)}$. Then:
+\begin{enumerate}
+  \item For every $k$, the open chord $C_k^\circ$ lies inside the open normal tube slab $T_1(\gamma; (a_k, b_k)) := \Pi^{-1}((a_k, b_k))$.
+  \item Along each chord $x_k(u) = (1 - u)\gamma(a_k) + u\gamma(b_k)$ ($u \in [0, 1]$), the nearest-point parameter $s_k(u) = \Pi(x_k(u))$ is a strictly increasing diffeomorphism from $[0, 1]$ onto $[a_k, b_k]$.
+  \item Consequently, $\gamma_{\mathcal{I}}$ is embedded and ambient isotopic to $\gamma$ by a compactly supported isotopy inside $T_1(\gamma)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix $k$ and reparametrize $I_k$ as $[0, \Delta]$ with $0 < \Delta < \pi$. Write $x(u) = (1 - u)\gamma(0) + u\gamma(\Delta)$ for $u \in [0, 1]$.
+
+\emph{Step 1: $x(u) \in T_1(\gamma)$ for all $u \in [0, 1]$.}
+Suppose for contradiction that $|\gamma(s) - x(u)| \ge 1$ for all $s \in [0, \Delta]$ for some $u \in (0, 1)$. Consider the spherical curve $v(s) := (\gamma(s) - x(u)) / |\gamma(s) - x(u)| \in S^2$. Since $x(u)$ lies strictly between $\gamma(0)$ and $\gamma(\Delta)$, the endpoints $v(0) = -v(\Delta)$ are antipodal on $S^2$, so the spherical length of $v$ is at least $\pi$. On the other hand, $|v'(s)| \le |\gamma'(s)| / |\gamma(s) - x(u)| = 1/|\gamma(s) - x(u)| \le 1$, giving
+\[
+  \pi \le \int_0^\Delta |v'(s)| \dd s \le \Delta < \pi,
+\]
+a contradiction. Thus $\dist(x(u), \gamma([0, \Delta])) < 1$, so $x(u) \in T_1(\gamma)$ for all $u \in [0, 1]$.
+
+\emph{Step 2: $s(u) = \Pi(x(u))$ increases strictly from $0$ to $\Delta$.}
+Because $T_1(\gamma)$ is an embedded open tube, $s : [0, 1] \to S^1_L$ is smooth and satisfies $(\gamma(s(u)) - x(u)) \cdot T(s(u)) = 0$ and $|\gamma(s(u)) - x(u)| < 1$ everywhere on $[0, 1]$. For every $s \in [0, \Delta]$, since $\kappa \le 1$, the angle $\angle(T(s), T(t))$ is at most $|t - s| < \pi$, so
+\begin{align*}
+  \bigl(\gamma(\Delta) - \gamma(0)\bigr) \cdot T(s)
+  &= \int_0^\Delta T(t) \cdot T(s) \dd t \\
+  &\ge \int_0^\Delta \cos(|t - s|) \dd t
+  = \sin(s) + \sin(\Delta - s)
+  \ge \sin(\Delta) > 0.
+\end{align*}
+Differentiating $(\gamma(s(u)) - x(u)) \cdot T(s(u)) = 0$ yields
+\[
+  s'(u)\,\Bigl(1 + \bigl(\gamma(s(u)) - x(u)\bigr) \cdot T'(s(u))\Bigr)
+  = \bigl(\gamma(\Delta) - \gamma(0)\bigr) \cdot T(s(u)).
+\]
+Because $|\gamma(s(u)) - x(u)| < 1$ and $|T'(s(u))| = \kappa(s(u)) \le 1$, Cauchy-Schwarz gives $1 + (\gamma(s(u)) - x(u)) \cdot T'(s(u)) > 0$. Therefore $s'(u) > 0$ at every $u \in [0, 1]$ with $s(u) \in [0, \Delta]$.
+
+At $u = 0$, $s(0) = 0$ and $s'(0) > 0$. Set $u_1 := \sup\{u \in [0, 1] : s([0, u]) \subset [0, \Delta]\}$. Because $s'(u) > 0$ throughout $[0, u_1]$, $s$ cannot return to $0$. If $u_1 < 1$, then $s(u_1) = \Delta$, which forces $(\gamma(\Delta) - x(u_1)) \cdot T(\Delta) = 0$. However, $\gamma(\Delta) - x(u_1) = (1 - u_1)(\gamma(\Delta) - \gamma(0))$, whose inner product with $T(\Delta)$ is at least $(1 - u_1)\sin(\Delta) > 0$, a contradiction. Thus $u_1 = 1$, $s([0, 1]) \subset [0, \Delta]$, $s'(u) > 0$ on $[0, 1]$, and $s(1) = \Pi(\gamma(\Delta)) = \Delta$. This proves (1) and (2).
+
+\emph{Step 3: Ambient isotopy.}
+Because the open intervals $(a_k, b_k)$ are pairwise disjoint, the open tube slabs $T_1(\gamma; (a_k, b_k))$ are pairwise disjoint and disjoint from $\gamma(S^1_L \setminus \bigcup_k I_k)$, while any two chords sharing an endpoint meet only at that point on $\gamma$. By (2), $\gamma_{\mathcal{I}}$ intersects each normal disk $D_1(s) = \Pi^{-1}(s)$ in a single point $\gamma(s) + w(s)$, where $w : S^1_L \to \R^3$ is continuous, satisfies $w(s) \perp T(s)$ and $|w(s)| < 1$ everywhere, and vanishes outside $\bigcup_k (a_k, b_k)$. In normal tube coordinates $(s, v) \in S^1_L \times \overline{B^2(1)}$ on $\overline{T_1(\gamma)}$, writing $v = \rho u$ with $\rho \in [0, 1]$ and $u \in S^1 \subset N_s\gamma$, define
+\[
+  \Phi_\tau(s, \rho u) := \bigl(s,\, (1 - \rho)\tau w(s) + \rho u\bigr), \qquad \tau \in [0, 1].
+\]
+For each $(s, \tau)$, since $|\tau w(s)| < 1$, strict convexity of the unit disk implies that every point of $\overline{B^2(1)} \setminus \{\tau w(s)\}$ lies on a unique ray from $\tau w(s)$ to $\partial B^2(1)$, so $\Phi_\tau$ is a continuous bijection of the compact space $\overline{T_1(\gamma)}$ fixing $\partial T_1(\gamma)$ pointwise, hence a homeomorphism varying continuously with $\tau$. Extending $\Phi_\tau$ by the identity outside $T_1(\gamma)$ yields a compactly supported ambient isotopy of $\R^3$ with $\Phi_0 = \mathrm{id}$ and $\Phi_1(\gamma) = \gamma_{\mathcal{I}}$.
+\end{proof}
+
+\section{Square-grid Crofton averaging and genericity}\label{sec:crofton}
+
+Fix $a \in (0, \sqrt{2})$ and set $r := a/\sqrt{2} \in (0, 1)$ and $\delta := 2\arcsin(r) < \pi$. For a rotation $R \in SO(3)$ with orthonormal rows $e_1, e_2, e_3 \in S^2$ and a planar shift $t = (t_1, t_2) \in [0, a)^2$, write
+\[
+  x_R(s) := \gamma(s) \cdot e_1, \qquad
+  y_R(s) := \gamma(s) \cdot e_2, \qquad
+  z_R(s) := \gamma(s) \cdot e_3, \qquad
+  \pi_R := (x_R, y_R).
+\]
+Let $\Sigma_{a, t} := \{x \equiv t_1 \pmod a\} \cup \{y \equiv t_2 \pmod a\} \subset \R^2$ be the $1$-skeleton of the shifted square grid tiling $\R^2$ by closed squares $\Omega_w$ ($w \in \Z^2$) of side $a$ and diameter $\sqrt{2}\,a = 2r < 2$. Set
+\[
+  h_0(R, t) := \#\{s \in S^1_L : \pi_R(\gamma(s)) \in \Sigma_{a, t}\}.
+\]
+
+We record an elementary consequence of the implicit function theorem for real-analytic zero loci on surfaces.
+
+\begin{lemma}\label{lem:analytic-zero}
+Let $V$ be a connected two-dimensional real-analytic manifold and let $G : V \to \R$ be a real-analytic function that is not identically zero. Then $G^{-1}(0)$ is contained in a countable union of smooth one-dimensional submanifolds of $V$.
+\end{lemma}
+
+\begin{proof}
+Because $G \not\equiv 0$ on connected $V$, at every point $p \in G^{-1}(0)$ some partial derivative of $G$ in local coordinates is nonzero. Partition $G^{-1}(0) = \bigcup_{m=1}^\infty S_m$, where $S_m$ is the set of points $p \in G^{-1}(0)$ where all partial derivatives of order less than $m$ vanish and some $m$-th partial derivative is nonzero. For any $p \in S_m$, pick a multi-index $\alpha$ of order $m - 1$ such that $H := D^\alpha G$ satisfies $H(p) = 0$ and $\nabla H(p) \ne 0$. By the implicit function theorem, there is an open neighborhood $W_p$ of $p$ in which $\{H = 0\} \cap W_p$ is a smooth one-dimensional submanifold containing $S_m \cap W_p$. Since $V$ is second-countable, covering each $S_m$ by countably many such neighborhoods covers $G^{-1}(0)$ by countably many smooth one-dimensional submanifolds.
+\end{proof}
+
+\begin{lemma}[Genericity and Crofton bound]\label{lem:crofton}
+Let $\gamma : S^1_L \to \R^3$ be a real-analytic, unit-speed, non-planar embedding. For almost every $(R, t) \in SO(3) \times [0, a)^2$ (with respect to the product of Haar measure and Lebesgue measure), the following hold:
+\begin{enumerate}
+  \item[(G1)] $\pi_R(\gamma)$ avoids all grid vertices and meets $\Sigma_{a, t}$ transversely at $h_0(R, t)$ distinct points, none of which is a double point of $\pi_R(\gamma)$.
+  \item[(G2)] $z_R : S^1_L \to \R$ is non-constant with finitely many critical points and pairwise distinct critical values $Z_{\mathrm{crit}}$.
+  \item[(G3)] All $h_0(R, t)$ grid-crossing heights $\{z_R(s_k)\}$ are pairwise distinct and disjoint from $Z_{\mathrm{crit}}$.
+\end{enumerate}
+Moreover, there exists $(R, t) \in SO(3) \times [0, a)^2$ satisfying (G1), (G2), (G3), and
+\begin{enumerate}
+  \item[(G4)] $h_0(R, t) \le \lfloor L/a \rfloor$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $U := (S^1_L \times S^1_L) \setminus \Delta$ for the connected open off-diagonal annulus, and set $v(s_1, s_2) := \gamma(s_2) - \gamma(s_1) \ne 0$ on $U$.
+
+\emph{Proof of (G2) for almost every $e_3 \in S^2$.}
+Because $\gamma$ is real-analytic and non-planar, $z_R(s) = \gamma(s) \cdot e_3$ is non-constant real-analytic for every $e_3 \in S^2$, so $z_R'(s) = T(s) \cdot e_3$ has finitely many zeros. If $z_R$ has two distinct critical points $s_1 \ne s_2$ with $z_R(s_1) = z_R(s_2)$, then $e_3$ is orthogonal to $T(s_1)$, $T(s_2)$, and $v(s_1, s_2)$. Partition $U = U_1 \cup U_2 \cup U_3$ as follows:
+\begin{itemize}
+  \item On $U_1 := \{(s_1, s_2) \in U : T(s_1) \times T(s_2) \ne 0\}$, orthogonality forces both $e_3 = \pm \Phi_1(s_1, s_2) := \pm (T(s_1) \times T(s_2))/|T(s_1) \times T(s_2)|$ and $F(s_1, s_2) := \det(v(s_1, s_2), T(s_1), T(s_2)) = 0$. Expanding in $h$ around $(s_1, s_1)$ gives
+  \[
+    F(s_1, s_1 + h) = -\frac{h^4}{12}\,\det\bigl(T(s_1), T'(s_1), T''(s_1)\bigr) + O(h^5).
+  \]
+  If $F \equiv 0$, then $\det(T, T', T'') \equiv 0$ everywhere on $S^1_L$. On any nonempty open interval where $T' \ne 0$, the binormal $(T \times T')/|T'|$ is constant, so $\gamma$ lies in a single plane on that interval and hence everywhere by real-analyticity, contradicting non-planarity. Thus $F \not\equiv 0$ on connected $U$. By Lemma~\ref{lem:analytic-zero}, $F^{-1}(0) \cap U_1$ is covered by countably many smooth one-dimensional submanifolds of $U_1$, so its image $\pm\Phi_1(F^{-1}(0) \cap U_1)$ has measure zero in $S^2$.
+  \item On $U_2 := \{(s_1, s_2) \in U : T(s_1) \times T(s_2) = 0 \text{ and } T(s_1) \times v(s_1, s_2) \ne 0\}$, orthogonality forces $e_3 = \pm \Phi_2(s_1, s_2) := \pm (T(s_1) \times v(s_1, s_2))/|T(s_1) \times v(s_1, s_2)|$. Since $\gamma$ is closed, $T$ is non-constant, so $G_2(s_1, s_2) := |T(s_1) \times T(s_2)|^2 \not\equiv 0$ on $U$. By Lemma~\ref{lem:analytic-zero}, $U_2 \subset G_2^{-1}(0)$ is covered by countably many smooth one-dimensional submanifolds of the open set $\{T(s_1) \times v \ne 0\}$, so $\pm\Phi_2(U_2)$ has measure zero in $S^2$.
+  \item On $U_3 := \{(s_1, s_2) \in U : T(s_1) \times T(s_2) = 0 \text{ and } T(s_1) \times v(s_1, s_2) = 0\}$, let $F_0 := \{s \in S^1_L : T'(s) = 0\}$, which is finite because $\gamma$ is non-linear and real-analytic. We claim that $U_3' := U_3 \setminus ((F_0 \times S^1_L) \cup (S^1_L \times F_0))$ has no accumulation point in $U$. Indeed, if $(s_1^{(k)}, s_2^{(k)}) \in U_3$ converges to $(s_1^*, s_2^*) \in U$ with $(s_1^{(k)}, s_2^{(k)}) \ne (s_1^*, s_2^*)$, then $(s_1^*, s_2^*) \in U_3$ by continuity, so $T(s_2^*) = \pm T(s_1^*)$ and $v(s_1^*, s_2^*) = \lambda_* T(s_1^*)$ with $\lambda_* \ne 0$. Passing to a subsequence with unit limiting displacement $(\alpha, \beta) \in S^1$, differentiating $\Psi_1(s_1, s_2) := v(s_1, s_2) \times T(s_1) = 0$ along $(\alpha, \beta)$ at $(s_1^*, s_2^*)$ gives
+  \[
+    \bigl(\beta T(s_2^*) - \alpha T(s_1^*)\bigr) \times T(s_1^*) + \alpha\,v(s_1^*, s_2^*) \times T'(s_1^*) = 0,
+  \]
+  and since the first term vanishes, $\alpha \lambda_* (T(s_1^*) \times T'(s_1^*)) = 0$. As $T \perp T'$, this forces $\alpha = 0$ or $T'(s_1^*) = 0$. The symmetric calculation with $v \times T(s_2) = 0$ forces $\beta = 0$ or $T'(s_2^*) = 0$. Because $(\alpha, \beta) \ne (0, 0)$, either $s_1^* \in F_0$ or $s_2^* \in F_0$. Thus $U_3'$ is discrete in $U$ and hence countable. Since $T(s_1) = \pm T(s_2) \in \pm T(F_0)$ on $U_3 \setminus U_3'$, the direction set $\{T(s_1) : (s_1, s_2) \in U_3\}$ is countable, so the directions $e_3 \perp T(s_1)$ form a countable union of great circles in $S^2$, which has measure zero.
+\end{itemize}
+Combining the three strata proves (G2) for almost every $e_3 \in S^2$.
+
+\emph{Finitely many double points for almost every $e_3 \in S^2$.}
+Consider the smooth secant map $\Gamma : U \to S^2$, $\Gamma(s_1, s_2) = v(s_1, s_2)/|v(s_1, s_2)|$. By Sard's theorem, almost every $e_3 \in S^2$ is a regular value of $\Gamma$ outside the measure-zero image $\pm T(S^1_L)$. For every such $e_3$, the preimage $\Gamma^{-1}(\{\pm e_3\})$ is a zero-dimensional submanifold of $U$ with no accumulation point on $\Delta$ (which would force $e_3 \in \pm T(S^1_L)$), hence is finite. Thus $\pi_R(\gamma)$ has finitely many double points for almost every $e_3 \in S^2$.
+
+\emph{Proof of (G1) and (G3) for almost every $(R, t)$.}
+Fix any $e_3 \in S^2$ satisfying (G2) and having finitely many double points of $\pi_R(\gamma)$. Parametrize the fiber of $SO(3)$ over $e_3$ by the rotation angle $\theta \in S^1$ of $(e_1(\theta), e_2(\theta))$ in $e_3^\perp$. For each fixed $\theta \in S^1$:
+\begin{itemize}
+  \item Grid vertices are avoided for almost every $t \in [0, a)^2$, since the image of $s \mapsto \pi_R(\gamma(s)) \bmod a\Z^2$ in $(\R/a\Z)^2$ has measure zero.
+  \item Transversality fails only when $t_1 \bmod a$ is a critical value of $x_R$ or $t_2 \bmod a$ is a critical value of $y_R$, a finite set of lines in $[0, a)^2$.
+  \item Double points of $\pi_R(\gamma)$ and points of the finite set $z_R^{-1}(Z_{\mathrm{crit}})$ lie on $\Sigma_{a, t}$ only for a finite union of horizontal and vertical lines in $[0, a)^2$.
+\end{itemize}
+It remains to rule out two distinct crossings $s_1 \ne s_2$ on $\Sigma_{a, t}$ with $z_R(s_1) = z_R(s_2)$. Set $D_z := \{(s_1, s_2) \in U : z_R(s_1) = z_R(s_2)\}$. Because (G2) holds for $e_3$, at every point of $D_z$ at least one of $z_R'(s_1), z_R'(s_2)$ is nonzero, so $D_z$ is a smooth one-dimensional real-analytic submanifold of $U$. If $x_R(s_1) \equiv t_1 \pmod a$ and $y_R(s_2) \equiv t_2 \pmod a$ (or vice versa), then $t \bmod a\Z^2$ lies in the image of the one-manifold $D_z$ under a smooth map into $(\R/a\Z)^2$, which has measure zero for every $\theta$. If instead $x_R(s_1) \equiv x_R(s_2) \equiv t_1 \pmod a$, then for some $k \in \Z$, $(s_1, s_2, \theta)$ belongs to the set
+\[
+  E_k := \bigl\{(p, \theta) \in D_z \times S^1 : v(p) \cdot e_1(\theta) = k a\bigr\}.
+\]
+For every $p = (s_1, s_2) \in D_z$, since $v(p) \ne 0$ and $v(p) \cdot e_3 = 0$, the projection of $v(p)$ onto $e_3^\perp$ is nonzero, so $\theta \mapsto v(p) \cdot e_1(\theta)$ is non-constant on every connected component of the two-dimensional real-analytic manifold $D_z \times S^1$. By Lemma~\ref{lem:analytic-zero}, $E_k$ is covered by countably many smooth one-dimensional submanifolds of $D_z \times S^1$, so its image in $S^1 \times (\R/a\Z)$ under $(p, \theta) \mapsto (\theta, x_\theta(s_1) \bmod a)$ has measure zero. Taking the union over $k \in \Z$, and repeating symmetrically for $y_\theta$, Fubini's theorem implies that (G1), (G2), and (G3) hold on a full-measure subset $\mathcal{G} \subset SO(3) \times [0, a)^2$.
+
+\emph{Proof of (G4) by Crofton averaging.}
+Applying the coarea formula (Banach's indicatrix) to $x_R$ and $y_R$ for fixed $R \in SO(3)$ and integrating against Haar probability measure $\dd R$ on $SO(3)$ gives
+\begin{align*}
+  \int_{SO(3)} \frac{1}{a^2} \int_{[0, a)^2} h_0(R, t) \dd t \dd R
+  &= \frac{1}{a} \int_0^L \int_{SO(3)} \bigl(|T(s) \cdot e_1| + |T(s) \cdot e_2|\bigr) \dd R \dd s \\
+  &= \frac{1}{a} \int_0^L \left(\frac{1}{2} + \frac{1}{2}\right) \dd s
+  = \frac{L}{a},
+\end{align*}
+because $\int_{S^2} |u \cdot v| \dd\sigma(v) = \frac{1}{2}$ for every unit vector $u \in S^2$ (with normalized area $\sigma(S^2) = 1$). Since $\mathcal{G}$ has full measure and $h_0$ is integer-valued, there exists $(R, t) \in \mathcal{G}$ with $h_0(R, t) \le \lfloor L/a \rfloor$.
+\end{proof}
+
+From now on, fix $(R, t)$ from Lemma~\ref{lem:crofton} and apply a rigid motion of $\R^3$ so that $R = I$ and $t = (0, 0)$. The grid skeleton is $\Sigma_a = a\Z \times \R \cup \R \times a\Z$, and the closed grid squares are $\Omega_{i, j} = [ia, (i+1)a] \times [ja, (j+1)a]$ for $w = (i, j) \in \Z^2$.
+
+\section{Column non-return and monotone passes}\label{sec:monotone}
+
+Before performing chord replacements inside grid columns $\Omega_w \times \R$, we rule out the possibility that a long chord-replaced arc can return to its starting height inside a single column. This single lemma guarantees both that the grid-crossing count never drops to zero in Stage A and that every same-height pair inside a pass in Stage B has its shorter arc lying inside that pass.
+
+\begin{lemma}[Column Non-Return Lemma]\label{lem:non-return}
+Let $\gamma : S^1_L \to \R^3$ be a smooth unit-speed embedding with $\Thi(\gamma) = 1$. Fix $a \in (0, \sqrt{2})$, set $r = a/\sqrt{2} < 1$ and $\delta = 2\arcsin(r) < \pi$, and assume $L > 4\delta$. Let $\mathcal{I}$ be any finite collection of pairwise disjoint closed subarcs $I = [u_I, v_I] \subset S^1_L$ of length at most $\delta$ such that for each $I \in \mathcal{I}$, both endpoints $\gamma(u_I)$ and $\gamma(v_I)$ lie in $\intr(\Omega_{w_I}) \times \{z_I\}$ for a single grid square $\Omega_{w_I}$, and the heights $\{z_I : I \in \mathcal{I}\}$ are pairwise distinct. Write $z_{\mathcal{I}}(s) := z(\gamma_{\mathcal{I}}(s))$. Then there is no closed subarc $A = [u, v] \subset S^1_L$ (allowing $A = S^1_L$, identified with $[u, u + L]$) of length $M := |A| \ge L - \delta$ such that $\gamma_{\mathcal{I}}(A) \subset \Omega_w \times \R$ for a single grid square $\Omega_w$ and $z_{\mathcal{I}}(u) = z_{\mathcal{I}}(v)$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that such a subarc $A$ exists. Parametrize $A$ by $s \in [0, M]$ via $u + s \pmod L$, and set $f(s) := z_{\mathcal{I}}(u + s)$. Then $f$ is continuous on $[0, M]$ with $f(0) = f(M)$. Define the continuous function
+\[
+  g(s) := f(s + M/2) - f(s), \qquad s \in [0, M/2].
+\]
+Since $g(M/2) = f(M) - f(M/2) = f(0) - f(M/2) = -g(0)$, the intermediate value theorem yields $s_0 \in [0, M/2]$ with $f(s_0) = f(s_0 + M/2) =: y$. Set $s_1 := u + s_0 \pmod L$ and $s_2 := u + s_0 + M/2 \pmod L$ in $S^1_L$. Because $M \le L$, we have $M/2 \le L - M/2$, and therefore
+\[
+  d_{S^1_L}(s_1, s_2) = \frac{M}{2} \ge \frac{L - \delta}{2} > \frac{3}{2}\delta > \delta.
+\]
+
+Both $s_1$ and $s_2$ cannot lie in $\bigcup_{I \in \mathcal{I}} I$. Indeed, if $s_1 \in I_1 \in \mathcal{I}$ and $s_2 \in I_2 \in \mathcal{I}$, then $z_{I_1} = y = z_{I_2}$. Since the heights $\{z_I\}$ are pairwise distinct, this forces $I_1 = I_2$, whence $|I_1| \ge d_{S^1_L}(s_1, s_2) > \frac{3}{2}\delta > \delta$, contradicting $|I_1| \le \delta$.
+
+Relabeling $s_1$ and $s_2$ if needed, we may assume $q := s_2 \notin \bigcup_{I \in \mathcal{I}} I$, so $\gamma(q) = \gamma_{\mathcal{I}}(q) \in \Omega_w \times \{y\}$. We define a second original parameter $p \in S^1_L$ with $\gamma(p) \in \Omega_w \times \{y\}$ as follows:
+\begin{itemize}
+  \item If $s_1 \notin \bigcup_{I \in \mathcal{I}} I$, set $p := s_1$. Then $d_{S^1_L}(p, q) = M/2 > \frac{3}{2}\delta > \delta$.
+  \item If $s_1 \in I = [u_I, v_I] \in \mathcal{I}$, then $\gamma_{\mathcal{I}}(s_1)$ lies in both $\intr(\Omega_{w_I}) \times \{z_I\}$ (by convexity of $\intr(\Omega_{w_I})$) and $\Omega_w \times \{y\}$. Because the interiors of distinct grid squares are disjoint, $w_I = w$ and $z_I = y$, so both original endpoints $\gamma(u_I)$ and $\gamma(v_I)$ lie in $\intr(\Omega_w) \times \{y\}$. Let $p \in \{u_I, v_I\}$ be the endpoint closer to $s_1$ along $I$, so $d_{S^1_L}(p, s_1) \le |I|/2 \le \delta/2$. By the triangle inequality on $S^1_L$,
+  \[
+    d_{S^1_L}(p, q)
+    \ge d_{S^1_L}(s_1, q) - d_{S^1_L}(p, s_1)
+    \ge \frac{L - \delta}{2} - \frac{\delta}{2}
+    = \frac{L}{2} - \delta
+    > \delta,
+  \]
+  using $L > 4\delta$.
+\end{itemize}
+In both cases, $\gamma(p)$ and $\gamma(q)$ lie in $\Omega_w \times \{y\}$, so $|\gamma(p) - \gamma(q)| \le \diam(\Omega_w) = 2r < 2$. By Lemma~\ref{lem:sep}(3), $d_{S^1_L}(p, q) \le \delta$, contradicting $d_{S^1_L}(p, q) > \delta$.
+\end{proof}
+
+Observe that for any nontrivial knot $K$, Lemma~\ref{lem:analytic} gives $L > 4\pi > 4\delta$ for every $a \in (0, \sqrt{2})$, so Lemma~\ref{lem:non-return} applies throughout $(0, \sqrt{2})$.
+
+\begin{proposition}[Disjoint slabs and monotone passes]\label{prop:monotone}
+Under the hypotheses of Lemma~\ref{lem:crofton} and $L > 4\delta$, there exists a finite collection $\mathcal{I}^*$ of closed subarcs of $S^1_L$ with pairwise disjoint open interiors, each of length at most $\delta < \pi$, such that the chord-replaced curve $\gamma^* := \gamma_{\mathcal{I}^*}$ satisfies:
+\begin{enumerate}
+  \item $\gamma^*$ is embedded and ambient isotopic to $\gamma$ (by Lemma~\ref{lem:chord-tube}).
+  \item $\pi(\gamma^*)$ crosses $\Sigma_a$ transversely at a nonempty subset of the original crossings $\{s_k\}$, with even crossing count $h \in [2, h_0]$ and $h \le \lfloor L/a \rfloor$.
+  \item In every square $\Omega_w$, the passes (connected components of $\gamma^* \cap (\Omega_w \times \R)$) occupy pairwise disjoint closed $z$-intervals $[m_i, M_i]$.
+  \item On every pass $\alpha_i : [t_0, t_1] \to \Omega_w \times [m_i, M_i]$, the height function $z \circ \alpha_i$ is monotone (strictly monotone outside the chords of $\mathcal{I}^*$) with $z(\alpha_i(t_0)) \ne z(\alpha_i(t_1))$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We build $\mathcal{I}^*$ in two stages, always using chords whose endpoints are original points of $\gamma$.
+
+\emph{Stage A (eliminating cross-pass $z$-overlaps).}
+Maintain a finite collection $\mathcal{I}$ of pairwise disjoint closed subarcs $I = [u_I, v_I] \subset S^1_L$ of length at most $\delta$ such that:
+\begin{enumerate}
+  \item[(A1)] for each $I \in \mathcal{I}$, $\gamma(u_I), \gamma(v_I) \in \intr(\Omega_{w_I}) \times \{z_I\}$ for a single square $\Omega_{w_I}$, and
+  \item[(A2)] the chord heights $\{z_I : I \in \mathcal{I}\}$ are pairwise distinct and disjoint from $\{z(s_k)\} \cup Z_{\mathrm{crit}}$.
+\end{enumerate}
+Initialize $\mathcal{I} = \emptyset$. By Lemma~\ref{lem:non-return} applied to $A = S^1_L$, at every step the curve $\gamma_{\mathcal{I}}$ cannot lie inside a single column $\Omega_w \times \R$, so its grid-crossing count $h(\gamma_{\mathcal{I}})$ is strictly positive (and even because the grid graph $\Z^2$ is bipartite).
+
+Suppose some square $\Omega_w$ contains two distinct passes $P_1, P_2$ of $\gamma_{\mathcal{I}}$ whose closed $z$-intervals $[m_1, M_1]$ and $[m_2, M_2]$ intersect. Every endpoint of $[m_1, M_1]$ or $[m_2, M_2]$ is attained either at a grid crossing (height in $\{z(s_k)\}$), an interior critical point of $z$ on $\gamma$ (height in $Z_{\mathrm{crit}}$), or a Stage-A chord (height in $\{z_I\}$). By (G2), (G3), and (A2), all these heights are pairwise distinct, so $[m_1, M_1]$ and $[m_2, M_2]$ cannot share only a boundary point ($M_1 \ne m_2$ and $M_2 \ne m_1$). Hence $[m_1, M_1] \cap [m_2, M_2]$ contains a nondegenerate open interval.
+
+Choose $z^* \in \intr([m_1, M_1] \cap [m_2, M_2])$ avoiding the finite set $\{z(s_k)\} \cup Z_{\mathrm{crit}} \cup \{z_I : I \in \mathcal{I}\}$. By the intermediate value theorem, pick $a \in P_1$ and $b \in P_2$ (viewed as parameters in $S^1_L$) with $z_{\mathcal{I}}(a) = z_{\mathcal{I}}(b) = z^*$. Because $z^* \notin \{z(s_k)\} \cup \{z_I\}$, neither $a$ nor $b$ is a grid crossing or lies in $\bigcup_{I \in \mathcal{I}} I$. Thus $\gamma(a)$ and $\gamma(b)$ are original points of $\gamma$ in $\intr(\Omega_w) \times \{z^*\}$. Since $|\gamma(a) - \gamma(b)| \le \diam(\Omega_w) = 2r < 2$, Lemma~\ref{lem:sep}(3) gives $d_{S^1_L}(a, b) \le \delta < \pi$. Let $I_{\mathrm{new}} \subset S^1_L$ be the shorter closed arc joining $a$ and $b$.
+
+Because $a, b \notin \bigcup_{I \in \mathcal{I}} I$, every $I \in \mathcal{I}$ is either strictly disjoint from $I_{\mathrm{new}}$ or contained in $I_{\mathrm{new}}$. Update $\mathcal{I}$ to $(\mathcal{I} \setminus \{I \in \mathcal{I} : I \subset I_{\mathrm{new}}\}) \cup \{I_{\mathrm{new}}\}$. Invariants (A1) and (A2) are preserved. Because $a$ and $b$ belonged to distinct passes of $\gamma_{\mathcal{I}}$ in $\Omega_w$, $I_{\mathrm{new}}$ must exit $\Omega_w$ and re-enter $\Omega_w$, so it contains at least two grid crossings of $\gamma_{\mathcal{I}}$. Replacing $I_{\mathrm{new}}$ by the horizontal chord $\overline{\gamma(a)\gamma(b)} \subset \intr(\Omega_w) \times \{z^*\}$ therefore decreases $h(\gamma_{\mathcal{I}})$ by at least $2$.
+
+Hence Stage A terminates after at most $h_0/2$ steps at a collection $\mathcal{I}$ for which $h := h(\gamma_{\mathcal{I}}) \in [2, h_0]$ and the closed pass $z$-intervals in every square $\Omega_w$ are pairwise disjoint.
+
+\emph{Stage B (within-pass lower monotone envelope).}
+Let $\alpha : [t_0, t_1] \to \Omega_w \times [m, M]$ be any pass of $\gamma_{\mathcal{I}}$ after Stage A, where $t_0, t_1$ are original grid-crossing parameters with $z(t_0) \ne z(t_1)$ by (G3). Reversing the parametrization of $[t_0, t_1]$ if needed, assume $z(t_0) < z(t_1)$, and write $z_\alpha(s) := z_{\mathcal{I}}(s)$ on $[t_0, t_1]$.
+\begin{enumerate}
+  \item Set $b_* := \max\{s \in [t_0, t_1] : z_\alpha(s) \le z(t_0)\}$. By continuity and $z(t_0) < z(t_1)$, we have $b_* < t_1$ and $z_\alpha(b_*) = z(t_0)$. Because $z(t_0) \notin \{z_I : I \in \mathcal{I}\}$, $b_*$ is an original parameter outside $\bigcup_{I \in \mathcal{I}} I$, and by (G3) it cannot be another grid crossing, so $\gamma(b_*) \in \intr(\Omega_w) \times \{z(t_0)\}$ whenever $b_* > t_0$. In that case, $|\gamma(t_0) - \gamma(b_*)| \le 2r < 2$, so Lemma~\ref{lem:sep}(3) gives $d_{S^1_L}(t_0, b_*) \le \delta$. The shorter arc of length at most $\delta$ on $S^1_L$ must be $[t_0, b_*] \subset \alpha$, because otherwise the subarc $[t_0, b_*]$ would have length $L - d_{S^1_L}(t_0, b_*) \ge L - \delta$, contradicting Lemma~\ref{lem:non-return}. Record $J_0 := [t_0, b_*]$ when $b_* > t_0$.
+  \item On $[b_*, t_1]$, $z_\alpha(s) \ge z(t_0)$ everywhere with $z_\alpha(b_*) = z(t_0) < z(t_1)$. Define the lower monotone envelope
+  \[
+    g(s) := \inf_{t \in [s, t_1]} z_\alpha(t), \qquad s \in [b_*, t_1].
+  \]
+  Then $g$ is continuous and non-decreasing, with $g(b_*) = z(t_0)$, $g(t_1) = z(t_1)$, and $g \le z_\alpha$. Consider the open set $U_\alpha := \{s \in (b_*, t_1) : g(s) < z_\alpha(s)\}$. On any connected component $(a_j, b_j)$ of $U_\alpha$, $g$ is constant with value $z_\alpha(a_j) = z_\alpha(b_j) < z_\alpha(s)$ for all $s \in (a_j, b_j)$. Consequently, $b_j$ cannot lie in $(u_I, v_I]$ for any Stage-A chord $I = [u_I, v_I] \in \mathcal{I}$ (on which $z_\alpha$ is constant). Thus each right endpoint $b_j$ is either $t_1$, a local minimum of $z$ on an original arc of $\gamma$ (hence in the finite set $\Crit(z)$), or the left endpoint $u_I$ of a Stage-A chord $I \in \mathcal{I}$. Since $\{t_1\} \cup \Crit(z) \cup \{u_I : I \in \mathcal{I}\}$ is finite, $U_\alpha$ has finitely many connected components $(a_1, b_1), \dots, (a_q, b_q)$.
+  \item For each component $(a_j, b_j)$, $b_j$ is an original parameter of $\gamma$ with $\gamma(b_j) \in \Omega_w$ (and $\gamma(b_j) \in \intr(\Omega_w)$ unless $b_j = t_1$). Moreover, $a_j$ cannot lie in $\bigcup_{I \in \mathcal{I}} I$. Indeed, if $b_j \in \{t_1\} \cup \Crit(z)$, then $z_\alpha(a_j) = z_\alpha(b_j) \notin \{z_I : I \in \mathcal{I}\}$ by (A2). If instead $b_j = u_I$ for some $I = [u_I, v_I] \in \mathcal{I}$, then $z_\alpha(a_j) = z_I$ cannot equal $z_{I'}$ for any $I' \ne I$ by (A2), and $a_j < b_j = u_I$ puts $a_j \notin I$. Hence $\gamma(a_j) \in \intr(\Omega_w) \times \{z_\alpha(b_j)\}$ is also an original point of $\gamma$. By Lemma~\ref{lem:sep}(3) and Lemma~\ref{lem:non-return} (exactly as for $J_0$), the subarc $J_j := [a_j, b_j] \subset \alpha$ has length $b_j - a_j \le \delta < \pi$.
+  \item The closed subarcs $J_0$ (if present) and $J_1, \dots, J_q$ have pairwise disjoint open interiors, and their endpoints lie outside $\bigcup_{I \in \mathcal{I}} \intr(I)$ (with $b_j = u_I$ touching $I$ only at its left endpoint). Discard every Stage-A chord $I \in \mathcal{I}$ whose open interior is contained in $J_0 \cup \bigcup_{j=1}^q J_j$, and adjoin $J_0$ (if present) and $J_1, \dots, J_q$.
+\end{enumerate}
+
+Apply Stage B to every pass of $\gamma_{\mathcal{I}}$ to form the final collection $\mathcal{I}^*$. Adjacent passes meeting at a grid crossing $t_0$ may share $t_0$ as a chord endpoint, which still leaves all open interiors of subarcs in $\mathcal{I}^*$ pairwise disjoint, matching Lemma~\ref{lem:chord-tube}. By convexity of $\Omega_w$, every open chord of Stage B lies strictly in $\intr(\Omega_w)$ (since at least one of its endpoints lies in $\intr(\Omega_w)$), so no new crossings with $\Sigma_a$ are introduced and all $h$ crossings remain transverse. On each pass $\alpha$, the resulting height equals $z(t_0)$ on $[t_0, b_*]$ and $g(s)$ on $[b_*, t_1]$, which is monotone with range $[z(t_0), z(t_1)] \subset [m, M]$. Thus the pass $z$-intervals in every square $\Omega_w$ remain pairwise disjoint.
+\end{proof}
+
+\section{Straightening, flattening, and the interlocking 2-comb open book}\label{sec:openbook}
+
+\begin{proposition}[Bipartite 2-comb open-book theorem]\label{prop:openbook}
+The curve $\gamma^*$ of Proposition~\ref{prop:monotone} is ambient isotopic to an open-book arc presentation with $h$ pages and $h$ binding points. In particular,
+\[
+  \alpha(K) \le h.
+\]
+\end{proposition}
+
+\begin{proof}
+We proceed in four steps.
+
+\emph{Step 1: Polygonal subdivision via Lemma~\ref{lem:chord-tube}.}
+Refine $\mathcal{I}^*$ to a partition $\mathcal{P}$ of $S^1_L$ into closed subarcs with pairwise disjoint open interiors by taking all intervals of $\mathcal{I}^*$ together with a finite subdivision of each smooth complementary arc of $S^1_L \setminus \bigcup_{J \in \mathcal{I}^*} J$ that includes all $h$ grid-crossing parameters $\{s_k\}$ as vertices and ensures every new subarc has length less than $\pi$ and lies within a single grid square $\Omega_w$. By Lemma~\ref{lem:chord-tube}, the inscribed polygon $P_0 := \gamma_{\mathcal{P}}$ is embedded and ambient isotopic to $\gamma$ (hence to $\gamma^*$). By convexity of $\Omega_w$, every edge of $P_0$ stays inside its grid square $\Omega_w$ (and strictly inside $\intr(\Omega_w)$ except at the $h$ grid-crossing vertices $s_k$). Because $z$ was strictly monotone on each smooth complementary arc of $\gamma^*$, each pass of $P_0$ in $\Omega_w$ remains monotone in $z$ with the exact same endpoint heights $z(t_0) \ne z(t_1)$ and pairwise disjoint pass $z$-intervals $[m_i, M_i]$.
+
+\emph{Step 2: Shrinking squares, straightening, and flattening.}
+For $\varepsilon > 0$, define the shrunk closed squares
+\[
+  H_{i, j} := \bigl[ia + \varepsilon,\, (i+1)a - \varepsilon\bigr] \times \bigl[ja + \varepsilon,\, (j+1)a - \varepsilon\bigr] \subset \intr(\Omega_{i, j}).
+\]
+Choose $\varepsilon > 0$ small enough that all vertices of $P_0$ other than the $h$ grid crossings $\{s_k\}$ lie strictly inside $\bigcup_w \intr(H_w)$, and each pair of edges incident to a crossing $s_k$ exits the two adjacent shrunk squares at points $p_k^-, p_k^+$ forming a simple two-segment exterior arc $\beta_k = [p_k^-, s_k] \cup [s_k, p_k^+]$ outside $\bigcup_w \intr(H_w)$, such that:
+\begin{itemize}
+  \item the $h$ planar projections $\pi(\beta_1), \dots, \pi(\beta_h)$ are pairwise disjoint simple arcs avoiding all grid corners, and
+  \item on each pass $\alpha_i$ inside $H_w$, the two boundary points on $\partial H_w$ have distinct planar projections (by (G1)) and distinct heights $\tilde m_i < \tilde M_i$ (with $[\tilde m_i, \tilde M_i] \subset [m_i, M_i]$ still pairwise disjoint inside $H_w$).
+\end{itemize}
+
+We now deform $P_0$ through embedded polygons in three piecewise-linear stages:
+\begin{enumerate}
+  \item[(a)] \emph{Strict monotonization.} Inside each slab $H_w \times [\tilde m_i, \tilde M_i]$, parametrize the polygonal pass by $u \in [0, 1]$ proportional to arc length, keep planar coordinates and endpoints fixed, and linearly interpolate vertex heights from $z(u)$ to the strictly increasing linear function $z_{\mathrm{lin}}(u) := \tilde m_i + u(\tilde M_i - \tilde m_i)$. For every $\tau \in (0, 1]$, $(1 - \tau)z(u) + \tau z_{\mathrm{lin}}(u)$ is strictly increasing, so no self-intersection occurs.
+  \item[(b)] \emph{Planar straightening.} Keeping $z = z_{\mathrm{lin}}(u)$ fixed inside each $H_w \times [\tilde m_i, \tilde M_i]$, linearly interpolate planar coordinates rel endpoints to the straight segment $\pi_{\mathrm{chord}}(u) = (1 - u)\pi(0) + u\pi(1) \subset H_w$ (by convexity of $H_w$). Strict monotonicity in $z$ prevents self-intersections throughout the isotopy.
+  \item[(c)] \emph{Flattening to pairwise distinct heights.} Choose pairwise distinct heights $H_{w, i} \in (\tilde m_i, \tilde M_i)$ across all passes in all visited squares ($h$ distinct real numbers in total). Inside each $H_w \times [\tilde m_i, \tilde M_i]$, keep the simple planar segment $\pi_{\mathrm{chord}}$ fixed and linearly interpolate heights from $z_{\mathrm{lin}}(u)$ to the constant height $H_{w, i}$ (collision-free since the slabs $H_w \times [\tilde m_i, \tilde M_i]$ are disjoint). Simultaneously, on each exterior arc $\beta_k = [p_k^-, s_k] \cup [s_k, p_k^+]$, keep $\pi(\beta_k)$ fixed and linearly interpolate vertex heights so endpoints match the moving heights on $\partial H_w$ and the midpoint $s_k$ moves to their average (collision-free because $\pi(\beta_1), \dots, \pi(\beta_h)$ are pairwise disjoint outside $\bigcup_w \intr(H_w)$).
+\end{enumerate}
+By the piecewise-linear isotopy extension theorem \cite{Hudson1969}, the resulting embedded polygon $P^*$ is ambient isotopic to $P_0$.
+
+\emph{Step 3: Interlocking 2-comb contraction.}
+Translate the grid indices if necessary so that all visited squares of $P^*$ lie inside the finite square block $R_M = \{\Omega_{i, j} : 0 \le i, j \le M - 1\}$. Color $\Omega_{i, j}$ \emph{Black} if $i + j$ is even and \emph{White} if $i + j$ is odd. Along each NE-SW diagonal $i - j = d$, the parity of $i + j = 2j + d$ is constant. Moreover, at any interior grid vertex $(p a, q a)$:
+\begin{itemize}
+  \item If $p - q$ is even, the SW square $\Omega_{p-1, q-1}$ and NE square $\Omega_{p, q}$ are both Black (both on diagonal $i - j = p - q$), while the NW and SE squares are White on distinct odd diagonals $p - q \pm 1$.
+  \item If $p - q$ is odd, the SW and NE squares are both White (on diagonal $p - q$), while the NW and SE squares are Black on distinct even diagonals.
+\end{itemize}
+Join the Black shrunk squares along each even diagonal $i - j = 2k$ by thin diagonal bridges passing through their shared grid corners, and connect the NE ends of all even diagonals along a spine lying just outside the top and right edges of $R_M$ (inside $\{x > 0, y > 0\} \setminus [0, Ma]^2$) to form an embedded tree $T_A \subset \R^2$. Symmetrically, join the White shrunk squares along each odd diagonal $i - j = 2k + 1$ through their shared grid corners, and connect the SW ends of all odd diagonals along a spine lying just outside the bottom and left edges of $R_M$ (inside $\{x < Ma, y < Ma\} \setminus [0, Ma]^2$) to form an embedded tree $T_B \subset \R^2$ (see Figure~\ref{fig:2comb}(a)).
+
+By the vertex parity check above and the separation of the two spines at the NW and SE corners of $R_M$, the trees $T_A$ and $T_B$ are disjoint. Because all $h$ exterior crossing arcs $\pi(\beta_k)$ cross grid edges away from grid vertices, sufficiently thin closed regular neighborhoods $D_A = N(T_A)$ (containing all Black shrunk squares $H_a$) and $D_B = N(T_B)$ (containing all White shrunk squares $H_b$) are disjoint closed topological disks in $\R^2$ whose interiors are disjoint from $\bigcup_{k=1}^h \pi(\beta_k)$.
+
+Because every grid edge separates a Black square from a White square, $h = 2N$ is even:
+\begin{itemize}
+  \item $D_A$ contains $N$ flat horizontal simple arcs $\alpha_1^A, \dots, \alpha_N^A$ at pairwise distinct heights $H_1^A < \dots < H_N^A$.
+  \item $D_B$ contains $N$ flat horizontal simple arcs $\alpha_1^B, \dots, \alpha_N^B$ at pairwise distinct heights $H_1^B < \dots < H_N^B$.
+  \item Outside $\intr(D_A \cup D_B)$, the $h = 2N$ arcs $\pi(\beta_1), \dots, \pi(\beta_h)$ are pairwise disjoint simple arcs properly embedded in $\R^2 \setminus \intr(D_A \cup D_B)$, each spanning from $\partial D_A$ to $\partial D_B$.
+\end{itemize}
+
+\emph{Step 4: Standard open book with $h$ pages.}
+Place poles $O_A = (-2, 0)$ and $O_B = (2, 0)$ in $\R^2$, and let $C_\theta$ ($\theta \in (-\pi, \pi)$) be the family of bipolar circular arcs in $\R^2$ from $O_A$ to $O_B$ (with $C_0$ the straight segment and $\theta \to \pm\pi$ approaching $\infty$). Cutting the compact annulus $S^2 \setminus \intr(D_A \cup D_B)$ along the $h$ spanning arcs $\pi(\beta_1), \dots, \pi(\beta_h)$ yields $h$ closed rectangles, exactly one of which contains $\infty$. Ordering $\pi(\beta_1), \dots, \pi(\beta_h)$ cyclically around $\partial D_A$ starting immediately after the rectangle containing $\infty$, the planar configuration $(D_A, D_B, \pi(\beta_1), \dots, \pi(\beta_h))$ is ambiently equivalent by a compactly supported orientation-preserving homeomorphism of $\R^2$, and hence by a compactly supported planar ambient isotopy $\phi_t$ of $\R^2$ (Alexander trick), to $(B(O_A, 1), B(O_B, 1), C_{\theta_1}', \dots, C_{\theta_h}')$, where $-\pi < \theta_1 < \dots < \theta_h < \pi$ and $C_{\theta_m}' := C_{\theta_m} \setminus \intr(B(O_A, 1) \cup B(O_B, 1))$ (Figure~\ref{fig:2comb}(b)). Lifting $\phi_t$ to $(x, y, z) \mapsto (\phi_t(x, y), z)$ yields an ambient isotopy of $\R^3$.
+
+Choose $\nu > 0$ less than half the minimum gap between distinct heights among $\{H_1^A, \dots, H_N^A\}$ and $\{H_1^B, \dots, H_N^B\}$. For each $i \in \{1, \dots, N\}$, the slab $B(O_A, 1) \times [H_i^A - \nu, H_i^A + \nu]$ meets the curve solely in the flat simple arc $\alpha_i^A \subset B(O_A, 1) \times \{H_i^A\}$ connecting two boundary points $C_{\theta_a} \cap \partial B(O_A, 1)$ and $C_{\theta_b} \cap \partial B(O_A, 1)$. By the two-dimensional Schoenflies theorem on $B(O_A, 1)$, there is an ambient isotopy $\psi_t$ of $B(O_A, 1)$ fixing $\partial B(O_A, 1)$ pointwise that carries $\alpha_i^A$ onto the V-shaped union $(C_{\theta_a} \cup C_{\theta_b}) \cap B(O_A, 1)$ meeting at $O_A$. Tapering $\psi_t$ to the identity near $z = H_i^A \pm \nu$ via a bump function in $|z - H_i^A|/\nu$ extends this to an ambient isotopy of $\R^3$ supported inside $B(O_A, 1) \times [H_i^A - \nu, H_i^A + \nu]$.
+
+Performing this slab isotopy simultaneously for all $i = 1, \dots, N$ in $B(O_A, 1)$ and all $j = 1, \dots, N$ in $B(O_B, 1)$ embeds $K$ into the standard open book of $S^3 = \R^3 \cup \{\infty\}$ with unknotted binding circle
+\[
+  A_{\mathrm{bind}} := \bigl(\{O_A\} \times \R\bigr) \cup \bigl(\{O_B\} \times \R\bigr) \cup \{\infty\}
+\]
+and $h$ open half-plane pages $P_{\theta_m} := \intr(C_{\theta_m}) \times \R$ ($m = 1, \dots, h$). Each page $P_{\theta_m}$ intersects the curve in a single simple arc joining $(O_A, H_{i(m)}^A)$ to $(O_B, H_{j(m)}^B)$, and each of the $h = 2N$ binding points $(O_A, H_i^A)$ and $(O_B, H_j^B)$ has degree $2$. This is an arc presentation of $K$ with $h$ pages \cite{Cromwell1995,Cromwell1998}, so $\alpha(K) \le h$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.90]
+  % ===== Panel (a): 4x4 checkerboard with interlocking diagonal combs =====
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    % Checkerboard squares
+    \foreach \i in {0,1,2,3} {
+      \foreach \j in {0,1,2,3} {
+        \pgfmathtruncatemacro{\sqpar}{mod(\i+\j,2)}
+        \ifnum\sqpar=0
+          \fill[blue!10] (\i,\j) rectangle (\i+1,\j+1);
+          \draw[blue!35!black, thin, fill=blue!17] (\i+0.13,\j+0.13) rectangle (\i+0.87,\j+0.87);
+        \else
+          \fill[orange!8] (\i,\j) rectangle (\i+1,\j+1);
+          \draw[orange!60!black, thin, fill=orange!14] (\i+0.13,\j+0.13) rectangle (\i+0.87,\j+0.87);
+        \fi
+      }
+    }
+    % Outer grid lines
+    \draw[gray!55, thin] (0,0) grid (4,4);
+
+    % Black comb T_A (even diagonals i - j = -2, 0, 2) + NE spine
+    \draw[blue!65!black, line width=2.2pt, line cap=round, line join=round]
+      (0.5,2.5) -- (1.5,3.5) -- (1.5,4.45) -- (4.45,4.45) -- (4.45,1.5) -- (3.5,1.5);
+    \draw[blue!65!black, line width=2.2pt, line cap=round]
+      (0.5,0.5) -- (3.5,3.5) -- (3.5,4.45);
+    \draw[blue!65!black, line width=2.2pt, line cap=round]
+      (2.5,0.5) -- (3.5,1.5);
+
+    % White comb T_B (odd diagonals i - j = -3, -1, 1, 3) + SW spine
+    \draw[red!70!black, line width=2.2pt, line cap=round, line join=round]
+      (0.5,3.5) -- (-0.45,3.5) -- (-0.45,-0.45) -- (3.5,-0.45) -- (3.5,0.5);
+    \draw[red!70!black, line width=2.2pt, line cap=round]
+      (2.5,3.5) -- (0.5,1.5) -- (-0.45,1.5);
+    \draw[red!70!black, line width=2.2pt, line cap=round]
+      (3.5,2.5) -- (1.5,0.5) -- (1.5,-0.45);
+
+    % Exterior crossing segments beta_k (avoiding all grid corners)
+    \draw[teal!80!black, line width=1.8pt] (0.87,1.55) -- (1.13,1.55);
+    \draw[teal!80!black, line width=1.8pt] (1.45,1.87) -- (1.45,2.13);
+    \draw[teal!80!black, line width=1.8pt] (1.87,2.45) -- (2.13,2.45);
+    \draw[teal!80!black, line width=1.8pt] (2.55,1.87) -- (2.55,2.13);
+    \draw[teal!80!black, line width=1.8pt] (1.87,1.45) -- (2.13,1.45);
+    \draw[teal!80!black, line width=1.8pt] (2.87,2.55) -- (3.13,2.55);
+
+    % Labels
+    \node[blue!65!black, font=\small] at (3.0,4.82) {$T_A$ (Black comb)};
+    \node[red!70!black, font=\small] at (1.5,-0.84) {$T_B$ (White comb)};
+    \node[teal!75!black, font=\footnotesize, fill=white, fill opacity=0.90, text opacity=1, inner sep=1pt]
+      at (3.00,2.24) {$\beta_k$};
+    \node[font=\small] at (2.0,-1.45) {(a) Interlocking diagonal combs on $R_4$};
+  \end{scope}
+
+  % Arrow between panels
+  \draw[-{Latex[length=2.4mm]}, thick, black!70] (4.95,2.0) -- (6.15,2.0)
+    node[midway, above, font=\small] {$\phi_1$};
+
+  % ===== Panel (b): Bipolar open-book annulus =====
+  \begin{scope}[xshift=9.65cm, yshift=2.0cm]
+    \def\pole{2.05}
+    \def\rad{0.78}
+
+    % Exterior bipolar circular arcs (drawn full length first)
+    \foreach \bend in {64, 38, 14, -14, -38, -64} {
+      \draw[teal!80!black, line width=1.25pt] (-\pole,0) to[bend left=\bend] (\pole,0);
+    }
+
+    % Opaque light-tinted disks covering interior portions
+    \fill[blue!11] (-\pole,0) circle (\rad);
+    \fill[orange!11] (\pole,0) circle (\rad);
+
+    % Exact clipped interior arcs meeting O_A smoothly (zero kink at boundary)
+    \begin{scope}
+      \clip (-\pole,0) circle (\rad);
+      \foreach \bend in {64, 38, 14, -14, -38, -64} {
+        \draw[blue!65!black, line width=1.0pt] (-\pole,0) to[bend left=\bend] (\pole,0);
+      }
+    \end{scope}
+
+    % Exact clipped interior arcs meeting O_B smoothly (zero kink at boundary)
+    \begin{scope}
+      \clip (\pole,0) circle (\rad);
+      \foreach \bend in {64, 38, 14, -14, -38, -64} {
+        \draw[red!70!black, line width=1.0pt] (-\pole,0) to[bend left=\bend] (\pole,0);
+      }
+    \end{scope}
+
+    % Disk boundaries and poles on top
+    \draw[blue!65!black, line width=1.1pt] (-\pole,0) circle (\rad);
+    \draw[red!70!black, line width=1.1pt] (\pole,0) circle (\rad);
+    \fill[blue!65!black] (-\pole,0) circle (2.2pt);
+    \fill[red!70!black] (\pole,0) circle (2.2pt);
+
+    % Clean non-overlapping labels
+    \node[blue!65!black, font=\footnotesize] at (-\pole-0.36, 0.0) {$O_A$};
+    \node[red!70!black, font=\footnotesize] at (\pole+0.36, 0.0) {$O_B$};
+    \node[blue!65!black, font=\small] at (-\pole, -\rad-0.36) {$B(O_A,1)$};
+    \node[red!70!black, font=\small] at (\pole, -\rad-0.36) {$B(O_B,1)$};
+    \node[teal!70!black, font=\small] at (0, 1.82) {$C_{\theta_1}, \dots, C_{\theta_h}$};
+    \node[font=\footnotesize, gray!80!black] at (0, -2.02) {$\infty$ in outer region};
+    \node[font=\small] at (0, -3.45) {(b) Standard open book with $h$ pages};
+  \end{scope}
+\end{tikzpicture}
+\caption{The interlocking 2-comb collapse of Proposition~\ref{prop:openbook}. (a) Even diagonals of Black shrunk squares join through grid vertices into $T_A$, and odd diagonals of White shrunk squares join into $T_B$, avoiding all exterior crossing segments $\beta_k$. (b) A planar isotopy sends $D_A = N(T_A)$ and $D_B = N(T_B)$ to disjoint disks $B(O_A, 1)$ and $B(O_B, 1)$ and maps the $h$ spanning arcs onto $h$ bipolar circular arcs $C_{\theta_m}$, after which each flat arc isotopes inside its horizontal slab to a V-shape meeting the pole $O_A$ or $O_B$.}
+\label{fig:2comb}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $K$ be any nontrivial knot. Fix any $\eta > 0$ and any $a \in (0, \sqrt{2})$. By Lemma~\ref{lem:analytic}, Lemma~\ref{lem:crofton}, Proposition~\ref{prop:monotone}, and Proposition~\ref{prop:openbook},
+\[
+  \alpha(K) \le h \le h_0 \le \frac{L}{a} \le \frac{(1 + \eta)R(K)}{a}.
+\]
+Letting $\eta \to 0^+$ and $a \to \sqrt{2}^-$ proves \eqref{eq:arc-bound}.
+
+Now assume $K$ is a nontrivial alternating knot (prime or composite). By Morton and Beltrami \cite{MortonBeltrami1998}, the $a$-spread of the Kauffman polynomial $F_K(a, z)$ satisfies
+\[
+  \spr_a F_K(a, z) \le \alpha(K) - 2.
+\]
+By Cromwell \cite{Cromwell1998}, extending Thistlethwaite \cite{Thistlethwaite1988} (see also \cite[Theorem~2.3 and Corollary~2.4]{DiaoMorton2024}), every reduced alternating diagram $D$ of $K$ satisfies $\spr_a F_K(a, z) = c(D) = c(K)$. Hence $\alpha(K) \ge c(K) + 2$, and substituting this into \eqref{eq:arc-bound} gives \eqref{eq:alt-bound}.
+\end{proof}
+
+\section{Extensions and sharpness remarks}\label{sec:extensions}
+
+\begin{proof}[Proof of Corollary~\ref{cor:links}]
+Let $L = K_1 \cup \dots \cup K_\mu$ be any link. By heat-kernel smoothing (as in Lemma~\ref{lem:analytic}), adding an arbitrarily small non-planar real-analytic trigonometric perturbation to any planar component, and rescaling to thickness $1$, for every $\eta > 0$ there is a real-analytic unit-speed representative $\gamma = \gamma_1 \cup \dots \cup \gamma_\mu$ with $\Thi(\gamma) = 1$, total length $\sum_{j=1}^\mu L_j \le (1 + \eta)R(L)$, and every component non-planar.
+
+Because $\Thi(\gamma) = 1$, the open unit normal tubes of distinct components are disjoint, so $|\gamma_i(s_1) - \gamma_j(s_2)| \ge 2 > 2r = \diam(\Omega_w)$ for all $i \ne j$ and all $a \in (0, \sqrt{2})$. Thus same-height pairs inside a square $\Omega_w$ always belong to the same component, and Stages A and B act independently on each component. By Fenchel's theorem \cite{Fenchel1929}, every component satisfies $L_j \ge 2\pi$ (and $L_j > 4\pi$ if $K_j$ is knotted by F\'{a}ry-Milnor).
+\begin{itemize}
+  \item For general links, choose any $a \in (0, 1)$, so $r = a/\sqrt{2} < 1/\sqrt{2}$ and $\delta = 2\arcsin(r) < \pi/2$, ensuring $L_j \ge 2\pi > 4\delta$ on every component.
+  \item If every component is knotted, choose any $a \in (0, \sqrt{2})$, so $L_j > 4\pi > 4\delta$ on every component.
+\end{itemize}
+Lemma~\ref{lem:crofton} extends to multi-component links with non-planar real-analytic components: for two distinct components $\gamma_i, \gamma_j$, the identity $\det(\gamma_j(s_2) - \gamma_i(s_1), T_i(s_1), T_j(s_2)) \equiv 0$ would force the projection of $\gamma_i$ orthogonal to $T_j(s_2)$ to satisfy $c \times c' \equiv 0$ and hence lie on a line, contradicting non-planarity of $\gamma_i$, while Strata $U_2$ and $U_3$ and the remaining genericity checks proceed identically. Crofton averaging gives $h_0 \le \lfloor (\sum_j L_j)/a \rfloor$, Lemma~\ref{lem:non-return} guarantees $h_j \ge 2$ on every component throughout Stage A and controls Stage B on every component, and Proposition~\ref{prop:openbook} applies verbatim to multi-component flattened polygons to give an $h$-page arc presentation of $L$. Letting $\eta \to 0^+$ and $a \to 1^-$ (or $a \to \sqrt{2}^-$ when every component is knotted) yields $R(L) \ge \alpha(L)$ (respectively $R(L) \ge \sqrt{2}\,\alpha(L)$).
+
+If $L$ is a non-split alternating link, it admits a connected reduced alternating diagram $D$ \cite{Menasco1984}, for which Thistlethwaite \cite{Thistlethwaite1988} and Morton-Beltrami \cite{MortonBeltrami1998} (cf.\ Bae-Park \cite{BaePark2000}) give $\alpha(L) = c(L) + 2$, proving $R(L) \ge c(L) + 2$ (and $R(L) \ge \sqrt{2}(c(L) + 2)$ if all components are knotted). If $L = L^{(1)} \sqcup \dots \sqcup L^{(m)}$ is a split alternating link decomposed into $m$ non-split alternating pieces, then $R(L) \ge \sum_{k=1}^m R(L^{(k)})$. Each unknotted piece has $R(U) = 2\pi > 2 = c(U) + 2$, and each nontrivial piece satisfies $R(L^{(k)}) \ge c(L^{(k)}) + 2$ (respectively $\sqrt{2}(c(L^{(k)}) + 2)$), so summing gives $R(L) \ge c(L) + 2m \ge c(L) + 2$ (respectively $\sqrt{2}(c(L) + 2)$ when all components are knotted).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:cubic}]
+Let $P \subset \Z^3$ be a minimal cubic-lattice realization of $K$ with step number $\lcub(K) = N_x + N_y + N_z$, where $N_x, N_y, N_z$ count unit edges parallel to the three coordinate axes. Permuting axes so that $N_z \ge \lcub(K)/3$, the planar projection $\pi(P)$ onto $\Z^2$ consists of $h := N_x + N_y \le \frac{2}{3}\lcub(K)$ unit horizontal edges joining integer grid vertices. Shift the dual square grid by $(\frac{1}{2}, \frac{1}{2})$ so each vertex $w \in \Z^2$ lies at the center of a dual unit square $\Omega_w$. Perturb the heights of the horizontal edges of $P$ infinitesimally to pairwise distinct values (preserving the ordering at every vertical column of $P$) and tilt vertical segments infinitesimally inside small disks $H_w \subset \intr(\Omega_w)$ around each vertex $w \in \Z^2$. Then $P$ is already in the flattened polygon form $P^*$ of Step 2 of Proposition~\ref{prop:openbook} with $h$ grid crossings. Applying Steps 3 and 4 of Proposition~\ref{prop:openbook} yields $\alpha(K) \le h \le \frac{2}{3}\lcub(K)$, while applying Appendix~\ref{app:proof2} directly to $P^*$ gives $b(K_f) \le s(D') \le h \le \frac{2}{3}\lcub(K)$ for the vertical-shift framing $f$ (sharpening the cubic-lattice reverse-parallel bound $b(K_f) < 2\lcub(K)$ of \cite{Klotz2026} by a factor of $3$ and the knot braid-index bound of \cite{Diao2020}).
+\end{proof}
+
+\begin{remark}[Sharpness within the 2D cell-decomposition paradigm]\label{rem:sharpness}
+One may ask whether replacing the square grid by another planar tiling $\mathcal{T}$ of cell diameter $2r < 2$ improves the constant $\sqrt{2}$. For a curve of length $L$ in $\R^3$, the mean projected length onto a random plane is $\frac{\pi}{4}L$. For a periodic planar tiling $\mathcal{T}$ with fundamental cell area $A_{\mathrm{cell}}$ and cell perimeter $\ell_{\mathrm{cell}}$ (each shared edge contributing half its length per cell), planar Crofton averaging gives $\mathbb{E}[h_0] = \frac{\pi}{4} L \cdot \frac{2}{\pi} \cdot \frac{\ell_{\mathrm{cell}}}{2 A_{\mathrm{cell}}} = L / \rho(\mathcal{T})$, where $\rho(\mathcal{T}) := 4 A_{\mathrm{cell}} / \ell_{\mathrm{cell}}$ at maximum cell diameter $2$. If the resulting crossing count $h$ converts to $\alpha(K) \le \beta(\mathcal{T}) h$ or $b(K_f) \le \beta(\mathcal{T}) h$, the constant obtained is $\rho(\mathcal{T}) / \beta(\mathcal{T})$:
+\begin{itemize}
+  \item \emph{Square grid} (bipartite dual, degree $4$): side $\sqrt{2}$, $A_{\mathrm{cell}} = 2$, $\ell_{\mathrm{cell}} = 4\sqrt{2}$, giving $\rho = \sqrt{2} \approx 1.4142$ and $\beta = 1$, for a constant of $\sqrt{2} \approx 1.4142$.
+  \item \emph{Regular hexagonal tiling} (non-bipartite triangular dual, degree $6$): side $1$, $A_{\mathrm{cell}} = \frac{3\sqrt{3}}{2}$, $\ell_{\mathrm{cell}} = 6$, giving $\rho = \sqrt{3} \approx 1.7321$. Because the dual graph is not bipartite, the 2-comb collapse does not apply, and a single-disk collapse fails to enforce $\alpha(K) \le h$ (a $4$-crossing single-disk diagram already realizes the trefoil $3_1$ with $\alpha(3_1) = 5 > 4$ via nested arcs on one side of the disk). Applying the reverse-parallel method of Appendix~\ref{app:proof2} on the degree-$6$ triangular dual yields $\beta = \frac{4}{3}$ and constant $\frac{3\sqrt{3}}{4} \approx 1.2990 < \sqrt{2}$.
+  \item \emph{Equilateral triangular tiling} (bipartite hexagonal dual, degree $3$): side $2$, $A_{\mathrm{cell}} = \sqrt{3}$, $\ell_{\mathrm{cell}} = 6$, giving $\rho = \frac{2}{\sqrt{3}} \approx 1.1547$ and $\beta = 1$, for a constant of $\frac{2}{\sqrt{3}} \approx 1.1547 < \sqrt{2}$.
+  \item \emph{Cairo pentagonal tiling} (non-bipartite dual, degree $5$): optimizing the diameter-$2$ pentagon gives $\rho = 2(\sqrt{3} - 1) \approx 1.4641$ and reverse-parallel factor $\beta = \frac{19}{15}$, yielding constant $\approx 1.1559 < \sqrt{2}$.
+  \item \emph{Trihexagonal (Kagome) tiling} ($2$-colorable into hexagons and triangles): scaling hexagons to diameter $2$ gives $\rho = \frac{2}{\sqrt{3}} \approx 1.1547 < \sqrt{2}$ even with $\beta = 1$.
+\end{itemize}
+Thus, among planar cell decompositions with cell diameter below $2$, the square grid maximizes the resulting lower bound $\sqrt{2}$. Moreover, the inequality $\alpha(K) \le h$ for bipartite $h$-crossing diagrams is sharp: the figure-eight knot $4_1$ ($\alpha = 6$) arises at $h = 6$, the knot $6_3$ ($\alpha = 8$) arises at $h = 8$, and connected sums $\#_m 4_1$ realize $c(K) = h - 2$ asymptotically.
+\end{remark}
+
+\section{Computational sanity checks}\label{sec:computation}
+
+Although the proof of Theorem~\ref{thm:main} is purely analytic and self-contained, we implemented the complete 3D-to-open-book pipeline in Python as an independent check against subtle geometric or topological bugs:
+\begin{enumerate}
+  \item \emph{End-to-end 3D verification of Proof 1.} Starting from explicit smooth unit-thickness 3D curves for seven knot types ($3_1$, $4_1$, $5_1$, $7_1$, $9_1$, $8_{19}$, and $10_{124}$), we ran the exact square-grid discretization at $a \in [1.38, 1.40]$ (just below $\sqrt{2}$), executed Stage A (Disjoint-Chord Conflict Elimination) and Stage B (Lower Monotone Envelope), verified Lemma~\ref{lem:chord-tube} numerically on every chord, constructed the interlocking combs $T_A, T_B$ and the resulting $h \times h$ bipartite grid diagram, and computed the Wirtinger knot determinant $|\Delta_K(-1)|$ of the output diagram. Across all seven knots and more than $200$ random orientations, including targeted forced-conflict configurations where Stage A strictly reduced $h$ (e.g.\ $h_0 = 52 \to h = 50$ with chord length $1.319 < \delta \approx 2.858$), the output grid diagram matched the exact knot determinant on $100\%$ of trials.
+  \item \emph{Verification of Appendix~\ref{app:proof2} (Proof 2).} We tested the collar-strip and counterclockwise polar routing formulas $c_{\mathrm{int}}(w) = n_w' - k_1(w)$, $U'(w) = k_1(w) - k_2(w)$, and $s(D') \le h$ across $540$ random and hairpin-biased closed walks on $\Z^2$, plus $5{,}000$ standalone cord and reverse-parallel diagrams, observing zero violations.
+\end{enumerate}
+
+\appendix
+
+\section{Independent cross-check via reverse parallels}\label{app:proof2}
+
+We show how the flattened polygon $P^*$ of Step 2 of Proposition~\ref{prop:openbook} also yields $R(K) \ge \sqrt{2}\,(c(K) + 2)$ without invoking arc index or the Morton-Beltrami inequality, using instead Yamada's theorem \cite{Yamada1987} and the Diao-Morton reverse-parallel theorem \cite{DiaoMorton2024}.
+
+\begin{proposition}\label{prop:proof2}
+Let $P^*$ be the flattened polygon of Step 2 of Proposition~\ref{prop:openbook}, representing a knot $K$ with $h$ crossings on the square grid $\Sigma_a$. Then $K$ admits a reverse parallel link $K_f$ (for some framing $f \in \Z$) with a planar diagram $D'$ whose Seifert circle count $s(D')$ satisfies
+\[
+  b(K_f) \le s(D') \le h.
+\]
+\end{proposition}
+
+\begin{proof}
+Perturb the $h$ distinct flat pass heights $H_{w, i}$ slightly within their open intervals $(\tilde m_i, \tilde M_i)$ so that the $h$ crossing heights $z(s_k)$ on $\Sigma_a$ are also pairwise distinct.
+
+\emph{Step 1: Vertical-shift reverse parallel.}
+Choose $\varepsilon > 0$ smaller than half the minimum spacing among all pass heights $\{H_{w, i}\}$ and among all crossing heights $\{z(s_k)\}$, and set $P^*_\varepsilon := P^* + \varepsilon(0, 0, 1)$. Because $P^*$ has no vertical segments, disjoint planar projections $\pi(\beta_1), \dots, \pi(\beta_h)$ outside $\bigcup_w \intr(H_w)$, and pairwise distinct constant heights $H_{w, i}$ inside each $H_w$, the vertical ribbon $\{p + t\varepsilon(0, 0, 1) : p \in P^*,\, t \in [0, 1]\}$ is an embedded annulus. Reversing the orientation of $P^*_\varepsilon$ gives a reverse parallel link $K_f = P^* \cup (-P^*_\varepsilon)$ for some framing $f \in \Z$.
+
+\emph{Step 2: Grouped edge-bundles.}
+On each grid edge $e$ separating adjacent squares $\Omega_u$ and $\Omega_v$ and crossed $m_e$ times by $P^*$, the $2m_e$ strands of $K_f$ cross $e$ at $2m_e$ pairwise distinct heights $\{z_k, z_k + \varepsilon\}$, with $m_e$ strands oriented $u \to v$ and $m_e$ strands oriented $v \to u$. Inside a thin 3D box around $e$ disjoint from $H_u$ and $H_v$, slide the $2m_e$ strands horizontally along $e$ (each remaining at its own height, hence collision-free) so that along $e$ in the clockwise direction around $\partial H_u$, all $m_e$ strands entering $H_u$ (in-ports) precede all $m_e$ strands exiting $H_u$ (out-ports). Viewed clockwise around $\partial H_v$, the direction along $e$ is reversed, so all $m_e$ strands entering $H_v$ (the out-ports of $H_u$) again precede all $m_e$ strands exiting $H_v$ (the in-ports of $H_u$). Thus, clockwise around every boundary $\partial H_w$, each incident edge $e$ presents $m_e$ consecutive in-ports followed by $m_e$ consecutive out-ports.
+
+\emph{Step 3: Zero-circle collar strips for hairpins.}
+Inside each shrunk square $H_w$, the $2n_w$ cords of $K_f$ lie at $2n_w$ pairwise distinct constant heights $\{H_{w, i}, H_{w, i} + \varepsilon\}$. By the two-dimensional Schoenflies theorem applied inside each thin horizontal slab $H_w \times [z - \nu, z + \nu]$, we may replace the planar projection of each cord inside $H_w$ by any simple arc joining its two boundary ports without changing the ambient isotopy type of $K_f$.
+
+For each edge $e$ incident to $\Omega_w$, let $h_e(w)$ be the number of original hairpin passes of $P^*$ that both enter and exit $H_w$ across $e$, so $K_f$ has $2h_e(w)$ hairpin cords with both endpoints on $e$. Set $H_w^{\mathrm{hp}} := \sum_{e \ni w} h_e(w)$, $n_w' := n_w - H_w^{\mathrm{hp}}$, and $k_e(w) := m_e - 2h_e(w)$, so $\sum_{e \ni w} k_e(w) = 2n_w'$. Place a thin rectangular collar strip $C_{w, e} \cong [0, 1] \times [0, \eta]$ just inside edge $e$, with the $m_e$ in-ports on $(0, \frac{1}{2}) \times \{0\}$ and the $m_e$ out-ports on $(\frac{1}{2}, 1) \times \{0\}$ (clockwise orientation along $\partial H_w$). Route all strands in $C_{w, e}$ with strictly positive horizontal velocity $\dot x > 0$ (Figure~\ref{fig:proof2}(a)):
+\begin{itemize}
+  \item Each of the $2h_e(w)$ hairpin cords travels inside $C_{w, e}$ with $\dot x > 0$ from its in-port in $(0, \frac{1}{2}) \times \{0\}$ across the midline $x = \frac{1}{2}$ to its out-port in $(\frac{1}{2}, 1) \times \{0\}$.
+  \item The $k_e(w)$ non-hairpin in-ports travel upward across $C_{w, e}$ into the inner disk $H_w'$ slightly tilted with $\dot x > 0$, remaining in $x < \frac{1}{2}$.
+  \item The $k_e(w)$ non-hairpin out-ports travel downward out of $H_w'$ slightly tilted with $\dot x > 0$, remaining in $x > \frac{1}{2}$.
+\end{itemize}
+After Seifert oriented smoothing inside $C_{w, e}$, every smoothed strand still satisfies $\dot x > 0$ everywhere. Hence no closed Seifert circle can lie inside $C_{w, e}$, no smoothed strand can cross $x = \frac{1}{2}$ from right to left, and the $2h_e(w)$ smoothed arcs crossing $x = \frac{1}{2}$ left-to-right must start on $(0, \frac{1}{2}) \times \{0\}$ and end on $(\frac{1}{2}, 1) \times \{0\}$, peeling off exactly $2h_e(w)$ boundary U-turns on edge $e$ while passing $k_e(w)$ consecutive in-ports followed by $k_e(w)$ consecutive out-ports into $H_w'$.
+
+\emph{Step 4: Counterclockwise polar routing and planar stack count.}
+Inside $H_w'$, no cord is a hairpin on a single edge, so $k_e(w) \le n_w'$ for every incident edge $e$. Sort the four values $\{k_e(w)\}$ on the four edges of $\Omega_w$ as $k_1(w) \ge k_2(w) \ge k_3(w) \ge k_4(w) \ge 0$, with $e_1$ attaining $k_1(w)$. Using polar coordinates $(r, \theta)$ on $H_w'$ centered at the origin with $\theta$ increasing counterclockwise, assign each of the $2n_w'$ cords a distinct radius $r_j \in (\frac{1}{2}, 1)$ and route every cord monotonically counterclockwise ($\dot\theta > 0$): radially inward with $\dot\theta > 0$ from its in-port to radius $r_j$, counterclockwise along $r = r_j$, and radially outward with $\dot\theta > 0$ to its out-port (Figure~\ref{fig:proof2}(b)).
+
+Let $\rho_w$ be the ray from the origin to the boundary point on $e_1$ separating the $k_1(w)$ in-ports of $e_1$ from the $k_1(w)$ out-ports of $e_1$. Because no cord in $H_w'$ is a hairpin on $e_1$:
+\begin{itemize}
+  \item The $k_1(w)$ cords starting at in-ports of $e_1$ move counterclockwise away from $\rho_w$ and do not cross $\rho_w$.
+  \item The $k_1(w)$ cords ending at out-ports of $e_1$ arrive counterclockwise from other edges and do not cross $\rho_w$.
+  \item The remaining $2n_w' - 2k_1(w)$ cords form $n_w' - k_1(w)$ reverse-parallel pairs between edges distinct from $e_1$, and in each pair exactly one of the two oppositely oriented cords crosses $\rho_w$ when routed counterclockwise.
+\end{itemize}
+Hence the number of active strands crossing $\rho_w$ is $h(\rho_w) = n_w' - k_1(w)$. Moving counterclockwise around $\partial H_w'$ starting from $\rho_w$, the active strand count $h(\theta)$ jumps up by $k_1(w)$ to $n_w'$ across the in-ports of $e_1$, then at each subsequent edge $e$ ($e \ne e_1$) drops by $k_e(w)$ across the out-ports of $e$ to $n_w' - k_e(w)$ and rises back to $n_w'$ across the in-ports of $e$, before dropping by $k_1(w)$ back to $n_w' - k_1(w)$ at the out-ports of $e_1$.
+
+After Seifert oriented smoothing inside $H_w'$, every smoothed curve still moves strictly counterclockwise ($\dot\theta > 0$) without crossings, so the smoothed diagram is a planar stack of $h(\theta)$ concentric counterclockwise strands: each in-port pushes onto the outermost slot and each out-port pops the outermost slot. Reading directly from the profile of $h(\theta)$:
+\begin{enumerate}
+  \item The bottom $\min_\theta h(\theta) = n_w' - k_1(w)$ concentric slots are never popped and close up into exactly $c_{\mathrm{int}}(w) = n_w' - k_1(w)$ internal Seifert circles inside $H_w'$.
+  \item Among the $k_1(w)$ slots pushed at the in-ports of $e_1$, the lowest stack height reached at the remaining three edges is $\min_{e \ne e_1} (n_w' - k_e(w)) = n_w' - k_2(w)$. Thus the $k_1(w) - k_2(w)$ slots in the band $(n_w' - k_1(w),\, n_w' - k_2(w)]$ survive all the way around to the out-ports of $e_1$, creating exactly $U'(w) = k_1(w) - k_2(w)$ U-turns on edge $e_1$.
+  \item Every slot pushed at any edge $e \ne e_1$ lies above level $n_w' - k_e(w) \ge n_w' - k_1(w)$ and is popped at or before the out-ports of $e_1$, so no U-turns occur on edges other than $e_1$.
+\end{enumerate}
+
+\emph{Step 5: Bipartite cycle count.}
+Let $D'$ be the resulting planar diagram of $K_f$. Sum over all visited squares $w$ and set $N' := \sum_w n_w'$, $H^{\mathrm{hp}} := \sum_w H_w^{\mathrm{hp}}$, $K_1 := \sum_w k_1(w)$, and $K_2 := \sum_w k_2(w)$, noting $N' + H^{\mathrm{hp}} = \sum_w n_w = h$. Because $\sum_{i=1}^4 k_i(w) = 2n_w'$ and $k_1(w) \ge k_2(w) \ge k_3(w) \ge k_4(w) \ge 0$, we have $k_1(w) \ge \frac{1}{2}n_w'$ and $k_2(w) \ge \frac{1}{3}(2n_w' - k_1(w))$ at every $w$ (including $n_w' = 0$), so
+\[
+  K_1 \ge \frac{1}{2}N'
+  \qquad\text{and}\qquad
+  K_2 \ge \frac{2}{3}N' - \frac{1}{3}K_1.
+\]
+The total number of internal Seifert circles is $c_{\mathrm{int}} = N' - K_1$, and the total number of boundary U-turns across all squares is $U = 2H^{\mathrm{hp}} + K_1 - K_2$.
+
+Every external Seifert circle of $D'$ traverses a closed walk on the bipartite square grid $\Z^2$, hence crosses an even number of grid edges ($\ge 2$). Let $c_2$ be the number of length-$2$ external Seifert circles and $c_{\ge 4}$ the number of length-$\ge 4$ external Seifert circles, so $c_{\mathrm{ext}} = c_2 + c_{\ge 4}$. Since $K_f$ has $2h$ total grid crossings, $2c_2 + 4c_{\ge 4} \le 2h$, giving $c_{\mathrm{ext}} \le \frac{1}{2}h + \frac{1}{2}c_2$. Every length-$2$ external Seifert circle uses two U-turns (one at each endpoint of its grid edge), so $2c_2 \le U = 2H^{\mathrm{hp}} + K_1 - K_2$. Substituting the lower bound on $K_2$ yields
+\[
+  \frac{1}{2}c_2
+  \le \frac{1}{2}H^{\mathrm{hp}} + \frac{1}{4}(K_1 - K_2)
+  \le \frac{1}{2}H^{\mathrm{hp}} + \frac{1}{3}K_1 - \frac{1}{6}N'.
+\]
+Combining with $c_{\mathrm{int}} = N' - K_1$ and $K_1 \ge \frac{1}{2}N'$ gives
+\begin{align*}
+  s(D') = c_{\mathrm{int}} + c_{\mathrm{ext}}
+  &\le (N' - K_1) + \frac{1}{2}h + \frac{1}{2}H^{\mathrm{hp}} + \frac{1}{3}K_1 - \frac{1}{6}N' \\
+  &= \frac{1}{2}h + \frac{1}{2}H^{\mathrm{hp}} + \frac{5}{6}N' - \frac{2}{3}K_1 \\
+  &\le \frac{1}{2}h + \frac{1}{2}H^{\mathrm{hp}} + \frac{1}{2}N'
+  = h.
+\end{align*}
+By Yamada's theorem \cite{Yamada1987}, $b(K_f) \le s(D') \le h$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.92]
+  % ===== Panel (a): Collar strip C_{w,e} with x-dot > 0 =====
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    % Collar strip box
+    \fill[blue!6] (0,0) rectangle (5.0,2.0);
+    \draw[black!75, thick] (0,0) rectangle (5.0,2.0);
+    % Midline x = 1/2
+    \draw[gray!75, dashed, thick] (2.5,-0.15) -- (2.5,2.15);
+    \node[gray!75!black, font=\footnotesize, above] at (2.5,2.18) {$x = \frac{1}{2}$};
+
+    % Non-hairpin in-ports (entering H_w' with x-dot > 0)
+    \foreach \x in {0.40, 0.85} {
+      \draw[blue!65!black, line width=1.2pt, -{Latex[length=2mm]}] (\x,0) -- (\x+0.25,2.0);
+      \fill[blue!65!black] (\x,0) circle (2pt);
+    }
+    % Hairpin cords (crossing x=1/2 with x-dot > 0, staying well below label)
+    \draw[teal!75!black, line width=1.3pt, -{Latex[length=2mm]}]
+      (1.45,0) .. controls (1.75,1.15) and (3.25,1.15) .. (3.55,0);
+    \draw[teal!75!black, line width=1.3pt, -{Latex[length=2mm]}]
+      (1.95,0) .. controls (2.15,0.68) and (2.85,0.68) .. (3.05,0);
+    \foreach \x in {1.45, 1.95} {\fill[blue!65!black] (\x,0) circle (2pt);}
+    \foreach \x in {3.05, 3.55} {\fill[red!70!black] (\x,0) circle (2pt);}
+
+    % Non-hairpin out-ports (exiting H_w' with x-dot > 0)
+    \foreach \x in {3.90, 4.35} {
+      \draw[red!70!black, line width=1.2pt, -{Latex[length=2mm]}] (\x,2.0) -- (\x+0.25,0);
+      \fill[red!70!black] (\x+0.25,0) circle (2pt);
+    }
+
+    \node[blue!65!black, font=\footnotesize] at (1.25,-0.40) {$m_e$ in-ports};
+    \node[red!70!black, font=\footnotesize] at (3.75,-0.40) {$m_e$ out-ports};
+    \node[font=\footnotesize, above] at (0.85,2.14) {to $H_w'$};
+    \node[font=\footnotesize, above] at (4.15,2.14) {from $H_w'$};
+    \node[teal!75!black, font=\footnotesize, align=center, fill=blue!6, inner sep=1.5pt]
+      at (2.50,1.46) {$2h_e(w)$ hairpins\\[-1pt]($\dot x > 0$)};
+    \node[font=\small] at (2.50,-1.62) {(a) Zero-circle collar strip $C_{w,e}$};
+  \end{scope}
+
+  % ===== Panel (b): Counterclockwise polar stack in H_w' =====
+  \begin{scope}[xshift=9.35cm, yshift=1.25cm]
+    % Outer boundary of H_w'
+    \draw[black!75, thick] (0,0) circle (1.68);
+    % Origin
+    \fill[black] (0,0) circle (1.8pt);
+
+    % Reference ray rho_w bisecting heaviest edge e_1 (at bottom, angle -90)
+    \draw[gray!80, dashed, thick] (0,0) -- (0,-1.90);
+    \node[gray!75!black, font=\footnotesize, below] at (0,-1.94) {$\rho_w$ (mid $e_1$)};
+
+    % Internal concentric CCW Seifert circles (c_int = n_w' - k_1)
+    \foreach \rr in {0.56, 0.84} {
+      \draw[blue!65!black, line width=1.15pt,
+            postaction={decorate},
+            decoration={markings, mark=at position 0.16 with {\arrow{Latex[length=1.9mm]}}}]
+        (0,0) circle (\rr);
+    }
+
+    % U-turn band (k_1 - k_2) from in(e_1) around CCW to out(e_1)
+    \draw[teal!75!black, line width=1.25pt,
+          postaction={decorate},
+          decoration={markings, mark=at position 0.50 with {\arrow{Latex[length=2mm]}}}]
+      (-70:1.68) -- (-70:1.14) arc (-70:250:1.14) -- (250:1.68);
+
+    % Outer edge-to-edge arcs (pushed at in(e_1), popped at e_4, e_3, e_2)
+    \draw[orange!80!black, line width=1.15pt, -{Latex[length=1.9mm]}]
+      (-56:1.68) -- (-56:1.42) arc (-56:12:1.42) -- (12:1.68);
+    \draw[orange!80!black, line width=1.15pt, -{Latex[length=1.9mm]}]
+      (28:1.68) -- (28:1.42) arc (28:162:1.42) -- (162:1.68);
+    \draw[orange!80!black, line width=1.15pt, -{Latex[length=1.9mm]}]
+      (178:1.68) -- (178:1.42) arc (178:236:1.42) -- (236:1.68);
+
+    % Ports on e_1
+    \fill[blue!65!black] (-70:1.68) circle (2pt);
+    \fill[blue!65!black] (-56:1.68) circle (2pt);
+    \fill[red!70!black] (250:1.68) circle (2pt);
+    \fill[red!70!black] (236:1.68) circle (2pt);
+
+    % Clean non-overlapping labels
+    \node[blue!65!black, font=\scriptsize] at (0, 0.27) {$c_{\mathrm{int}}$};
+    \draw[teal!75!black, thin, -{Latex[length=1.5mm]}] (1.92, 1.05) -- (42:1.17);
+    \node[teal!75!black, font=\footnotesize, right] at (1.94, 1.08) {$k_1 - k_2$ U-turns};
+    \node[font=\footnotesize, right] at (1.76, -0.25) {$e_4$};
+    \node[font=\footnotesize, above] at (0, 1.74) {$e_3$};
+    \node[font=\footnotesize, left] at (-1.76, 0.0) {$e_2$};
+    \node[blue!65!black, font=\footnotesize, right] at (0.98, -1.58) {$\mathrm{in}(e_1)$};
+    \node[red!70!black, font=\footnotesize, left] at (-0.98, -1.58) {$\mathrm{out}(e_1)$};
+    \node[font=\small] at (0,-2.87) {(b) Counterclockwise polar stack in $H_w'$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Key elements of the reverse-parallel proof (Appendix~\ref{app:proof2}). (a) Routing hairpins and passing strands with $\dot x > 0$ inside the collar strip $C_{w, e}$ peels off $2h_e(w)$ U-turns without forming internal Seifert circles. (b) Counterclockwise ($\dot\theta > 0$) polar routing inside $H_w'$ yields a planar stack with $c_{\mathrm{int}}(w) = n_w' - k_1(w)$ concentric internal circles and $U'(w) = k_1(w) - k_2(w)$ U-turns on the heaviest edge $e_1$.}
+\label{fig:proof2}
+\end{figure}
+
+For any nontrivial alternating knot $K$, Diao and Morton \cite[Theorem~1.1]{DiaoMorton2024} proved that $b(K_f) \ge c(K) + 2$ for every framing $f \in \Z$. Combining this with Proposition~\ref{prop:proof2}, Lemma~\ref{lem:analytic}, Lemma~\ref{lem:crofton}, and Proposition~\ref{prop:monotone} gives $c(K) + 2 \le b(K_f) \le h \le (1 + \eta)R(K)/a$, and letting $\eta \to 0^+$ and $a \to \sqrt{2}^-$ independently recovers \eqref{eq:alt-bound}.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

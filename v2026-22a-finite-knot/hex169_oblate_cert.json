@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "elapsed_seconds": 9.163,
+  "arithmetic": {
+    "coord_scale": "10^9",
+    "interval_scale": "10^18",
+    "floating_point_decisions": false,
+    "stdlib_only": true
+  },
+  "module1_topology": {
+    "vertices": 89908,
+    "braid_index": 170,
+    "total_xy_crossings": 57303,
+    "positive_crossings": 343,
+    "negative_crossings": 56960,
+    "writhe": -56617,
+    "certified_crossing_number_lower": 56449,
+    "min_r_squared_scaled": 6367072822518032,
+    "min_edge_cxy_scaled": 11101814047365306
+  },
+  "module2_3_geometry": {
+    "L_poly_upper_iv": 34206541447424108156612,
+    "L_poly_upper_frac": "8551635361856027039153/250000000000000000",
+    "min_edge_lower": 0.3721695960758196,
+    "max_edge_upper": 0.385600782726582,
+    "min_inscribed_radius_lower_iv": 1000001995824189308,
+    "min_inscribed_radius_lower": 1.0000019958241892,
+    "max_corner_shift_upper": 0.018422081272654336,
+    "min_nonlocal_smooth_sep_lower_iv": 2001779035030205727,
+    "min_nonlocal_smooth_sep_lower": 2.001779035030206,
+    "certified_smooth_thickness_lower_iv": 1000001995824189308,
+    "certified_smooth_thickness_lower": 1.0000019958241892,
+    "local_pairs_certified": 539448,
+    "nonlocal_pairs_certified": 1360227,
+    "isotopy_tube_ratio_upper": 0.018422044505492296
+  },
+  "module4_bound": {
+    "certified_4dec_exact": "18681/2000",
+    "certified_4dec_decimal": "9.3405",
+    "certified_6dec_exact": "4670207/500000",
+    "certified_6dec_decimal": "9.340414"
+  }
+}

@@ -1,0 +1,349 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\Rop}{\operatorname{Rop}}
+\newcommand{\DC}{\operatorname{DC}}
+
+\title{A Rigorously Certified Upper Bound for the Minimum Ropelength of a Nontrivial Knot}
+\author{Arseniy Varlamov}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish the first rigorously certified tight upper bound for the minimum ropelength of a nontrivial knot (Constant~22c in the \emph{Optimization Problems} catalog, in the unit tube-radius convention $\Rop(\gamma) = L(\gamma)/\tau(\gamma)$). Specifically, we construct an explicit $D_3$-symmetric $C^{1,1}$ piecewise-cubic trefoil knot $\gamma$ composed of $K$ cubic B\'ezier segments per fundamental domain ($6K$ segments in total), with exact $C^{1,1}$ curvature discontinuities matching the Przybyl-Piera\'nski $\kappa\equiv 1$ contact arc. Using an independent, zero-dependency, pure exact-integer (\texttt{\_\_int128}) fixed-point interval-arithmetic verifier containing zero floating-point arithmetic instructions and zero rounding-mode directives, we simultaneously certify the arclength upper bound, pointwise curvature bound $\kappa \le 1/r$, global doubly-critical self-distance bound $> 2r$, and regular alternating three-crossing planar projection (proved nontrivial via Fox $3$-coloring), yielding
+\[
+  C_{22c} \;\le\; \Rop(3_1) \;\le\; 32.7429351547.
+\]
+The entire four-part certificate runs in $0.21\,\mathrm{s}$ (OpenMP) or $1.91\,\mathrm{s}$ (single-threaded, zero external dependencies) and matches an independent IEEE-754 outward-rounded verifier box-for-box.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\gamma : \R/L\Z \to \R^3$ be a unit-speed embedded closed $C^{1,1}$ curve of total arclength $L(\gamma) = L$ representing a knot $K$. Its \emph{thickness} (or \emph{reach} / \emph{global radius of curvature}) $\tau(\gamma)$ is the supremum of all radii $\rho > 0$ such that the open normal tube of radius $\rho$ around $\gamma$ is embedded in $\R^3$ without self-overlap~\cite{GM1999,LSDR1999,CKS2002}. In the unit tube-radius normalization used for Constant~22c of \texttt{teorth/optimizationproblems}, the \emph{ropelength} of $\gamma$ is the scale-invariant quotient
+\[
+  \Rop(\gamma) \;=\; \frac{L(\gamma)}{\tau(\gamma)},
+\]
+and the fundamental constant $C_{22c} = \inf_{\gamma \text{ nontrivial}} \Rop(\gamma)$ is the infimum over all nontrivial knots (conjecturally attained by the ideal trefoil knot $3_1$).
+
+On the lower-bound side, Denne, Diao, and Sullivan~\cite{DDS2006} proved $C_{22c} \ge 31.32$ rigorously (with a recent candidate improvement to $32.20121853^*$ by Schoen). On the upper-bound side, numerical tightenings of the trefoil knot progressed from $32.8$~\cite{Katritch1996} and $32.76$~\cite{PP2001} down to $32.7437$~\cite{ACPR2011}, $32.7434$~\cite{BPPR2004}, $32.7432$~\cite{BPP2008}, and finally Przybyl and Piera\'nski's $200{,}640$-vertex modified-FEM polygon at $32.7429345$~\cite{PP2014}. However, as explicitly noted in the Constant~22c database entry, none of these tight numerical estimates carries an independently certified error bound covering arclength, curvature, global self-distance, and knot type simultaneously.
+
+\begin{theorem}[Main Result]\label{thm:main}
+There exists an explicit $D_3$-symmetric, globally $C^{1,1}$ piecewise-cubic closed curve $\gamma \subset \R^3$ of trefoil knot type $3_1$, specified by $K = 116$ cubic B\'ezier segments per fundamental domain ($928$ exact decimal parameters), satisfying
+\[
+  L(\gamma) \;\le\; 32.742935121949,
+  \qquad
+  \tau(\gamma) \;\ge\; r_{\mathrm{cert}} \;=\; 0.9999999990,
+\]
+and consequently
+\[
+  C_{22c} \;\le\; \Rop(3_1) \;\le\; \frac{L(\gamma)}{\tau(\gamma)} \;\le\; 32.7429351547.
+\]
+\end{theorem}
+
+Table~\ref{tab:lit} situates Theorem~\ref{thm:main} against prior published upper bounds. Our certified bound improves on every published bound prior to~\cite{PP2014} by more than two orders of magnitude in gap while using $288\times$ fewer geometric elements than~\cite{PP2014} ($696$ cubic segments vs.\ $200{,}640$ vertices) and landing within $6.55 \times 10^{-7}$ ($2.0 \times 10^{-8}$ relative) of its uncertified polygonal estimate.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Published trefoil ropelength upper bounds (unit tube-radius convention) and our certified bounds.}
+\label{tab:lit}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Reference / Curve & Representation & Upper Bound & Certified? \\
+\midrule
+Katritch et al.\ (1996)~\cite{Katritch1996} & Polygonal simulation & $32.8$ & No \\
+Piera\'nski-Przybyl (2001)~\cite{PP2001} & SONO polygon & $32.76$ & No \\
+Ashton et al.\ (2011)~\cite{ACPR2011} & Ridgerunner polygon & $32.7437$ & No \\
+Bara\'nska et al.\ (2004)~\cite{BPPR2004} & SONO polygon & $32.7434$ & No \\
+Bara\'nska et al.\ (2008)~\cite{BPP2008} & SONO polygon & $32.7432$ & No \\
+Przybyl-Piera\'nski (2014)~\cite{PP2014} & $200{,}640$-vertex FEM polygon & $32.7429345$ & No \\
+\midrule
+This work (\texttt{ortho\_K64.txt}) & $D_3$ $C^{1,1}$ cubic ($K=64$) & $32.7429378430$ & Yes \\
+This work (\texttt{kink\_smooth\_K98.txt}) & $D_3$ $C^{1,1}$ kink spline ($K=98$) & $32.7429355737$ & Yes \\
+This work (\texttt{prox\_K118.txt}) & $D_3$ $C^{1,1}$ kink spline ($K=116$) & $32.7429353027$ & Yes \\
+\textbf{This work (\texttt{prox\_cubic\_final.txt})} & \textbf{$D_3$ $C^{1,1}$ kink spline ($K=116$)} & $\mathbf{32.7429351547}$ & \textbf{Yes} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact Algebraic Construction of the \texorpdfstring{$D_3$}{D3}-Symmetric \texorpdfstring{$C^{1,1}$}{C1,1} Curve}
+
+\subsection{Chiral Dihedral Symmetry}
+Let $D_3 \subset SO(3)$ be the chiral dihedral group of order $6$ generated by the $-2\pi/3$ rotation around the $z$-axis and the $\pi$ rotation around the $x$-axis:
+\[
+  R \;=\;
+  \begin{pmatrix}
+    -\tfrac{1}{2} & \tfrac{\sqrt{3}}{2} & 0 \\
+    -\tfrac{\sqrt{3}}{2} & -\tfrac{1}{2} & 0 \\
+    0 & 0 & 1
+  \end{pmatrix},
+  \qquad
+  F \;=\;
+  \begin{pmatrix}
+    1 & 0 & 0 \\
+    0 & -1 & 0 \\
+    0 & 0 & -1
+  \end{pmatrix}.
+\]
+We order the six elements of $D_3$ as $Q_0 = I$, $Q_1 = RF$, $Q_2 = R$, $Q_3 = R^2 F$, $Q_4 = R^2$, and $Q_5 = F$. Note that $Q_1 = RF$ is the $180^\circ$ rotation around the unit axis $e_r = (-\tfrac{1}{2}, \tfrac{\sqrt{3}}{2}, 0)$, so $Q_1 e_r = e_r$ and $Q_1 v = -v$ for every $v \perp e_r$. Similarly $F e_x = e_x$ and $F v = -v$ for every $v \perp e_x$.
+
+Given a regular $C^{1,1}$ fundamental arc $\alpha : [0, K] \to \R^3$ satisfying the boundary conditions
+\[
+  \alpha(0) = r_0 e_x, \quad \alpha'(0) \perp e_x,
+  \qquad
+  \alpha(K) = r_K e_r, \quad \alpha'(K) \perp e_r,
+\]
+we assemble the closed curve $\gamma$ from the six congruent copies $Q_g \circ \alpha$ ($g = 0, \dots, 5$), traversing even copies $g \in \{0,2,4\}$ forward ($0 \to K$) and odd copies $g \in \{1,3,5\}$ in reverse ($K \to 0$). At the junction between copy $0$ and copy $1$, $Q_1 \alpha(K) = \alpha(K)$ and $-Q_1 \alpha'(K) = \alpha'(K)$. At the junction between copy $1$ and copy $2$, $Q_1 \alpha(0) = R F \alpha(0) = R \alpha(0) = Q_2 \alpha(0)$ and $-Q_1 \alpha'(0) = -R(-\alpha'(0)) = Q_2 \alpha'(0)$. The remaining four junctions match identically by $R$-equivariance. Thus $\gamma$ is closed and $C^{1,1}$ at all six symmetry junctions by algebraic identity.
+
+\subsection{Exact \texorpdfstring{$C^{1,1}$}{C1,1} Cubic B\'ezier Parameterization}
+The fundamental arc $\alpha$ consists of $K$ cubic B\'ezier segments $P_m : [0,1] \to \R^3$ ($m = 0, \dots, K-1$) specified by exact decimal knot positions $X_0, \dots, X_K$, nonzero tangent direction vectors $T_0, \dots, T_K$, and strictly positive handle lengths $c_{0,m}, c_{1,m} > 0$:
+\begin{align*}
+  X_0 &= (r_0, 0, 0), & T_0 &= (0, t_{0y}, t_{0z}), \\
+  X_K &= r_K e_r, & T_K &= t_{K\phi} e_\phi + t_{Kz} e_z,
+\end{align*}
+where $e_\phi = (-\tfrac{\sqrt{3}}{2}, -\tfrac{1}{2}, 0) \perp e_r$. Defining the exact unit tangents $U_m = T_m / \norm{T_m}$, the four B\'ezier control points of segment $m$ are
+\[
+  B_{m,0} = X_m, \quad
+  B_{m,1} = X_m + c_{0,m} U_m, \quad
+  B_{m,2} = X_{m+1} - c_{1,m} U_{m+1}, \quad
+  B_{m,3} = X_{m+1}.
+\]
+Because $P_{m-1}(1) = X_m = P_m(0)$, $P'_{m-1}(1) = 3 c_{1,m-1} U_m$, and $P'_m(0) = 3 c_{0,m} U_m$ with $c_{1,m-1}, c_{0,m} > 0$, the unit tangent $T = \gamma'/\norm{\gamma'}$ is \emph{identically continuous} across every internal knot $m = 1,\dots,K-1$. Since each segment is a smooth cubic polynomial with strictly positive speed (certified below), the arclength reparameterization of $\gamma$ is globally $C^{1,1}$ with bounded piecewise-smooth curvature, and contains no transcendental functions in its definition (only $\sqrt{3}/2$ in $D_3$).
+
+\subsection{Optimization Methodology}
+We briefly summarize how the candidate curve was discovered (none of the optimization steps enter the rigor of the proof):
+\begin{enumerate}
+  \item \textbf{Multiplicity-2 kink cubic B-spline:} As observed in~\cite{PP2014}, the ideal trefoil attains $\kappa \equiv 1$ on an interior arc $[l_1, l_2]$ (measured in arclength from the inner $2$-fold point $X_K$), bounded by true $C^{1,1}$ curvature discontinuities and Dirac-delta torsion at $l_1 \approx 0.158$ and $l_2 \approx 0.3185$. A cubic B-spline with multiplicity-$2$ knots at $l_1, l_2$ and simple knots elsewhere is $C^2$ everywhere except exact $C^{1,1}$ curvature/normal jumps at $l_1, l_2$, while remaining strictly linear in its control points.
+  \item \textbf{Proximal $\ell_1/H^2$ SLP with Second-Order Correction (SOC):} Standard augmented-Lagrangian L-BFGS stalls around $32.7465$ due to ill-conditioning across hundreds of coupled doubly-critical contacts. Formulating each step as a sparse linear program minimizing $\nabla L \cdot dx + \frac{L}{2} s + \lambda (\tfrac{1}{4}\norm{dx}_1 + 4\norm{D_2 dx}_1)$ subject to linearized global-radius-of-curvature constraints $g(s_i, t_j) \le 1 + s$ (with continuous golden-section peak polishing valid by Danskin's theorem and $2$ to $3$ SOC passes using HiGHS), followed by exact conversion to the $C^{1,1}$ B\'ezier format, rapidly converges to $32.74293512$ and independently reproduces the curvature jumps of~\cite{PP2014}.
+\end{enumerate}
+
+\section{Mathematical Reduction to Four Finite Interval Certificates}
+
+We reduce Theorem~\ref{thm:main} to four elementary finite interval-arithmetic checks. Throughout this section, $\gamma : \R/L\Z \to \R^3$ denotes the arclength parameterization of our $C^{1,1}$ curve, $T(s) = \gamma'(s) \in S^2$ its Lipschitz unit tangent, and $d_\gamma(s,t) = \min(|s-t|, L - |s-t|)$ geodesic distance along $\gamma$. A pair $(s, t)$ with $s \neq t$ is \emph{doubly critical}, written $(s,t) \in \DC(\gamma)$, if
+\[
+  (\gamma(t) - \gamma(s)) \cdot T(s) = 0
+  \qquad\text{and}\qquad
+  (\gamma(t) - \gamma(s)) \cdot T(t) = 0.
+\]
+
+\subsection{Elementary Short-Arc Doubly-Critical Exclusion}
+To prune the diagonal $s \approx t$ in our global doubly-critical search without invoking Schur's bow lemma, we give a self-contained five-line proof of the exact $\pi r$ threshold.
+
+\begin{lemma}[No Short Doubly-Critical Chords]\label{lem:short-dc}
+Let $\gamma : [0, \ell] \to \R^3$ be a unit-speed $C^{1,1}$ curve satisfying $\norm{T'(s)} \le 1/r$ almost everywhere and $0 < \ell < \pi r$. Then $\gamma(0)$ and $\gamma(\ell)$ cannot form a doubly-critical pair.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $(\gamma(\ell) - \gamma(0)) \cdot T(0) = (\gamma(\ell) - \gamma(0)) \cdot T(\ell) = 0$. Let $\theta = \ell/(2r) \in (0, \pi/2)$ and $m = \ell/2$. Since $T : [0,\ell] \to S^2$ is $1/r$-Lipschitz in spherical distance on $S^2$, the angle between $T(s)$ and $T(m)$ is at most $|s - m|/r \le \theta < \pi/2$, whence $T(s) \cdot T(m) \ge \cos(|s-m|/r) > 0$. Integrating yields
+\begin{equation}\label{eq:chord-lb}
+  \norm{\gamma(\ell) - \gamma(0)}
+  \;\ge\; (\gamma(\ell) - \gamma(0)) \cdot T(m)
+  \;=\; \int_0^\ell T(s)\cdot T(m)\,ds
+  \;\ge\; 2\int_0^{\ell/2} \cos(x/r)\,dx
+  \;=\; 2r \sin\theta \;>\; 0.
+\end{equation}
+In particular $\gamma(\ell) \neq \gamma(0)$, so the unit chord $u = (\gamma(\ell) - \gamma(0))/\norm{\gamma(\ell)-\gamma(0)} \in S^2$ is well-defined and satisfies $T(0) \cdot u = T(\ell) \cdot u = 0$. Thus $T(0)$ and $T(\ell)$ lie on the great-circle equator $E_u = \{v \in S^2 : v \cdot u = 0\}$. Because $T$ is $1/r$-Lipschitz on $S^2$, the spherical distance $\psi(s) = |\arcsin(T(s)\cdot u)|$ from $T(s)$ to $E_u$ satisfies $\psi(s) \le \frac{1}{r}\min(s, \ell - s) \le \theta < \pi/2$, so $T(s) \cdot u \le \sin(\min(s, \ell-s)/r)$. Integrating gives
+\begin{equation}\label{eq:chord-ub}
+  \norm{\gamma(\ell) - \gamma(0)}
+  \;=\; \int_0^\ell T(s) \cdot u \, ds
+  \;\le\; 2\int_0^{\ell/2} \sin(x/r)\,dx
+  \;=\; 2r(1 - \cos\theta).
+\end{equation}
+Combining~\eqref{eq:chord-lb} and~\eqref{eq:chord-ub} gives $\sin\theta \le 1 - \cos\theta$, which is impossible on $(0, \pi/2)$ since $\sin\theta - (1 - \cos\theta) = 2\sin(\theta/2)\bigl(\cos(\theta/2) - \sin(\theta/2)\bigr) > 0$.
+\end{proof}
+
+\begin{theorem}[Thickness Criterion~\cite{LSDR1999,CKS2002}]\label{thm:thick}
+Let $\gamma : \R/L\Z \to \R^3$ be an embedded closed $C^{1,1}$ curve and $r > 0$. If
+\begin{enumerate}
+  \item $\kappa(s) = \norm{\gamma''(s)} \le 1/r$ for almost every $s$, and
+  \item $\norm{\gamma(s) - \gamma(t)} > 2r$ for every doubly-critical pair $(s,t) \in \DC(\gamma)$ with $d_\gamma(s,t) \ge \pi r$,
+\end{enumerate}
+then $\tau(\gamma) \ge r$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+By Lemma~\ref{lem:short-dc}, condition~(1) rules out all doubly-critical pairs with $0 < d_\gamma(s,t) < \pi r$. Hence condition~(2) implies $\inf_{(s,t)\in\DC(\gamma)} \norm{\gamma(s) - \gamma(t)} \ge 2r$. By the thickness characterization of Litherland, Simon, Durumeric, and Rawdon~\cite[Theorem~1]{LSDR1999} and Cantarella, Kusner, and Sullivan~\cite[Lemma~2]{CKS2002} for embedded $C^{1,1}$ curves,
+\[
+  \tau(\gamma) \;=\; \min\!\left(\frac{1}{\|\kappa\|_\infty},\;\; \frac{1}{2}\inf_{(s,t)\in\DC(\gamma)} \norm{\gamma(s) - \gamma(t)}\right) \;\ge\; r. \qedhere
+\]
+\end{proof}
+Note that embeddedness of $\gamma$ in $\R^3$ is established independently by Theorem~\ref{thm:topo} below, which shows that $\pi_{xy}(\gamma)$ has exactly three double points and that every double point has vertical separation $z_{\mathrm{over}} - z_{\mathrm{under}} > 2 > 0$.
+
+\subsection{Certified Arclength Enclosure}
+On each cubic segment $P_m$ (with $f(t) = \norm{P'_m(t)} > 0$), partitioning into $N_{\mathrm{sub}} = 512$ exact dyadic subintervals $[a, b]$ of midpoint $c = (a+b)/2$ and half-width $\delta = (b-a)/2$, the midpoint rule with Taylor remainder yields
+\[
+  \int_a^b f(t)\,dt \;\in\; 2\delta\, f(c) + \frac{\delta^3}{3}\, f''([a,b]),
+  \qquad
+  f'' = \frac{v \cdot j + \norm{a}^2 - (v\cdot a / f)^2}{f},
+\]
+where $v = P'_m$, $a = P''_m$, $j = P'''_m$. Summing over all $K$ segments and multiplying by $6$ rigorously encloses $L(\gamma)$ and simultaneously builds a certified monotonic arclength lookup table at $64$ dyadic nodes per segment for Lemma~\ref{lem:short-dc}.
+
+\subsection{Rigorous Topological Certification via \texorpdfstring{$D_3$}{D3} Projection and Fox \texorpdfstring{$3$}{3}-Coloring}
+
+Let $\pi_{xy}(x,y,z) = (x,y)$ be orthogonal projection onto the $xy$-plane.
+
+\begin{theorem}[Trefoil Certification]\label{thm:topo}
+Suppose the fundamental arc $\alpha$ satisfies:
+\begin{enumerate}
+  \item $\norm{\pi_{xy}(\alpha'(u))}^2 > 0$ and planar curvature $\kappa_{2d}(u) \le K_2$ everywhere on $[0, K]$;
+  \item There is a closed box $B^* = [u_a, u_b] \times [v_a, v_b] \subset [0,1]^2$ on segment pair $(0, m^*) \times (3, m^*)$ such that on $B^*$:
+    \begin{itemize}
+      \item[(a)] $z_0(u) - z_3(v) > 0$ (strict over-crossing);
+      \item[(b)] the interval Jacobian determinant $-\bigl(x'_0([u_a,u_b])\, y'_3([v_a,v_b]) - y'_0([u_a,u_b])\, x'_3([v_a,v_b])\bigr)$ does not contain $0$;
+      \item[(c)] for a certified invertible constant $2\times 2$ matrix $M$, the map $F(u,v) = M\bigl(\pi_{xy}(P_{0,m^*}(u)) - \pi_{xy}(P_{3,m^*}(v))\bigr)$ satisfies $F_1(u_a,\cdot) < 0 < F_1(u_b,\cdot)$ and $F_2(\cdot,v_a) < 0 < F_2(\cdot,v_b)$ on $\partial B^*$;
+    \end{itemize}
+  \item For every segment pair $(0, m_i) \times (g, m_j)$ ($g \in \{0,\dots,5\}$), every point pair outside $B^*$ and outside the short-arc diagonal strip $d_\gamma < \pi/K_2$ satisfies $\norm{\pi_{xy}(\gamma(s)) - \pi_{xy}(\gamma(t))}^2 > 0$.
+\end{enumerate}
+Then $\pi_{xy}(\gamma)$ is a regular alternating $3$-crossing knot diagram of the trefoil knot $3_1$, and $\gamma$ is nontrivial.
+\end{theorem}
+
+\begin{proof}
+Condition~(1) ensures $\pi_{xy}(\gamma)$ is a $C^{1,1}$ regular planar immersion with $\kappa_{2d} \le K_2$. Because planar arclength $\Delta s_{2d} \le \Delta s_{3d}$, any two distinct points with $0 < d_\gamma(s,t) < \pi/K_2$ satisfy $0 < \Delta s_{2d} < \pi/K_2$, whence by~\eqref{eq:chord-lb} applied in $\R^2$ their planar projections are distinct.
+
+On $B^*$, condition~(2c) and the Poincar\'e-Miranda theorem establish the existence of $(u^*,v^*) \in B^*$ with $F(u^*,v^*) = 0$, hence $\pi_{xy}(P_{0,m^*}(u^*)) = \pi_{xy}(P_{3,m^*}(v^*))$ since $\det M \neq 0$. If $(u_1,v_1), (u_2,v_2) \in B^*$ both map to $0$ under $\pi_{xy}(P_{0,m^*}(u)) - \pi_{xy}(P_{3,m^*}(v))$, applying the Mean Value Theorem separately to the $x$- and $y$-components gives $\xi_1,\xi_2 \in [u_a,u_b]$ and $\eta_1,\eta_2 \in [v_a,v_b]$ such that
+\[
+  \begin{pmatrix}
+    x'_0(\xi_1) & -x'_3(\eta_1) \\
+    y'_0(\xi_2) & -y'_3(\eta_2)
+  \end{pmatrix}
+  \begin{pmatrix} u_2 - u_1 \\ v_2 - v_1 \end{pmatrix} = 0.
+\]
+The determinant of this matrix lies in the interval of condition~(2b), which excludes $0$. Thus $(u_1,v_1) = (u_2,v_2)$, proving global uniqueness and transversality of the crossing on $B^*$.
+
+By condition~(3), copy~$0$ has no other planar crossings with any copy $g \in \{0,\dots,5\}$. Since every $Q_g \in D_3$ acts on $\R^2_{xy}$ as a Euclidean isometry, any crossing between copies $(g_1, g_2)$ maps under $Q_{g_1}^{-1}$ to a crossing of copy~$0$, so the complete set of planar crossings is the $D_3$-orbit of the single crossing $C_1$ between copy~$0$ (over) and copy~$3$ (under). Applying $R$ and $R^2$ (both preserving $z$) yields exactly two more crossings:
+\[
+  C_1:\ \text{copy } 0 \text{ over copy } 3, \qquad
+  C_2:\ \text{copy } 2 \text{ over copy } 5, \qquad
+  C_3:\ \text{copy } 4 \text{ over copy } 1.
+\]
+Traversing copies $g = 0,1,2,3,4,5$ in chronological order produces the regular alternating Gauss code $O_1, U_3, O_2, U_1, O_3, U_2$, which is the standard $3$-crossing alternating trefoil diagram. Finally, assigning colors $0, 1, 2 \in \Z/3\Z$ to the three over-arcs
+\begin{align*}
+  A_0 &\text{ (from } U_2 \text{ through } O_1 \text{ to } U_3\text{)},\\
+  A_1 &\text{ (from } U_3 \text{ through } O_2 \text{ to } U_1\text{)},\\
+  A_2 &\text{ (from } U_1 \text{ through } O_3 \text{ to } U_2\text{)}
+\end{align*}
+satisfies the Fox $3$-coloring relation $2c_{\mathrm{over}} \equiv c_{\mathrm{under},1} + c_{\mathrm{under},2} \pmod 3$ at all three crossings ($2\cdot 0 \equiv 1+2$, $2\cdot 1 \equiv 2+0$, $2\cdot 2 \equiv 0+1 \pmod 3$) using all three colors. Since Fox $3$-colorability is a knot isotopy invariant and the unknot admits only monochromatic $3$-colorings, $\gamma$ is nontrivial (in fact, the trefoil $3_1$).
+\end{proof}
+
+\section{Zero-Float Exact-Integer (\texorpdfstring{\texttt{\_\_int128}}{int128}) Verification}
+
+To eliminate any reliance on IEEE-754 floating-point rounding-mode directives (\texttt{fesetround}), FMA contraction, or compiler floating-point optimizations, we implemented a standalone, zero-dependency C++17 verifier (\texttt{verify\_int128.cpp}) whose entire mathematical core uses \emph{pure exact integer arithmetic}:
+\begin{itemize}
+  \item \textbf{Fixed-point intervals:} Every real interval $[l/2^{52}, h/2^{52}]$ is stored as a pair of \texttt{int64\_t} integers $(l, h)$ with runtime-checked overflow guard $|l|, |h| \le 2^{62}$ (representing $[-1024, +1024]$ at resolution $2^{-52} \approx 2.22 \times 10^{-16}$).
+  \item \textbf{Exact directed rounding in \texttt{\_\_int128}:} Addition and subtraction are exact. Multiplication computes all four exact $128$-bit products and applies exact floor/ceil division by $2^{52}$. Division computes exact floor/ceil of $(a \cdot 2^{52})/b$ in \texttt{\_\_int128}. Square root computes exact floor/ceil of $\sqrt{a \cdot 2^{52}}$ in \texttt{unsigned \_\_int128} and \emph{explicitly checks $r^2 \le X < (r+1)^2$ at runtime on every call} via an unconditional runtime check (never stripped by \texttt{-DNDEBUG}).
+  \item \textbf{Exact constants and parsing:} Decimal curve parameters are parsed directly in integer arithmetic (zero \texttt{strtod}). The constant $\sqrt{3}/2$ is computed via integer \texttt{isqrt(3)/2} with an explicit runtime check that $3 \in 4 S_3^2$. The constant $\pi \cdot 2^{52}$ is enclosed in $[14148475504056880,\allowbreak 14148475504056881]$, and output decimals are formatted in pure integer arithmetic rounded strictly outward.
+  \item \textbf{Exact power-of-2 segment rescaling:} On each segment $m$, substituting $u = 2^{e_m} t$ ($t \in [0, 2^{-e_m}]$) rescales velocity to $\norm{dP/dt} \approx 1$ by exact bit-shifts, preserving full $52$-bit precision in $\norm{v}^6$ and enabling division-free Taylor-shift centered enclosures.
+  \item \textbf{Disassembly verification:} When compiled single-threaded with \texttt{clang++ -O2 -DNDEBUG -Wall} \texttt{-Wextra -Werror -std=c++17}, ARM64 disassembly (\texttt{objdump -d}) confirms \textbf{zero} scalar floating-point instructions (\texttt{fadd}, \texttt{fsub}, \texttt{fmul}, \texttt{fdiv}, \texttt{fsqrt}, \texttt{fmadd}, \texttt{fcmp}) anywhere in the binary.
+\end{itemize}
+
+Table~\ref{tab:cert} reports the exact verification statistics for our best certified curve \texttt{prox\_cubic\_final.txt} (alongside our earlier $K=98$ curve \texttt{kink\_smooth\_K98.txt} and cross-validation against an independent IEEE-754 outward-rounded verifier \texttt{verify\_cert.cpp}). Both independent verifiers, as well as both \texttt{-O2} and \texttt{-O0} single-threaded builds, produce identical branch-and-bound box counts down to the individual box ($676$, $1{,}372{,}142$, and $80{,}788$).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\caption{Exact four-part certificate summary (zero-float \texttt{verify\_int128.cpp}, OpenMP vs.\ single-threaded).}
+\label{tab:cert}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Certificate Quantity & \texttt{kink\_smooth\_K98.txt} & \texttt{prox\_cubic\_final.txt} \\
+\midrule
+Cubic segments per $1/6$ ($K$) & $98$ ($16\,\mathrm{KB}$) & $116$ ($19\,\mathrm{KB}$) \\
+Certified radius $r_{\mathrm{cert}}$ & $0.99999999275$ & $0.99999999900$ \\
+Arclength $L(\gamma)$ & $[32.742935336119, 32.742935336289]$ & $[32.742935121773, 32.742935121949]$ \\
+Curvature ($\kappa \le 1/r_{\mathrm{cert}}$) & $510$ boxes ($\le 1.000000007027$) & $676$ boxes ($\le 1.000000000971$) \\
+Doubly-critical ($> 2r_{\mathrm{cert}}$) & $785{,}556$ boxes & $1{,}372{,}142$ boxes \\
+\quad arc / dist / non-DC & $10{,}983$ / $243{,}211$ / $167{,}396$ & $15{,}585$ / $411{,}414$ / $299{,}440$ \\
+Crossing box $B^*$ & $(0,52)\times(3,52)$, $[0.022,0.032]^2$ & $(0,58)\times(3,58)$, $[0.520,0.540]^2$ \\
+\quad $z_0 - z_3$ on $B^*$ & $[2.040134,\, 2.040275] > 0$ & $[2.040080,\, 2.040330] > 0$ \\
+\quad exclusion boxes & $57{,}678$ & $80{,}788$ \\
+Time (OpenMP / 1-thread) & $0.141\,\mathrm{s}$ / $0.826\,\mathrm{s}$ & $0.207\,\mathrm{s}$ / $1.906\,\mathrm{s}$ \\
+\midrule
+\textbf{Certified $L(\gamma)/\tau(\gamma)$} & $\mathbf{\le 32.7429355737}$ & $\mathbf{\le 32.7429351547}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Sharpness Sensitivity and Reproducibility]
+Testing \texttt{prox\_cubic\_final.txt} at $r = 0.9999999997$ (just $7 \times 10^{-10}$ above $r_{\mathrm{cert}}$) immediately triggers rejection at segment~$100$ inside the $\kappa \equiv 1$ contact plateau, confirming tight sensitivity. We also verified that our degree-$5$ quintic kink B-spline (\texttt{prox\_quintic\_v2.txt}, $K = 69$) passes all four checks in \texttt{verify\_int128.cpp} in $0.543\,\mathrm{s}$ ($C_{22c} \le 32.7429356202$). All source files and curve data are completely self-contained and require only a standard C++17 compiler to reproduce Theorem~\ref{thm:main} in under two seconds single-threaded.
+\end{remark}
+
+\begin{thebibliography}{9}
+
+\bibitem{ACPR2011}
+T.~Ashton, J.~Cantarella, M.~Piatek, and E.~J.~Rawdon,
+\emph{Knot tightening by constrained gradient descent},
+Exp.\ Math.\ \textbf{20} (2011), 57--90.
+
+\bibitem{BPPR2004}
+J.~Bara\'nska, P.~Piera\'nski, S.~Przybyl, and E.~J.~Rawdon,
+\emph{Length of the tightest trefoil knot},
+Phys.\ Rev.\ E \textbf{70} (2004), 051810.
+
+\bibitem{BPP2008}
+J.~Bara\'nska, S.~Przybyl, and P.~Piera\'nski,
+\emph{Curvature and torsion of the tight closed trefoil knot},
+Eur.\ Phys.\ J.\ B \textbf{66} (2008), 547--556.
+
+\bibitem{CKS2002}
+J.~Cantarella, R.~B.~Kusner, and J.~M.~Sullivan,
+\emph{On the minimum ropelength of knots and links},
+Invent.\ Math.\ \textbf{150} (2002), 257--286.
+
+\bibitem{DDS2006}
+E.~Denne, Y.~Diao, and J.~M.~Sullivan,
+\emph{Quadrisecants give new lower bounds for the ropelength of a knot},
+Geom.\ Topol.\ \textbf{10} (2006), 1--26.
+
+\bibitem{GM1999}
+O.~Gonzalez and J.~H.~Maddocks,
+\emph{Global curvature, thickness, and the ideal shapes of knots},
+Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{96} (1999), 4769--4773.
+
+\bibitem{Katritch1996}
+V.~Katritch, J.~Bednar, D.~Michoud, R.~G.~Scharein, J.~Dubochet, and A.~Stasiak,
+\emph{Geometry and physics of knots},
+Nature \textbf{384} (1996), 142--145.
+
+\bibitem{LSDR1999}
+R.~A.~Litherland, J.~Simon, O.~Durumeric, and E.~Rawdon,
+\emph{Thickness of knots},
+Topology Appl.\ \textbf{91} (1999), 233--244.
+
+\bibitem{PP2001}
+P.~Piera\'nski and S.~Przybyl,
+\emph{Ideal trefoil knot},
+Phys.\ Rev.\ E \textbf{64} (2001), 031801.
+
+\bibitem{PP2014}
+S.~Przybyl and P.~Piera\'nski,
+\emph{High resolution portrait of the ideal trefoil knot},
+J.\ Phys.\ A: Math.\ Theor.\ \textbf{47} (2014), 285201 (arXiv:1402.5760).
+
+\end{thebibliography}
+
+\end{document}
